@@ -1,0 +1,242 @@
+﻿<!--@using STM.Model.CachedModel
+@using STM.ViewModels;
+@model SendMailAttachVM;
+
+@{
+    CacheSystemKey.GetLstSystemKeyByParentCode("LOGO_SEND_MAIL", out List<SystemKeyCached> ltSystemkey);
+    string logo_cshtt = ltSystemkey.FirstOrDefault(x => x.CodeKey == LogoSendMail.LOGO_CSHTT).Description;
+    string logo_mail = ltSystemkey.FirstOrDefault(x => x.CodeKey == LogoSendMail.LOGO_MAIL).Description;
+
+
+    string url = BSS.Common.GetSettingWithDefault("URL_ORIGIN", "") + "/tra-cuu-noi_dung";
+}-->
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+
+    <style>
+        html {
+            font-family: Roboto;
+        }
+
+        .mai_bo_phan_tiep_nhan {
+            max-width: 700px;
+            margin: 0 auto;
+            border-radius: 12px;
+            box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;
+        }
+
+        .logo {
+            padding-left: 24px;
+        }
+
+        .ip-vietnam {
+            margin-top: -7px;
+            margin-left: -325px;
+            color: #154398;
+            font-weight: 500;
+            font-size: 16px;
+        }
+
+        .frame_1000006061 {
+            max-width: 100%;
+            margin: 0 auto;
+            padding: 5px 0;
+            background-color: #f0f2f5;
+        }
+
+        .logo-cuc-so-huu-tri-tue-1 {
+            width: 80;
+            height: 80;
+            font-family: Roboto;
+            font-size: 16px;
+            font-style: normal;
+            font-weight: 500;
+            line-height: 24px;
+            color: rgba(21, 67, 152, 1);
+            letter-spacing: 0.16px;
+        }
+
+        .frame_1000006875 {
+            border-top: 2px solid #d1d9e0;
+            background-color: #fff;
+        }
+
+        .xin_chan_th_cam_n {
+            margin-top: 40px;
+            padding: 10px 0;
+            background-color: #f0f2f5;
+        }
+
+        .cam_on {
+            color: #154398;
+            font-family: Roboto;
+            font-size: 28px;
+            font-style: normal;
+            font-weight: bold;
+            line-height: 27px;
+        }
+
+        .th_ng_b_o_tip_nhn {
+            color: #003567;
+            font-family: Roboto;
+            font-size: 28px;
+            font-style: normal;
+            font-weight: 700;
+            line-height: normal;
+            padding: 10px 0;
+        }
+
+        .xin_cho_hong_n_m_span2 {
+            color: #262626;
+            font-family: Roboto;
+            font-size: 18px;
+            font-style: normal;
+            font-weight: 700;
+            line-height: normal;
+        }
+
+        .xin_cho_hong_n_m_span {
+            color: #262626;
+            font-family: Roboto;
+            font-size: 18px;
+            font-style: normal;
+            font-weight: 400;
+            font-weight: bold;
+            line-height: 30px;
+        }
+
+        .chng_ti_xin_th_ng_bo_r_ngn_ca_bnc_tip_nhn {
+            color: #262626;
+            font-family: Roboto;
+            font-size: 18px;
+            font-style: normal;
+            font-weight: 400;
+            line-height: 30px;
+        }
+
+        .group_1000004998 {
+            position: relative;
+            padding: 30px 0;
+        }
+
+        .frame_1000006874 {
+            width: 550px;
+            height: 40px;
+            margin: 0 80px;
+        }
+
+        .frame_1000006877 {
+            text-align: left;
+            width: 550px;
+            margin: 0 80px;
+            padding-right: 20px;
+            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+
+            .frame_1000006877 div {
+                margin-bottom: 8px;
+            }
+
+        .icon-check {
+            position: absolute;
+            margin-left: -80px;
+            margin-top: 28px;
+        }
+
+        .chi_tiet {
+            margin-top: 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(1, 90, 163, 0.75);
+            background-color: #267dc4;
+            box-shadow: 0px -2px 4px 0px rgba(38, 125, 196, 0.25), -2px 0px 4px 0px rgba(38, 125, 196, 0.25), 0px 4px 4px 0px rgba(38, 125, 196, 0.25), 0px 2px 4px 0px rgba(38, 125, 196, 0.25);
+            color: #fff;
+            text-shadow: 0px 0px 4px rgba(128, 128, 128, 0.25);
+            font-family: Roboto;
+            font-size: 20px;
+            font-style: normal;
+            font-weight: 700;
+            line-height: 27px;
+            padding: 10px 100px;
+            width: 100%;
+        }
+
+        .image_102 {
+            width: 122px;
+            height: 122px;
+        }
+
+        .logoCSH {
+            height: 90px;
+            width: 403px;
+        }
+
+        a {
+            text-decoration: none;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="mai_bo_phan_tiep_nhan" style="text-align: center">
+        <div class="frame_1000006878">
+            <div class="frame_1000006062">
+                <div class="frame_1000006061">
+                    <img class="logoCSH" src="{logo_cshtt}" alt="">
+                </div>
+            </div>
+            <div class="frame_1000006875">
+                <div class="group_1000004998">
+                    <img class="image_102"
+                         src="{logo_mail}" />
+                    <rect x="1.5"
+                          y="1.5"
+                          width="35"
+                          height="35"
+                          rx="17.5"
+                          stroke="#28B34B"
+                          stroke-width="3" />
+                    <path d="M9.66797 20.3359L14.3699 24.0975C15.473 24.9799 17.0728 24.8491 18.0178 23.799L28.3346 12.3359"
+                          stroke="#28B34B"
+                          stroke-width="3"
+                          stroke-linecap="round"
+                          stroke-linejoin="round" />
+                    </svg>
+                </div>
+                <div class="th_ng_b_o_tip_nhn">{Title}</div>
+                <div class="frame_1000006877">
+                    <div class="xin_cho_hong_n_m_span">
+                        Kính gửi <span class="xin_cho_hong_n_m_span2">{To}</span>
+                    </div>
+                    <div class="chng_ti_xin_th_ng_bo_r_ngn_ca_bnc_tip_nhn">
+                        {Body}
+                    </div>
+                    <div style="color: rgb(38, 38, 209); font-weight: bold; ">
+                        Thông tin truy cập:
+                    </div>
+                    <div style="font-weight: bold;">
+                        Mã bảo mật: <span style="color: rgb(13, 130, 197);">{Password}</span>
+                    </div>
+                    <div class="chng_ti_xin_th_ng_bo_r_ngn_ca_bnc_tip_nhn">
+                        Quý khách vui lòng truy cập trang web Hệ thống tiếp nhận đơn trực tuyến của <span style="font-weight: bold;">Cục Sở hữu trí tuệ</span> để truy cập, và xem chi tiết thông tin kết quả
+                    </div>
+                    <div class="chng_ti_xin_th_ng_bo_r_ngn_ca_bnc_tip_nhn">
+                        Trân trọng.
+                    </div>
+                </div>
+                <div class="frame_1000006874">
+                    <a href="{url}"><button class="chi_tiet">Truy cập vào website</button></a>
+                </div>
+            </div>
+        </div>
+        <div class="xin_chan_th_cam_n">
+            <p class="cam_on">Xin chân thành cảm ơn!</p>
+        </div>
+    </div>
+</body>
+</html>
+

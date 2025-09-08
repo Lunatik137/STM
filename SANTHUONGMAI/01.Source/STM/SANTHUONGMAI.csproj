@@ -1,0 +1,331 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+	<PropertyGroup>
+		<TargetFramework>net5.0</TargetFramework>
+		<GenerateDocumentationFile>True</GenerateDocumentationFile>
+		<StartupObject></StartupObject>
+		<DocumentationFile>..\DVC\01.Source\DVC\bin\Debug\net5.0\DVC.xml</DocumentationFile>
+		<RunAnalyzersDuringBuild>False</RunAnalyzersDuringBuild>
+		<EnableNETAnalyzers>True</EnableNETAnalyzers>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
+		<NoWarn>1701;1702;1591;1572;0169;0219;8632</NoWarn>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
+		<NoWarn>1701;1702;1591;1572;0169;0219;8632</NoWarn>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<Compile Remove="bin\**" />
+		<Compile Remove="Controllers\Elastic\**" />
+		<Compile Remove="DLL\**" />
+		<Compile Remove="obj\**" />
+		<Compile Remove="Resources\ExportXML\**" />
+		<Compile Remove="Resources\UploadPDF\**" />
+		<Compile Remove="Views\Printf\**" />
+		<Content Remove="bin\**" />
+		<Content Remove="Controllers\Elastic\**" />
+		<Content Remove="DLL\**" />
+		<Content Remove="obj\**" />
+		<Content Remove="Resources\ExportXML\**" />
+		<Content Remove="Resources\UploadPDF\**" />
+		<Content Remove="Views\Printf\**" />
+		<EmbeddedResource Remove="bin\**" />
+		<EmbeddedResource Remove="Controllers\Elastic\**" />
+		<EmbeddedResource Remove="DLL\**" />
+		<EmbeddedResource Remove="obj\**" />
+		<EmbeddedResource Remove="Resources\ExportXML\**" />
+		<EmbeddedResource Remove="Resources\UploadPDF\**" />
+		<EmbeddedResource Remove="Views\Printf\**" />
+		<None Remove="bin\**" />
+		<None Remove="Controllers\Elastic\**" />
+		<None Remove="DLL\**" />
+		<None Remove="obj\**" />
+		<None Remove="Resources\ExportXML\**" />
+		<None Remove="Resources\UploadPDF\**" />
+		<None Remove="Views\Printf\**" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Compile Remove="Attributes\RefreshAttribute.cs" />
+		<Compile Remove="Attributes\ValidateAttribute.cs" />
+		<Compile Remove="Commons\ExportFileBL.cs" />
+		<Compile Remove="Model\RoleGroupModel.cs" />
+		<Compile Remove="Model\RoleModel.cs" />
+		<Compile Remove="Model\TabModel.cs" />
+		<Compile Remove="Service\CronJob\SyncPdfWorker.cs" />
+		<Compile Remove="Service\CronJob\SyncWipoWorker.cs" />
+		<Compile Remove="Service\CronJob\UploadFileReceiptWorker.cs" />
+		<Compile Remove="ViewModels\RoleGroupVm.cs" />
+		<Compile Remove="ViewModels\TabVm.cs" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Content Include="Views\ThongBaoEmail\SendMailAttach.html" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="ChromeHtmlToPdf" Version="4.2.3" />
+		<PackageReference Include="DocumentFormat.OpenXml" Version="2.18.0">
+		  <TreatAsUsed>true</TreatAsUsed>
+		</PackageReference>
+		<PackageReference Include="Elastic.Clients.Elasticsearch" Version="8.15.10" />
+		<PackageReference Include="Elasticsearch.Net" Version="7.17.5" />
+		<PackageReference Include="ExpressiveAnnotations" Version="2.9.6" />
+		<PackageReference Include="HtmlRenderer.PdfSharp" Version="1.5.0.6" />
+		<PackageReference Include="Humanizer" Version="2.14.1">
+		  <TreatAsUsed>true</TreatAsUsed>
+		</PackageReference>
+		<PackageReference Include="Humanizer.Core" Version="2.14.1">
+		  <TreatAsUsed>true</TreatAsUsed>
+		</PackageReference>
+		<PackageReference Include="itext7.font-asian" Version="8.0.3">
+		  <TreatAsUsed>true</TreatAsUsed>
+		</PackageReference>
+		<PackageReference Include="itext7.pdfhtml" Version="4.0.5">
+		  <TreatAsUsed>true</TreatAsUsed>
+		</PackageReference>
+		<PackageReference Include="iTextSharp" Version="5.5.13.4" />
+		<PackageReference Include="Jitbit.FastCache" Version="1.0.1" />
+		<PackageReference Include="MailKit" Version="4.1.0" />
+		<PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="5.0.17" />
+		<PackageReference Include="Microsoft.Extensions.Http" Version="7.0.0">
+		  <TreatAsUsed>true</TreatAsUsed>
+		</PackageReference>
+		<PackageReference Include="Microsoft.Playwright" Version="1.42.0" />
+		<PackageReference Include="Microsoft.ReportingServices.ReportViewerControl.WebForms" Version="150.1537.0">
+		  <TreatAsUsed>true</TreatAsUsed>
+		</PackageReference>
+		<PackageReference Include="Microsoft.SqlServer.TransactSql.ScriptDom" Version="150.4897.1" />
+		<PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="5.0.2">
+		  <TreatAsUsed>true</TreatAsUsed>
+		</PackageReference>
+		<PackageReference Include="Mime-Detective" Version="23.10.1" />
+		<PackageReference Include="MiniSqlParser" Version="1.0.8" />
+		<PackageReference Include="MiniWord" Version="0.7.0" />
+		<PackageReference Include="morelinq" Version="3.3.2" />
+		<PackageReference Include="MySql.Data" Version="8.3.0">
+		  <TreatAsUsed>true</TreatAsUsed>
+		</PackageReference>
+		<PackageReference Include="NEST" Version="7.17.5" />
+		<PackageReference Include="Newtonsoft.Json" Version="13.0.3">
+		  <TreatAsUsed>true</TreatAsUsed>
+		</PackageReference>
+		<PackageReference Include="NPOI" Version="2.6.1" />
+		<PackageReference Include="Oracle.ManagedDataAccess.Core" Version="23.6.1" />
+		<PackageReference Include="payOS.Net5" Version="1.0.4" />
+		<PackageReference Include="PdfLibCore" Version="2.5.0" />
+		<PackageReference Include="PDFsharp" Version="1.50.5147" />
+		<PackageReference Include="Portable.BouncyCastle" Version="1.9.0" />
+		<PackageReference Include="PuppeteerSharp" Version="16.0.0" />
+		<PackageReference Include="SharpCompress" Version="0.36.0" />
+		<PackageReference Include="StackExchange.Redis" Version="2.6.45">
+		  <TreatAsUsed>true</TreatAsUsed>
+		</PackageReference>
+		<PackageReference Include="Swashbuckle.AspNetCore" Version="5.6.3" />
+		<PackageReference Include="System.Data.OracleClient" Version="1.0.8" />
+		<PackageReference Include="System.Data.SqlClient" Version="4.6.1" />
+		<PackageReference Include="System.Management" Version="5.0.0" />
+		<PackageReference Include="System.Net.Http.Formatting.Extension" Version="5.2.3">
+		  <TreatAsUsed>true</TreatAsUsed>
+		</PackageReference>
+		<PackageReference Include="tusdotnet" Version="2.8.0" />
+		<PackageReference Include="ZXing.Net" Version="0.16.6" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <ProjectReference Include="..\RCache\CommonCache.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Reference Include="BSS">
+		  <HintPath>DLL\BSS.dll</HintPath>
+		</Reference>
+		<Reference Include="EPPlus">
+			<HintPath>DLL\EPPlus.dll</HintPath>
+		</Reference>
+		<Reference Include="MySql.Data">
+			<HintPath>DLL\MySql.Data.dll</HintPath>
+		</Reference>
+		<Reference Include="MysqlParser">
+			<HintPath>DLL\MysqlParser.dll</HintPath>
+		</Reference>
+		<Reference Include="OracleConnect">
+		  <HintPath>DLL\OracleConnect.dll</HintPath>
+		</Reference>
+		<Reference Include="Serilog">
+			<HintPath>DLL\Serilog.dll</HintPath>
+		</Reference>
+		<Reference Include="Serilog.Sinks.File">
+			<HintPath>DLL\Serilog.Sinks.File.dll</HintPath>
+		</Reference>
+	</ItemGroup>
+
+	<ItemGroup>
+	  <Content Update="wwwroot\Report\Report1.rdlc">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </Content>
+	</ItemGroup>
+
+	<ItemGroup>
+	  <Folder Include="Resources\" />
+	  <Folder Include="Service\CronJob\" />
+	  <Folder Include="Views\Font\" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <None Update="Resources\TemplateEmail\SENDEMAIL_1.html">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	  <None Update="Resources\TemplateExcel\DanhSachHoSo.xlsx">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	  <None Update="Resources\TemplateExcel\ExportGroupPayment.xlsx">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	  <None Update="Resources\TemplateExcel\REPORT_CT8_1.xlsx">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	  <None Update="Resources\TemplateExcel\REPORT_KEYPAY.xlsx">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	  <None Update="Resources\TemplateExcel\ThongKeTheoDvi.xlsx">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	  <None Update="Resources\TemplateExcel\ThongKeChung.xlsx">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	  <None Update="Resources\TemplateExcel\BaoCaoNgay.xlsx">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	  <None Update="Resources\TemplateExcel\BaoCaoTuan.xlsx">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	  <None Update="Resources\TemplateExcel\DonTrucTuyen.xlsx">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	  <None Update="Resources\TemplateExcel\ExportTemplatePBT.xlsx">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	  <None Update="Resources\TemplateExcel\REPORT_CT10.xlsx">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	  <None Update="Resources\TemplateExcel\REPORT_CT1.xlsx">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	  <None Update="Resources\TemplateExcel\REPORT_CT2.xlsx">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	  <None Update="Resources\TemplateExcel\REPORT_CT4.xlsx">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	  <None Update="Resources\TemplateExcel\REPORT_CT3.xlsx">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	  <None Update="Resources\TemplateExcel\REPORT_CT5_1.xlsx">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	  <None Update="Resources\TemplateExcel\REPORT_CT5.xlsx">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	  <None Update="Resources\TemplateExcel\REPORT_CT6.xlsx">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	  <None Update="Resources\TemplateExcel\REPORT_CT7.xlsx">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	  <None Update="Resources\TemplateExcel\REPORT_CT8.xlsx">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	  <None Update="Resources\TemplateExcel\REPORT_CT9.xlsx">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	  <None Update="Resources\TemplateExcel\REPORT_TH1.xlsx">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	  <None Update="Resources\TemplateExcel\REPORT_TH2_1.xlsx">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	  <None Update="Resources\TemplateExcel\REPORT_TH2.xlsx">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	  <None Update="Resources\TemplateExcel\REPORT_TH3.xlsx">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	  <None Update="Resources\TemplateExcel\REPORT_TH4.xlsx">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	  <None Update="Resources\TemplatePdf\Test 11-011114.pdf">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	  <None Update="Resources\TemplateWipo\DailylogInsert.xml">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	  <None Update="Resources\TemplateWipo\DailylogOpen.xml">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	  <None Update="Resources\TemplateWipo\DocNbr.xml">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	  <None Update="Resources\TemplateWipo\DocSeqNbr.xml">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	  <None Update="Resources\TemplateWipo\EdocID.xml">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	  <None Update="Resources\TemplateWipo\FileRead.xml">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	  <None Update="Resources\TemplateWipo\FileReceive.xml">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	  <None Update="Resources\TemplateWipo\GetADocNbr.xml">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	  <None Update="Resources\TemplateWipo\MarkInsert.xml">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	  <None Update="Resources\TemplateWipo\PatentInsert.xml">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	  <None Update="Resources\TemplateWipo\UpdateEdocID.xml">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	  <None Update="Resources\TemplateWipo\UserdocInsert.xml">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	  <None Update="Resources\TemplateWipo\UserdocRead.xml">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	  <None Update="Resources\TemplateWipo\UserdocReceive.xml">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	  <None Update="Resources\TemplateWipo\UserdocRelative.xml">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	  <None Update="Resources\TemplateWipo\WipoIPFiling.xml">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	  <None Update="Resources\TemplateWipo\WipoIPFilingVB.xml">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	  <None Update="Resources\TemplateWord\BaoCaoThang.docx">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	  <None Update="Resources\TemplateWord\BaoCaoTuan.docx">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	  <None Update="Resources\TemplateWord\BienBanDieuChinhBL.docx">
+	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+	  </None>
+	  <None Update="Resources\TemplateWord\BienBanHuyBienLai.docx">
+	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+	  </None>
+	  <None Update="Views\Style\0_comon.css">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	</ItemGroup>
+
+</Project>

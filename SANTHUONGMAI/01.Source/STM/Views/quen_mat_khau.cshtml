@@ -1,0 +1,214 @@
+﻿@using STM.ViewModels 
+@model ForgotPassword
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <div>
+        <div style="text-align: center; font-weight: 500; font-size: 18px; margin-bottom: 36px">
+            <p>CẬP NHẬT MẬT KHẨU</p>
+        </div>
+        <div style="font-style: italic">
+            @* <p>Kính gửi @fullname,</p> *@
+        </div>
+        <div>
+            <p>Cục sở hữu trí tuệ thông báo yêu cầu cập nhật mật khẩu của bạn đã được tiếp nhận.</p>
+        </div>
+        <div>
+            <p>
+                Quý khách vui lòng truy cập qua đường dẫn <a href="@Model.Url">tại dây</a> để xem thông tin chi tiết.
+            </p>
+        </div>
+        <div style="font-style: italic">
+            <p>
+                Trân trọng,
+            </p>
+        </div>
+        <div>
+            <p>
+                Cục Sở hữu trí tuệ
+            </p>
+        </div>
+    </div>
+</body>
+</html>
+
+@* <!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <script src="~/views/javascript.js"></script>
+    <link
+      href="https://dichvucong.ipvietnam.gov.vn/ReceiptSlip/FONT2_GOOGLE.css"
+      rel="stylesheet"
+    />
+    <style>
+      html {
+        text-align: center;
+        font-family: "Times New Roman";
+      }
+
+      .full {
+        margin: auto;
+        width: 500px;
+        border-bottom: 0;
+      }
+
+      .header {
+        background-color: #3498db;
+        height: 70px;
+        position: relative;
+        line-height: 70px;
+        text-align: center;
+      }
+
+      .header-text {
+        font-size: 40px;
+        /* border-style: solid;
+        border-color: white; */
+        border: none;
+        margin: auto;
+        display: inline;
+      }
+
+      .header-text-1 {
+        background-color: white;
+        padding: 2px;
+        color: #3498db;
+        display: inline;
+      }
+
+      .header-text-2 {
+        padding: 2px;
+        color: white;
+        display: inline;
+      }
+
+      .header-logo {
+        justify-content: center;
+        align-items: center;
+        padding: 2px;
+        padding-top: 5px;
+      }
+
+      .header-logo-box {
+        position: absolute;
+        top: 2px;
+        left: 2px;
+      }
+
+      .header-con {
+        display: flex;
+        font-size: 17px;
+        padding: 10px;
+        padding-left: 0;
+      }
+
+      .body {
+        padding: 15px;
+        padding-top: 0;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        /*background-color: white;*/
+        border-top: 0px;
+        border-bottom: 0px;
+        background-color: rgba(211, 211, 211, 0.305);
+      }
+
+      .body-title {
+        margin-bottom: 10px;
+      }
+
+      .body-title-con {
+        text-align: center;
+        line-height: 40px;
+        font-weight: bold;
+        height: 40px;
+        width: 400px;
+        font-size: 19px;
+        background-color: #d6eefd;
+        color: #0098fe;
+        margin: auto;
+        border: 1px dashed blue;
+      }
+
+      .body-end {
+        border: 1px solid gray;
+        border-left: 4px solid #3498db;
+        padding: 10px;
+        background-color: rgb(228, 243, 247);
+        text-align: center;
+      }
+
+      .end {
+        padding: 20px;
+        font-size: 20px;
+        font-weight: bold;
+        color: #3498db;
+      }
+
+      .img {
+        height: 50px;
+        width: 40px;
+      }
+
+      .button {
+        border: 0;
+        width: 150px;
+        height: 50px;
+        border-radius: 5px;
+        font-weight: bold;
+        cursor: pointer;
+        background-color: #3498db;
+      }
+
+      a {
+        text-decoration: none;
+        font-size: 14px;
+        color: white;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="full">
+      <div>
+        <div class="header">
+          <div class="header-text">
+            <div class="header-text-1">CỤC</div>
+            <div class="header-text-2">SHTT</div>
+          </div>
+        </div>
+        <div class="body">
+          <div class="header-con"></div>
+          <div class="body-end">
+            <div class="body-title">
+              <div class="body-title-con">CẬP NHẬT MẬT KHẨU</div>
+            </div>
+            <br />
+            <div>
+              <button class="button">
+                <a style="color: white" href="@Model.Url"
+                  >Xem chi tiết tại đây</a
+                >
+              </button>
+            </div>
+            <br />
+          </div>
+          <div class="end">Xin trân thành cảm ơn!</div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html> *@

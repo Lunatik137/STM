@@ -1,0 +1,244 @@
+﻿@using Microsoft.AspNetCore.Html;
+@model STM.ViewModels.ModelObject;
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://dichvucong.ipvietnam.gov.vn/ReceiptSlip/FONT2_GOOGLE.css"
+          rel="stylesheet">
+    <style>
+        html {
+            text-align:center;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .full {
+            margin: auto;
+            width: 500px;
+            border-bottom: 0;
+        }
+
+        .header {
+            background-color: #3498db;
+            height: 70px;
+            position: relative;
+            line-height: 70px;
+        }
+
+        .header-text {
+            font-size: 40px;
+            border-style: solid;
+            border-color: white;
+            margin: auto;
+            display: inline;
+        }
+
+        .header-text-1 {
+            background-color: white;
+            padding: 2px;
+            color: #3498db;
+            display: inline;
+        }
+
+        .header-text-2 {
+            padding: 2px;
+            color: white;
+            display: inline;
+        }
+
+        .header-logo {
+            justify-content: center;
+            align-items: center;
+            padding: 2px;
+            padding-top: 5px;
+        }
+
+        .header-logo-box {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+        }
+
+        .header-con {
+            display: flex;
+            font-size: 17px;
+            padding: 10px;
+            padding-left: 0;
+        }
+
+        .body {
+            padding: 15px;
+            padding-top: 0;
+            justify-content: center;
+            align-items: center;
+            /*background-color: white;*/
+            border-top: 0px;
+            border-bottom: 0px;
+            background-color: rgba(211, 211, 211, 0.305);
+        }
+
+        .body-title {
+            margin-bottom: 10px;
+        }
+
+        .body-title-con {
+            text-align: center;
+            line-height: 40px;
+            font-weight: bold;
+            height: 40px;
+            width: 400px;
+            font-size: 19px;
+            background-color: #d6eefd;
+            color: #0098fe;
+            margin: auto;
+            border: 1px dashed blue;
+        }
+
+        .body-end {
+            border: 1px solid gray;
+            border-left: 4px solid #3498db;
+            padding: 10px;
+            background-color: rgb(228, 243, 247);
+        }
+
+        .bottom {
+            margin: auto;
+        }
+
+        .infor {
+            padding-bottom: 10px;
+            text-align: left;
+            font-weight: bold;
+            font-size: 17px;
+        }
+
+        .infor1 {
+            padding-bottom: 10px;
+            text-align: right;
+            font-size: 17px;
+        }
+
+        .contten {
+            font-weight: bold;
+            font-size: 15px;
+            text-align: left;
+        }
+
+            .contten div {
+                margin-top: 5px;
+            }
+
+        .contten-con {
+            margin-top: 10px;
+        }
+
+        .contten-text {
+            border: 1px solid rgba(108, 106, 106, 0.224);
+            border-radius: 10px;
+            box-shadow: 5px, 10px;
+            background-color: rgba(108, 106, 106, 0.224);
+            color: rgb(3, 29, 36);
+            width: 400px;
+            height: 50px;
+            font-weight: bold;
+            margin: auto;
+        }
+
+        .end {
+            padding: 20px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .img {
+            height: 50px;
+            width: 40px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="full">
+        <div>
+            <div class="header">
+                <div class="header-text">
+                    <!-- <div class="header-logo-box">
+                        <a href="https://web.BRANDNAMEsolution.com/">
+                            <img class="img" src="~/logo/logoBRANDNAME.png" alt="Erro">
+                        </a>
+                    </div> -->
+                    <div class="header-text-1">DVC</div>
+                    <div class="header-text-2">SOLUTION</div>
+                </div>
+            </div>
+            <div class="body">
+                <div class="header-con">
+                    <div style="margin-right: 6px;">Kính gửi: </div>
+                    <div style="font-weight: bold;">@Model.FullName</div>
+                </div>
+                <div class="body-end">
+                    <div class="body-title">
+                        <div class="body-title-con">THÔNG BÁO @Model.Name.ToUpper()</div>
+                    </div>
+                    <table class="bottom">
+                        <tr>
+                            <td class="infor1">
+                                <span>Mã yêu cầu: </span>
+                            </td>
+                            <td class="infor">
+                                <span>@Model</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="infor1">
+                                <span>Thời gian yêu cầu: </span>
+                            </td>
+                            <td class="infor">
+                                <span>@Model.CreateDate</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="infor1">
+                                <span>Email liên hệ: </span>
+                            </td>
+                            <td class="infor">
+                                <span><a href="mailto:caominhhau89@gmail.com">caominhhau89@gmail.com</a></span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="infor1">
+                                <span>Số điện thoại liên hệ: </span>
+                            </td>
+                            <td class="infor">
+                                <span><a href="tel:0968938898">0968938898</a></span>
+                            </td>
+                        </tr>
+                    </table>
+                    <div class="contten">
+                        <div>
+                            <span>Nội dung:</span>
+                            <span style="color: red;">@Model</span>
+                        </div>
+                        <div>Lý do:</div>
+                    </div>
+                    <div class="contten-con">
+                        <div class="contten-text">
+                            <span>@Model</span>
+                        </div>
+                    </div>
+
+                </div>
+                <div class="end">Xin trân thành cảm ơn!</div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>
