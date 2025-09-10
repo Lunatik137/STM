@@ -1,0 +1,38 @@
+services:
+  - name: docker:dind
+
+stages:
+  - build
+  - deploy
+
+build:
+  image: docker:cli
+  stage: build
+  services:
+    - docker:dind
+  variables:
+    DOCKER_TLS_CERTDIR: ""
+  before_script:
+    - docker login https://registry.h2qsolution.com -u $REGISTRY_USERNAME -p $REGISTRY_PASSWORD
+  script:
+    - echo "Building the project..."
+    - docker build -t registry.h2qsolution.com/stm/stm-be:latest -f ./src/STM.Api/Dockerfile .
+    - docker push registry.h2qsolution.com/stm/stm-be:latest
+  only:
+    - main
+    - dev
+  tags:
+    - hhsk_be
+
+
+# 🚀 Deploy to Kubernetes
+deploy:
+  stage: deploy
+  script:
+    - kubectl rollout restart deployment/stm-backend-deployment -n stm
+    - kubectl rollout status deployment/stm-backend-deployment -n stm
+  only:
+    - dev
+  when: always
+  tags:
+    - hhsk_be

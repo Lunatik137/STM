@@ -1,0 +1,16 @@
+﻿# services:
+#   STM.api:
+#     image: STM.api
+#     build:
+#       context: .
+#       dockerfile: src/STM.Api/Dockerfile
+services:
+  api:
+    container_name: web-api
+    build:
+      context: .
+      dockerfile: src/STM.Api/Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development

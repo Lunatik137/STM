@@ -1,0 +1,51 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net9.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="BCrypt.Net-Next" Version="4.0.3" />
+        <PackageReference Include="MailKit" Version="4.13.0" />
+        <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="9.0.6" />
+        <PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="9.0.6" />
+        <PackageReference Include="Microsoft.Extensions.Http" Version="9.0.6" />
+        <PackageReference Include="Microsoft.Extensions.Http.Resilience" Version="9.6.0" />
+        <PackageReference Include="Microsoft.Extensions.Resilience" Version="9.6.0" />
+        <PackageReference Include="MiniSqlParser" Version="1.0.8" />
+        <PackageReference Include="NPOI" Version="2.7.4" />
+        <PackageReference Include="Polly.Contrib.WaitAndRetry" Version="1.1.1" />
+        <PackageReference Include="Scriban" Version="6.2.1" />
+        <PackageReference Include="System.Configuration.ConfigurationManager" Version="9.0.6" />
+        <PackageReference Include="System.Data.SqlClient" Version="4.9.0" />
+        <PackageReference Include="System.Management" Version="9.0.6" />
+        <PackageReference Include="System.Security.Permissions" Version="9.0.6" />
+        <PackageReference Include="ZiggyCreatures.FusionCache.Serialization.SystemTextJson" Version="2.3.0" />
+        <PackageReference Include="ZXing.Net.Bindings.ImageSharp.V2" Version="0.16.17" />
+        <PackageReference Include="Microsoft.AspNetCore.Authentication.Google" Version="9.0.6" />
+        <PackageReference Include="Microsoft.Data.SqlClient" Version="5.1.0" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <Reference Include="BSS">
+            <HintPath>..\DLL\BSS.dll</HintPath>
+        </Reference>
+        <Reference Include="EPPlus">
+            <HintPath>..\DLL\EPPlus.dll</HintPath>
+        </Reference>
+        <Reference Include="Newtonsoft.Json">
+          <HintPath>..\DLL\Newtonsoft.Json.dll</HintPath>
+        </Reference>
+    </ItemGroup>
+    
+    <ItemGroup>
+        <EmbeddedResource Include="Mail/Templates/*.html" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\STM.Application\STM.Application.csproj" />
+    </ItemGroup>
+
+</Project>

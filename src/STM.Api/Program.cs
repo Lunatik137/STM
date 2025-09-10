@@ -1,0 +1,64 @@
+using Scalar.AspNetCore;
+using Serilog;
+using STM.Api;
+using STM.Application;
+using STM.Infrastructure;
+
+Log.Logger = new LoggerConfiguration()
+    .WriteTo.Console()
+    .CreateBootstrapLogger();
+try
+{
+    var builder = WebApplication.CreateBuilder(args);
+
+    builder.Services.AddApplicationServices();
+    builder.Services.AddInfrastructureServices(builder.Configuration);
+    builder.Services.AddWebServices(builder.Configuration);
+
+    var app = builder.Build();
+
+    app.UseExceptionHandler(_ => { });
+
+    if (app.Environment.IsProduction())
+    {
+        app.UseHsts();
+    }
+
+    app.MapScalarApiReference(settings => { settings.OpenApiRoutePattern = "/api/specification.json"; });
+    app.UseSwaggerUi(settings =>
+    {
+        settings.Path = "/api";
+        settings.DocumentPath = "/api/specification.json";
+        settings.DocExpansion = "list";
+    });
+
+    app.UseHttpsRedirection();
+    app.UseStaticFiles();
+    app.UseCors();
+
+    app.UseSerilogRequestLogging();
+
+    app.UseAuthentication();
+    app.UseAuthorization();
+
+    app.Map("/", () => Results.Redirect("/api"));
+    app.MapControllers();
+    
+    await app.RunAsync();
+
+    Log.Information("Stopped Cleanly");
+    return 0;
+}
+catch (Exception ex)
+{
+    Log.Fatal(ex, "An unhandled exception occurred during bootstrapping");
+    return 1;
+}
+finally
+{
+    Log.CloseAndFlush();
+}
+
+public partial class Program
+{
+}

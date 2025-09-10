@@ -1,0 +1,26 @@
+using FluentValidation;
+using Microsoft.Extensions.DependencyInjection;
+using STM.Application.Services;
+using System.Reflection;
+
+namespace STM.Application;
+
+public static class DependencyInjection
+{
+    public static IServiceCollection AddApplicationServices(this IServiceCollection services)
+    {
+        services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
+
+        services.AddScoped<IDepartmentService, DepartmentService>();
+        services.AddScoped<IIdentityService, IdentityService>();
+        services.AddScoped<IRoleService, RoleService>();
+        services.AddScoped<IUserService, UserService>();
+        services.AddScoped<IFunctionService, FunctionService>();
+        services.AddScoped<IFileService, FileService>();
+        services.AddScoped<ISystemKeyService, SystemKeyService>();
+        services.AddScoped<IOtpService, OtpService>();
+        services.AddScoped<IPositionService, PositionService>();
+
+        return services;
+    }
+}
