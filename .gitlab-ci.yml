@@ -29,8 +29,8 @@ build:
 deploy:
   stage: deploy
   script:
-    - kubectl rollout restart deployment/stm-backend-deployment -n stm
-    - kubectl rollout status deployment/stm-backend-deployment -n stm
+    - kubectl rollout restart deployment/stm-backend-deployment -n stm-be
+    - kubectl rollout status deployment/stm-backend-deployment -n stm-be
   only:
     - dev
   when: always
