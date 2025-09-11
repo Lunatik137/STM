@@ -15,7 +15,6 @@ public sealed record UserDetailVm(
     string? Email,
     string? Avatar,
     string? Address,
-    string? ExternalAccessName,
     AccountStatus Status,
     AccountType AccountType,
     IEnumerable<RoleVm> Roles,

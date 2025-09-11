@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "STM.DBMigrations": {
+      "commandName": "Project"
+    },
+    "Container (Dockerfile)": {
+      "commandName": "Docker"
+    }
+  }
+}

@@ -1,4 +1,4 @@
-﻿using BSS;
+using BSS;
 using STM.Application.Common.Contracts;
 using STM.Application.Common.Interfaces;
 using STM.Application.Common.Repositories;
@@ -77,7 +77,7 @@ public class DepartmentService : IDepartmentService
         }
         else
         {
-            department.Id = Guid.NewGuid();
+            department.Id = Guid.CreateVersion7();
         }
 
         msg = _departmentRepository.Upsert(department);

@@ -1,5 +1,3 @@
-using STM.Domain.Common;
-
 namespace STM.Domain.Entities;
 
 public class User : AuditableEntity<Guid>
@@ -20,19 +18,14 @@ public class User : AuditableEntity<Guid>
     public string? Address { get; set; }
 
     public string Password { get; set; }
-    public bool ForcePasswordChange { get; set; }
 
     public AccountType AccountType { get; set; }
     public AccountStatus Status { get; set; } = AccountStatus.Active;
 
     public bool IsDeleted { get; set; }
 
-    public string? AccessControlId { get; set; }
-    public string? AccessControlProfileId { get; set; }
-    public string? AccessControlProfileName { get; set; }
-
     public User()
     {
-        Id = Guid.NewGuid();
+        Id = Guid.CreateVersion7();
     }
 }

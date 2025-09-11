@@ -177,7 +177,6 @@ public class UserService : IUserService
             user.Email,
             user.Avatar ?? userImages.FirstOrDefault(),
             user.Address,
-            user.AccessControlProfileName,
             user.Status,
             user.AccountType,
             roles.Select(x => new RoleVm(x.EntityId, x.Name)),
@@ -222,7 +221,6 @@ public class UserService : IUserService
             CitizenshipIdImage = request.CitizenshipIdImage,
             CitizenshipIdIssueDate = request.CitizenshipIdIssueDate.Date,
             Email = request.Email,
-            AccessControlProfileName = request.ExternalAccessName,
             FullName = request.FullName,
             DateOfBirth = request.DateOfBirth.Date,
             Gender = request.Gender,
@@ -315,16 +313,9 @@ public class UserService : IUserService
             if (msg.Length > 0) return msg;
         }
 
-        if (user.AccessControlProfileName != request.ExternalAccessName)
-        {
-            msg = IsExternalAccessNameUnique(request.ExternalAccessName);
-            if (msg.Length > 0) return msg;
-        }
-
         user.CitizenshipId = request.CitizenshipId;
         user.CitizenshipIdImage = request.CitizenshipIdImage;
         user.CitizenshipIdIssueDate = request.CitizenshipIdIssueDate.Date;
-        user.AccessControlProfileName = request.ExternalAccessName;
         user.FullName = request.FullName;
         user.DateOfBirth = request.DateOfBirth.Date;
         user.Gender = request.Gender;
@@ -396,7 +387,6 @@ public class UserService : IUserService
 
         var newPassword = PasswordGenerator.Generate();
 
-        user.ForcePasswordChange = true;
         user.Password = _passwordHasher.HashPassword(newPassword!);
 
         try

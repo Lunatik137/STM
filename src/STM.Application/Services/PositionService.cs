@@ -127,7 +127,7 @@ public class PositionService : IPositionService
     {
         var position = new Position
         {
-            Id = Guid.NewGuid(),
+            Id = Guid.CreateVersion7(),
             Name = request.Name,
             Level = request.Level,
             Note = request.Note,

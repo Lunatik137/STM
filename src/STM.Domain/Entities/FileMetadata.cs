@@ -1,4 +1,4 @@
-﻿using STM.Domain.Common;
+using STM.Domain.Common;
 
 namespace STM.Domain.Entities;
 

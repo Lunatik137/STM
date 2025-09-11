@@ -1,4 +1,4 @@
-﻿using STM.Domain.Enums;
+using STM.Domain.Enums;
 
 namespace STM.Application.Contracts.Identity;
 
@@ -15,8 +15,6 @@ public record UserInfoVm(
     string? Email,
     string? Avatar,
     string? Address,
-    string? ExternalAccessName,
-    bool ForcePasswordChange,
     bool IsDetailRequired,
     AccountStatus Status,
     AccountType AccountType,

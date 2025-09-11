@@ -1,4 +1,4 @@
-﻿using BSS;
+using BSS;
 using STM.Application.Common.Repositories;
 using STM.Application.Common.Repositories.Models;
 using STM.Application.Contracts.User;

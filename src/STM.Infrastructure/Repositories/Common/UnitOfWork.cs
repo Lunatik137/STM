@@ -17,6 +17,11 @@ public class UnitOfWork(DBM dbm, IServiceProvider provider) : IUnitOfWork
     private IMailRepository? _mails;
     private IOtpRepository? _otps;
     private IPositionRepository? _positions;
+    private IProductAttributeRepository? _productAttributes;
+    private IProductCategoryRepository? _productCategories;
+    private IProductRepository? _products;
+    private IAttributeRepository? _attributes;
+    private IAttributeValueRepository? _attributeValues;
 
     public IRoleRepository Roles => _roles ??= provider.GetRequiredService<IRoleRepository>();
     public IUserRepository Users => _users ??= provider.GetRequiredService<IUserRepository>();
@@ -29,6 +34,16 @@ public class UnitOfWork(DBM dbm, IServiceProvider provider) : IUnitOfWork
     public IMailRepository Mails => _mails ??= provider.GetRequiredService<IMailRepository>();
     public IOtpRepository Otps => _otps ??= provider.GetRequiredService<IOtpRepository>();
     public IPositionRepository Positions => _positions ??= provider.GetRequiredService<IPositionRepository>();
+    public IProductAttributeRepository ProductAttributes
+        => _productAttributes ??= provider.GetRequiredService<IProductAttributeRepository>();
+    public IProductCategoryRepository ProductCategories
+        => _productCategories ??= provider.GetRequiredService<IProductCategoryRepository>();
+    public IProductRepository Products
+        => _products ??= provider.GetRequiredService<IProductRepository>();
+    public IAttributeRepository Attributes
+        => _attributes ??= provider.GetRequiredService<IAttributeRepository>();
+    public IAttributeValueRepository AttributeValues
+        => _attributeValues ??= provider.GetRequiredService<IAttributeValueRepository>();
 
     public void Begin() => dbm.BeginTransac();
 

@@ -6,7 +6,7 @@ public class RefreshToken : Entity<Guid>
 {
     public RefreshToken()
     {
-        Id = Guid.NewGuid();
+        Id = Guid.CreateVersion7();
     }
 
     public Guid UserId { get; set; }

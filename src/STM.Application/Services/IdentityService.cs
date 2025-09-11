@@ -81,7 +81,6 @@ public class IdentityService : IIdentityService
             FullName = request.FullName,
             Password = _passwordHasher.HashPassword(randomPassword),
             Status = AccountStatus.Pending,
-            ForcePasswordChange = true,
             Gender = request.Gender,
             DateOfBirth = request.DateOfBirth.Date,
             Address = request.Address
@@ -149,8 +148,7 @@ public class IdentityService : IIdentityService
                 Email = request.ProviderEmail,
                 FullName = request.FullName,
                 Status = AccountStatus.Pending,
-                Password = _passwordHasher.HashPassword(password),
-                ForcePasswordChange = true
+                Password = _passwordHasher.HashPassword(password)
             };
 
             try
@@ -240,7 +238,6 @@ public class IdentityService : IIdentityService
         }
 
         user.Password = _passwordHasher.HashPassword(request.NewPassword);
-        user.ForcePasswordChange = false;
         return _unitOfWork.Users.Upsert(user);
     }
 
@@ -277,8 +274,6 @@ public class IdentityService : IIdentityService
             user.Email,
             user.Avatar ?? userImages.FirstOrDefault(),
             user.Address,
-            user.AccessControlProfileName,
-            user.ForcePasswordChange,
             IsDetailRequired: user.Status == AccountStatus.Pending,
             user.Status,
             user.AccountType,

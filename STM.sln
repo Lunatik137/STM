@@ -18,6 +18,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "STM.Domain", "src\STM.Domai
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "STM.Infrastructure", "src\STM.Infrastructure\STM.Infrastructure.csproj", "{7B3BC4D5-F9EC-4294-AA04-EF8E79F46E88}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "STM.DBMigrations", "src\STM.DBMigrations\STM.DBMigrations.csproj", "{4765D257-8CD7-4A4F-973C-208FC1693D1E}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -40,6 +42,10 @@ Global
 		{7B3BC4D5-F9EC-4294-AA04-EF8E79F46E88}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{7B3BC4D5-F9EC-4294-AA04-EF8E79F46E88}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{7B3BC4D5-F9EC-4294-AA04-EF8E79F46E88}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4765D257-8CD7-4A4F-973C-208FC1693D1E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4765D257-8CD7-4A4F-973C-208FC1693D1E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4765D257-8CD7-4A4F-973C-208FC1693D1E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4765D257-8CD7-4A4F-973C-208FC1693D1E}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -49,6 +55,7 @@ Global
 		{AE572E15-382A-4FEC-898B-8A1400E4D65C} = {2C5F25DE-1A8E-42C4-801D-08504ADD9F6A}
 		{FBFDC032-15C2-4742-A1C7-16B23922654E} = {2C5F25DE-1A8E-42C4-801D-08504ADD9F6A}
 		{7B3BC4D5-F9EC-4294-AA04-EF8E79F46E88} = {2C5F25DE-1A8E-42C4-801D-08504ADD9F6A}
+		{4765D257-8CD7-4A4F-973C-208FC1693D1E} = {2C5F25DE-1A8E-42C4-801D-08504ADD9F6A}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {E38D6FA8-2EA0-4A82-8E11-8D6CF2AA5B5E}

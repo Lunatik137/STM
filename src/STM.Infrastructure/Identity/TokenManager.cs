@@ -26,7 +26,7 @@ public class TokenManager : ITokenManager
         var tokenDescriptor = new SecurityTokenDescriptor
         {
             Subject = new ClaimsIdentity([
-                new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
+                new Claim(JwtRegisteredClaimNames.Jti, Guid.CreateVersion7().ToString()),
                 new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
                 new Claim(JwtRegisteredClaimNames.Iss, _jwtOptions.Value.Issuer),
                 new Claim(JwtRegisteredClaimNames.Aud, _jwtOptions.Value.Audience)

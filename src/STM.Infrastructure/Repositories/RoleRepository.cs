@@ -92,7 +92,7 @@ public class RoleRepository(DBM dbm) : BaseRepository(dbm), IRoleRepository
 
     public class RoleDto : AuditableEntity<int>
     {
-        public Guid EntityId { get; set; } = Guid.NewGuid();
+        public Guid EntityId { get; set; } = Guid.CreateVersion7();
         public string Name { get; set; } = null!;
         public string Description { get; set; } = null!;
         public int Type { get; set; }

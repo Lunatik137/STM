@@ -1,8 +1,8 @@
-﻿namespace STM.Application.Common.Repositories.Models;
+namespace STM.Application.Common.Repositories.Models;
 
 public class MailRecord
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = Guid.CreateVersion7();
     public string To { get; set; } = null!;
     public string Subject { get; set; } = null!;
     public string Body { get; set; } = null!;

@@ -1,4 +1,4 @@
-﻿using STM.Application.Common.Interfaces;
+using STM.Application.Common.Interfaces;
 using STM.Application.Common.Repositories;
 using STM.Domain.Entities;
 
@@ -25,7 +25,7 @@ public class FileManager : IFileManager
 
         await _seaweedClient.UploadAsync(
             stream,
-            fileName: $"{Guid.NewGuid()}{Path.GetExtension(fileName)}",
+            fileName: $"{Guid.CreateVersion7()}{Path.GetExtension(fileName)}",
             uploadUrl: $"{assign.PublicUrl}/{assign.Fid}",
             cancellationToken);
         return $"{assign.PublicUrl}/{assign.Fid}";
@@ -51,7 +51,7 @@ public class FileManager : IFileManager
             {
                 LinkedEntityId = entityId,
                 OriginalFileName = files[i].FileName,
-                StoredFileName = $"{Guid.NewGuid()}{extension}",
+                StoredFileName = $"{Guid.CreateVersion7()}{extension}",
                 MimeType = files[i].ContentType,
                 Url = $"{assign.PublicUrl}/{fId}",
                 FileSize = files[i].Length
