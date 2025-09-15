@@ -8,6 +8,7 @@
 
     <ItemGroup>
         <PackageReference Include="BCrypt.Net-Next" Version="4.0.3" />
+        <PackageReference Include="BSSA.Common.Data" Version="1.0.1" />
         <PackageReference Include="MailKit" Version="4.13.0" />
         <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="9.0.6" />
         <PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="9.0.6" />
@@ -25,7 +26,7 @@
         <PackageReference Include="ZiggyCreatures.FusionCache.Serialization.SystemTextJson" Version="2.3.0" />
         <PackageReference Include="ZXing.Net.Bindings.ImageSharp.V2" Version="0.16.17" />
         <PackageReference Include="Microsoft.AspNetCore.Authentication.Google" Version="9.0.6" />
-        <PackageReference Include="Microsoft.Data.SqlClient" Version="5.1.0" />
+        <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.1" />
     </ItemGroup>
 
     <ItemGroup>

@@ -26,6 +26,7 @@ public class ProductService : IProductService
 
     public Task<List<Product>> GetProductsAsync(int pageSize, int currentPage, string textSearch)
     {
+        throw new NotImplementedException();
     }
 
     public Task UpdateAsync(Product product, CancellationToken cancellationToken = default)

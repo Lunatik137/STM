@@ -4,3 +4,5 @@ obj
 PublishProfiles
 /src/QLRV.Api/logs/*
 /QLRV.sln.DotSettings.user
+
+src/STM.Api/logs/

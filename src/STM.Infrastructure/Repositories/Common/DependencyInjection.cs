@@ -1,4 +1,5 @@
 using BSS;
+using BSSA.Common.Data;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using STM.Application.Common.Repositories;
@@ -11,9 +12,9 @@ internal static class DependencyInjection
     {
         DBM.ConnectionString = "[MYSQL]" + configuration.GetConnectionString("DefaultConnection");
         DBM_RO.ConnectionStringRO = "[MYSQL]" + configuration.GetConnectionString("DefaultConnection");
-
+        DBMA.ConnectionString = "[MYSQL]" + configuration.GetConnectionString("DefaultConnection");
         services.AddScoped<DBM>();
-
+       
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IUserRoleRepository, UserRoleRepository>();
         services.AddScoped<IUserDepartmentRepository, UserDepartmentRepository>();

@@ -1,4 +1,6 @@
-﻿using STM.Application.Common.Contracts;
+using ErrorOr;
+using STM.Application.Common.Contracts;
+using STM.Application.Common.Extensions;
 using STM.Application.Common.Interfaces;
 using STM.Application.Common.Repositories;
 using STM.Application.Contracts.Position;
@@ -9,15 +11,12 @@ namespace STM.Application.Services;
 
 public interface IPositionService
 {
-    string GetAll(GetAllPositionRequest request, out PaginatedListWithPermissions<PositionVm> response);
-
-    string GetDetail(GetPositionDetailRequest request, out PositionDetailVm? response,
-        out Dictionary<string, bool> buttonShow);
-
-    string Create(CreatePositionRequest request);
-    string Update(UpdatePositionRequest request);
-    string Delete(Guid id);
-    string GetCombobox(out List<LookupVm> positions);
+    Task<ErrorOr<PaginatedListWithPermissions<PositionVm>>> GetAll(GetAllPositionRequest request);
+    Task<ErrorOr<(PositionDetailVm, Dictionary<string, bool> ButtonShow)>> GetDetail(GetPositionDetailRequest request);
+    Task<ErrorOr<Success>> Create(CreatePositionRequest request);
+    Task<ErrorOr<Success>> Update(UpdatePositionRequest request);
+    Task<ErrorOr<Success>> Delete(Guid id);
+    Task<ErrorOr<List<LookupVm>>> GetCombobox();
 }
 
 public class PositionService : IPositionService
@@ -33,22 +32,15 @@ public class PositionService : IPositionService
         _user = user;
     }
 
-    public string GetAll(GetAllPositionRequest request, out PaginatedListWithPermissions<PositionVm> response)
+    public async Task<ErrorOr<PaginatedListWithPermissions<PositionVm>>> GetAll(GetAllPositionRequest request)
     {
-        var msg = _positionRepository.GetAll(out var positions, request.PageNumber, request.PageSize,
-            request.SearchText, out var total);
-        if (msg.Length > 0)
-        {
-            response = null!;
-            return msg;
-        }
+        var positionsResult = await _positionRepository.GetAll(request.PageNumber, request.PageSize, request.SearchText);
+        if (positionsResult.IsError)
+            return positionsResult.Errors;
 
-        msg = _positionRepository.CountAll(request.SearchText, out var count);
-        if (msg.Length > 0)
-        {
-            response = null!;
-            return msg;
-        }
+        var countResult = await _positionRepository.CountAll(request.SearchText);
+        if (countResult.IsError)
+            return countResult.Errors;
 
         var buttonShow = new Dictionary<string, bool>
         {
@@ -79,29 +71,24 @@ public class PositionService : IPositionService
             }
         };
 
-        response = new PaginatedListWithPermissions<PositionVm>(
-            count,
-            positions.Select(x => new PositionVm(x.Id, x.Name, x.Level, x.Note, x.Type)).ToList(),
+        var response = new PaginatedListWithPermissions<PositionVm>(
+            countResult.Value,
+            positionsResult.Value.Select(x => new PositionVm(x.Id, x.Name, x.Level, x.Note, x.Type)).ToList(),
             buttonShow
         );
-        return string.Empty;
+        return response;
     }
 
-    public string GetDetail(
-        GetPositionDetailRequest request,
-        out PositionDetailVm? response,
-        out Dictionary<string, bool> buttonShow)
+    public async Task<ErrorOr<(PositionDetailVm, Dictionary<string, bool> ButtonShow)>> GetDetail(GetPositionDetailRequest request)
     {
-        response = null;
+        var result = await _positionRepository.GetById(request.Id);
+        if (result.IsError)
+            return result.Errors;
 
-        var msg = _positionRepository.GetById(request.Id, out var position);
-        if (msg.Length > 0 || position == null)
-        {
-            buttonShow = new Dictionary<string, bool>();
-            return msg.Length > 0 ? msg : "Không tìm thấy vị trí";
-        }
+        if (result.Value is null)
+            return Error.NotFound(description: "Không tìm thấy vị trí".ToUserError());
 
-        buttonShow = new Dictionary<string, bool>
+        var buttonShow = new Dictionary<string, bool>
         {
             {
                 ButtonShow.IsDetail,
@@ -119,11 +106,12 @@ public class PositionService : IPositionService
                     .Length <= 0 && isDelete
             }
         };
-        response = new PositionDetailVm(position.Id, position.Name, position.Level, position.Note, position.Type);
-        return string.Empty;
+        var response = new PositionDetailVm(result.Value.Id, result.Value.Name, result.Value.Level, result.Value.Note, result.Value.Type);
+        // If you need to return buttonShow, consider a wrapper VM or tuple.
+        return (response, buttonShow);
     }
 
-    public string Create(CreatePositionRequest request)
+    public async Task<ErrorOr<Success>> Create(CreatePositionRequest request)
     {
         var position = new Position
         {
@@ -135,10 +123,11 @@ public class PositionService : IPositionService
             IsDeleted = false,
             CreatedBy = _user.Id
         };
-        return _positionRepository.Create(position);
+        await _positionRepository.Create(position);
+        return Result.Success;
     }
 
-    public string Update(UpdatePositionRequest request)
+    public async Task<ErrorOr<Success>> Update(UpdatePositionRequest request)
     {
         var position = new Position
         {
@@ -149,16 +138,18 @@ public class PositionService : IPositionService
             Type = request.Type,
             LastUpdatedBy = _user.Id
         };
-        return _positionRepository.Update(position);
+        await _positionRepository.Update(position);
+        return Result.Success;
     }
 
-    public string Delete(Guid id)
+    public async Task<ErrorOr<Success>> Delete(Guid id)
     {
-        return _positionRepository.Delete(id, _user.Id);
+        await _positionRepository.Delete(id, _user.Id);
+        return Result.Success;
     }
 
-    public string GetCombobox(out List<LookupVm> positions)
+    public Task<ErrorOr<List<LookupVm>>> GetCombobox()
     {
-        return _positionRepository.GetCombobox(out positions);
+        return _positionRepository.GetCombobox();
     }
 }

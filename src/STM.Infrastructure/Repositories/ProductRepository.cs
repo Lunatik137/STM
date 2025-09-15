@@ -1,6 +1,5 @@
 using BSS;
 using STM.Application.Common.Repositories;
-using STM.Application.Contracts.Product;
 using STM.Domain.Entities;
 using STM.Infrastructure.Repositories.Common;
 

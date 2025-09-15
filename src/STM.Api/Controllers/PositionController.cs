@@ -21,50 +21,59 @@ public class PositionController : ControllerBase
 
     [HttpGet("getList")]
     [Authorize(Policy = Policies.EndpointAccess)]
-    public Result GetList(int pageNumber = 1, int pageSize = 10, string? searchText = null)
+    public async Task<Result> GetListAsync(int pageNumber = 1, int pageSize = 10, string? searchText = null)
     {
-        var msg = _positionService.GetAll(new GetAllPositionRequest(pageNumber, pageSize, searchText), out var response);
-        return msg.Length > 0 ? msg.AsResultError() : response.ToResultOk();
+        return (await _positionService.GetAll(new GetAllPositionRequest(pageNumber, pageSize, searchText))).ToResult();
     }
 
     [HttpGet("getDetail")]
     [Authorize(Policy = Policies.EndpointAccess)]
-    public Result GetDetail(Guid id)
+    public async Task<Result> GetDetail(Guid id)
     {
-        var request = new GetPositionDetailRequest(id);
-        var msg = _positionService.GetDetail(request, out var response, out var buttonShow);
-        return msg.Length > 0 ? msg.AsResultError() : new { Data = response, ButtonShow = buttonShow }.ToResultOk();
+        var result = await _positionService.GetDetail(new GetPositionDetailRequest(id));
+        return result.Match(
+            value =>
+            {
+                var (response, buttonShow) = value;
+                return new { Data = response, ButtonShow = buttonShow }.ToResultOk();
+            },
+            errors => errors.ToResultError());
     }
 
     [HttpGet("getComboBox")]
     [AllowAnonymous]
-    public Result GetComboBox()
+    public async Task<Result> GetComboBoxAsync()
     {
-        var msg = _positionService.GetCombobox(out var positions);
-        return msg.Length > 0 ? msg.AsResultError() : positions.ToResultOk();
+        return (await _positionService.GetCombobox()).ToResult();
     }
 
     [HttpPost("create")]
     [Authorize(Policy = Policies.EndpointAccess)]
-    public Result Create([FromBody] CreatePositionRequest request)
+    public async Task<Result> CreateAsync([FromBody] CreatePositionRequest request)
     {
-        var msg = _positionService.Create(request);
-        return msg.Length > 0 ? msg.AsResultError() : "Tạo vị trí thành công".ToResultOk();
+        var result = await _positionService.Create(request);
+        return result.Match(
+            value => "Tạo vị trí thành công".ToResultOk(),
+            errors => errors.ToResultError());
     }
 
     [HttpPut("update")]
     [Authorize(Policy = Policies.EndpointAccess)]
-    public Result Update([FromBody] UpdatePositionRequest request)
+    public async Task<Result> UpdateAsync([FromBody] UpdatePositionRequest request)
     {
-        var msg = _positionService.Update(request);
-        return msg.Length > 0 ? msg.AsResultError() : "Cập nhật vị trí thành công".ToResultOk();
+        var result = await _positionService.Update(request);
+        return result.Match(
+            value => "Cập nhật vị trí thành công".ToResultOk(),
+            errors => errors.ToResultError());
     }
 
     [HttpDelete("delete")]
     [Authorize(Policy = Policies.EndpointAccess)]
-    public Result Delete(Guid id)
+    public async Task<Result> DeleteAsync(Guid id)
     {
-        var msg = _positionService.Delete(id);
-        return msg.Length > 0 ? msg.AsResultError() : "Xóa vị trí thành công".ToResultOk();
+        var result = await _positionService.Delete(id);
+        return result.Match(
+            value => "Xoá vị trí thành công".ToResultOk(),
+            errors => errors.ToResultError());
     }
 }

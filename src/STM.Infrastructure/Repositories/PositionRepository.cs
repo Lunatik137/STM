@@ -1,94 +1,63 @@
-﻿using STM.Application.Common.Repositories;
+using STM.Application.Common.Repositories;
 using STM.Domain.Entities;
 using BSS;
+using ErrorOr;
+using BSSA.Common.Data;
+using STM.Application.Common.Contracts;
 
 namespace STM.Infrastructure.Repositories;
 
 public class PositionRepository : IPositionRepository
 {
-    public string GetAll(out List<Position> positions, int pageNumber, int pageSize, string? searchText,
-        out int total)
+    public Task<ErrorOr<List<Position>>> GetAll(int pageNumber, int pageSize, string? searchText)
     {
-        positions = [];
-        total = 0;
-        var msg = DBM_RO.GetList("usp_Position_GetAll", new
-            {
-                PageNumber = pageNumber,
-                PageSize = pageSize,
-                SearchText = searchText
-            },
-            out List<PositionDto> data);
-        if (msg.Length > 0) return msg;
-
-        positions = data.Select(x => new Position
-        {
-            Id = x.Id,
-            Name = x.Name,
-            Level = x.Level,
-            Note = x.Note,
-            IsDeleted = x.IsDeleted,
-            Type = x.Type
-        }).ToList();
-        return string.Empty;
+        return DBMA.GetListAsync<Position>(
+             "usp_Position_GetAll",
+             new
+             {
+                 PageNumber = pageNumber,
+                 PageSize = pageSize,
+                 SearchText = searchText
+             }
+         );
     }
 
-    public string CountAll(string? searchText, out int count)
+    public Task<ErrorOr<int>> CountAll(string? searchText)
     {
-        return DBM.ExecStore("usp_Position_CountAll", new { SearchText = searchText }, out count);
+        return DBMA.ExecStoreScalarAsync<int>("usp_Position_CountAll", new { SearchText = searchText });
     }
 
-    public string GetById(Guid id, out Position? position)
+    public Task<ErrorOr<Position?>> GetById(Guid id)
     {
-        return DBM_RO.GetOne("usp_Position_GetById", new { Id = id }, out position);
+        return DBMA.GetOneAsync<Position>("usp_Position_GetById", new { Id = id });
     }
 
-    public string Create(Position position)
+    public Task Create(Position position)
     {
-        return DBM.ExecStore("usp_Position_Insert", new
-        {
-            Id = position.Id,
-            Name = position.Name,
-            Level = position.Level,
-            Note = position.Note,
-            CreatedBy = position.CreatedBy,
-            Type = position.Type
-        });
+        return DBMA.ExecStoreAsync("usp_Position_Insert", position);
     }
 
-    public string Update(Position position)
+    public Task Update(Position position)
     {
-        return DBM.ExecStore("usp_Position_Update", new
-        {
-            ID = position.Id,
-            Name = position.Name,
-            Level = position.Level,
-            Note = position.Note,
-            Type = position.Type,
-            LastUpdatedBy = position.LastUpdatedBy
-        });
+        return DBMA.ExecStoreAsync("usp_Position_Update", position);
     }
 
-    public string Delete(Guid id, string lastUpdatedBy)
+    public Task Delete(Guid id, string lastUpdatedBy)
     {
-        return DBM.ExecStore("usp_Position_Delete", new
+        return DBMA.ExecStoreAsync("usp_Position_Delete", new
         {
             ID = id,
             LastUpdatedBy = lastUpdatedBy
         });
     }
 
-    public string GetCombobox(out List<STM.Application.Common.Contracts.LookupVm> positions)
+    public async Task<ErrorOr<List<LookupVm>>> GetCombobox()
     {
-        return DBM_RO.GetList("usp_Position_GetCombobox", out positions);
-    }
+        var result = await DBMA.GetListAsync<Position>("usp_Position_GetCombobox");
+        if(result.IsError)
+            return result.Errors;
+        var lookupList = result.Value.Select(p => new LookupVm(p.Id.ToString(), p.Name)).ToList();
 
-    private class PositionDto
-    {
-        public Guid Id { get; set; }
-        public string Name { get; set; } = null!;
-        public int Level { get; set; }
-        public string? Note { get; set; }
-        public bool IsDeleted { get; set; }
-        public int? Type { get; set; }
+        return lookupList;
     }
 }
