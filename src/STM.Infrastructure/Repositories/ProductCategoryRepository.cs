@@ -1,74 +1,12 @@
 using BSS;
-using BSSA.Common.Data;
-using ErrorOr;
-using STM.Application.Common.Contracts;
 using STM.Application.Common.Repositories;
 using STM.Domain.Entities;
 using STM.Infrastructure.Repositories.Common;
 
 namespace STM.Infrastructure.Repositories;
 
-public class ProductCategoryRepository :
+public class ProductCategoryRepository(DBM dbm) :
+    RepositoryBase<ProductCategory, Guid>(dbm, "product_categories"),
     IProductCategoryRepository
 {
-    public Task<ErrorOr<List<ProductCategory>>> GetAll(int pageNumber, int pageSize, string? searchText)
-    {
-        return DBMA.GetListAsync<ProductCategory>(
-            "usp_ProductCategory_GetAll",
-            new
-            {
-                PageNumber = pageNumber,
-                PageSize = pageSize,
-                Name = searchText
-            }
-        );
-    }
-
-    public Task<ErrorOr<int>> CountAll(string? searchText)
-    {
-        return DBMA.ExecStoreScalarAsync<int>(
-            "usp_ProductCategory_CountAll",
-            new { Name = searchText }
-        );
-    }
-
-    public Task<ErrorOr<ProductCategory?>> GetById(Guid id)
-    {
-        return DBMA.GetOneAsync<ProductCategory>(
-            "usp_ProductCategory_GetById",
-            new { Id = id }
-        );
-    }
-
-    public Task Create(ProductCategory category)
-    {
-        return DBMA.ExecStoreAsync("usp_ProductCategory_Create", category);
-    }
-
-    public Task Update(ProductCategory category)
-    {
-        return DBMA.ExecStoreAsync("usp_ProductCategory_Update", category);
-    }
-
-    public Task Delete(Guid id, string lastUpdatedBy)
-    {
-        return DBMA.ExecStoreAsync("usp_ProductCategory_Delete", new
-        {
-            Id = id,
-            LastUpdatedBy = lastUpdatedBy
-        });
-    }
-
-    public async Task<ErrorOr<List<LookupVm>>> GetCombobox()
-    {
-        var result = await DBMA.GetListAsync<ProductCategory>("usp_ProductCategory_GetCombobox");
-        if (result.IsError)
-            return result.Errors;
-
-        var lookupList = result.Value
-            .Select(c => new LookupVm(c.Id.ToString(), c.Name))
-            .ToList();
-
-        return lookupList;
-    }
 }
