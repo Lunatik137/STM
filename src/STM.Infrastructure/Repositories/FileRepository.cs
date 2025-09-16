@@ -1,4 +1,6 @@
-﻿using BSS;
+using BSS;
+using BSSA.Common.Data;
+using ErrorOr;
 using STM.Application.Common.Repositories;
 using STM.Domain.Entities;
 using STM.Infrastructure.Repositories.Common;
@@ -33,5 +35,12 @@ public class FileRepository(DBM dbm) : BaseRepository(dbm), IFileRepository
     public string DeleteByLinkedEntityId(Guid id)
     {
         return dbm.ExecStore("usp_FileMetadata_DeleteByLinkedEntityId", new { EntityId = id });
+    }
+
+    public async Task<ErrorOr<string>> AddRangeAsync(FileMetadata[] fileMetadatas)
+    {
+        var result = await DBMA.BulkMergeAsync(fileMetadatas.ToDataTable(), "file_metadata");
+        if (result.IsError) return result.Errors;
+        return "";
     }
 }
