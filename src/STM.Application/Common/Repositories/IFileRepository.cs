@@ -12,4 +12,5 @@ public interface IFileRepository
     string DeleteByLinkedEntityId(Guid id);
 
     Task<ErrorOr<string>> AddRangeAsync(FileMetadata[] fileMetadatas);
+    Task<ErrorOr<string>> DeleteByLinkedEntityIdAsync(Guid id);
 }

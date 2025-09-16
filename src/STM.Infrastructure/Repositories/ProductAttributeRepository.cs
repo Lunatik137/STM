@@ -18,4 +18,10 @@ public class ProductAttributeRepository(DBM dbm) : BaseRepository(dbm), IProduct
             return "";
         }
 
+    public async Task<ErrorOr<string>> DeleteByProductId(Guid id)
+    {
+        var result = await DBMA.ExecStoreAsync("usp_ProductAttribute_DeleteByProductId", new { _ProductId = id });
+        if(result.IsError) return result.Errors;
+        return "";   
+    }
 }

@@ -11,7 +11,12 @@ public class ProductRepository(DBM dbm) :
     RepositoryBase<Product, Guid>(dbm, "products"),
     IProductRepository
 {
-   
+    public async Task<ErrorOr<Product>> FindById(string v)
+    {
+        var result = await DBMA.GetListAsync<Product>("usp_Product_GetAll");
+        if(result.IsError) return result.Errors;
+        return result.Value.FirstOrDefault(p => p.Id.ToString() == v)!;
+    }
 
     public Task<IEnumerable<Product>> GetProductsAsync(int pageSize, int currentPage, string textSearch)
     {

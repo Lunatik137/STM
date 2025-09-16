@@ -59,32 +59,36 @@ public class ProductController : ControllerBase
             errors => errors.ToResultError());
     }
 
-    ///// <summary>
-    ///// Update product 
-    ///// </summary>
-    //[HttpPut("updateProduct")]
-    //public async Task<Result> UpdateProductAsync(
-    //    UpdateProductRequest request, IValidator<UpdateProductRequest> validator,
-    //    CancellationToken cancellationToken)
-    //{
-    //    var result = validator.Validate(request);
-    //    if (!result.IsValid) return result.Errors.ToValidationErrorResult();
+    /// <summary>
+    /// Update product 
+    /// </summary>
+    [HttpPut("updateProduct")]
+    public async Task<Result> UpdateProductAsync(
+        UpdateProductRequest request, IValidator<UpdateProductRequest> validator,
+        CancellationToken cancellationToken)
+    {
+        var result = validator.Validate(request);
+        if (!result.IsValid) return result.Errors.ToValidationErrorResult();
 
-    //    string msg = await _productService.Update(request);
-    //    return msg.Length > 0 ? msg.AsResultError() : "Cập nhập thông tin sản phẩm thành công.".ToResultOk();
-    //}
+        var msg = await _productService.Update(request);
+        return msg.Match(
+            value => "Cập nhập sản phẩm thành công".ToResultOk(),
+            errors => errors.ToResultError());
+    }
 
-    ///// <summary>
-    ///// Delete product 
-    ///// </summary>
-    //[HttpDelete("delete")]
-    //public async Task<Result> DeleteProductAsync(
-    //    Guid productId,
-    //    CancellationToken cancellationToken)
-    //{
+    /// <summary>
+    /// Delete product 
+    /// </summary>
+    [HttpDelete("delete")]
+    public async Task<Result> DeleteProductAsync(
+        Guid productId,
+        CancellationToken cancellationToken)
+    {
 
-    //    string msg = await _productService.DeleteProductAsync(productId);
-    //    return msg.Length > 0 ? msg.AsResultError() : "Xóa sản phẩm thành công.".ToResultOk();
+        var msg = await _productService.DeleteProductAsync(productId);
+        return msg.Match(
+             value => "Xóa sản phẩm thành công".ToResultOk(),
+             errors => errors.ToResultError());
 
-    //}
+    }
 }
