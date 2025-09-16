@@ -1,7 +1,17 @@
+using ErrorOr;
+using STM.Application.Common.Contracts;
 using STM.Domain.Entities;
 
 namespace STM.Application.Common.Repositories;
 
-public interface IProductCategoryRepository : IRepository<ProductCategory, Guid>
+public interface IProductCategoryRepository
 {
+    Task<ErrorOr<List<ProductCategory>>> GetAll(int pageNumber, int pageSize, string? searchText);
+    Task<ErrorOr<int>> CountAll(string? searchText);
+    Task<ErrorOr<ProductCategory?>> GetById(Guid id);
+    Task Create(ProductCategory category);
+    Task Update(ProductCategory category);
+    Task Delete(Guid id, string lastUpdatedBy);
+    Task<ErrorOr<List<LookupVm>>> GetCombobox();
+
 }
