@@ -14,7 +14,7 @@ public class ProductAttributeRepository(DBM dbm) : BaseRepository(dbm), IProduct
 
     public async Task<ErrorOr<string>> AddRangeAsync(List<ProductAttribute> productAttributes)
     {
-        var result = await DBMA.BulkMergeAsync(productAttributes.ToDataTable(), "product_attributes");
+        var result = await DBMA.BulkMergeAsync(productAttributes.ToDataTable(), "product_attribute");
         if (result.IsError) return result.Errors;
         return "";
     }
