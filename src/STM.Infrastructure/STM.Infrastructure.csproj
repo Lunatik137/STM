@@ -8,7 +8,8 @@
 
     <ItemGroup>
         <PackageReference Include="BCrypt.Net-Next" Version="4.0.3" />
-        <PackageReference Include="BSSA.Common.Data" Version="1.0.1" />
+        <PackageReference Include="BSSA.Common.Core" Version="1.0.1" />
+        <PackageReference Include="BSSA.Common.Data" Version="1.0.4" />
         <PackageReference Include="MailKit" Version="4.13.0" />
         <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="9.0.6" />
         <PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="9.0.6" />

@@ -6,4 +6,6 @@ public static class Category
     public const int User = 6;
     public const int Role = 7;
     public const int Position = 11;
+
+    public const int Product = 14;
 }

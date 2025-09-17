@@ -1,3 +1,4 @@
+using ErrorOr;
 using STM.Application.Common.Interfaces;
 using STM.Application.Common.Repositories;
 using STM.Domain.Entities;
@@ -98,5 +99,13 @@ public class FileManager : IFileManager
     public Task<Stream> DownloadFileAsync(string fileUrl, CancellationToken cancellationToken = default)
     {
         return _seaweedClient.DownloadAsync(fileUrl, cancellationToken);
+    }
+
+    public string FindFiles(string[] entityIds, out List<FileMetadata> list )
+    {
+        var msg = _fileRepository.GetByLinkedEntityIds(entityIds, out  list);
+        if (msg.Length > 0) throw new Exception(msg);
+
+        return "";
     }
 }

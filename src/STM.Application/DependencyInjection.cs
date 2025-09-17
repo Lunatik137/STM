@@ -20,6 +20,7 @@ public static class DependencyInjection
         services.AddScoped<ISystemKeyService, SystemKeyService>();
         services.AddScoped<IOtpService, OtpService>();
         services.AddScoped<IPositionService, PositionService>();
+        services.AddScoped<IProductService, ProductService>();
 
         return services;
     }

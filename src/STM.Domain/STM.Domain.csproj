@@ -7,7 +7,8 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <PackageReference Include="BSSA.Common.Core" Version="1.0.0" />
+      <PackageReference Include="BSSA.Common.Core" Version="1.0.1" />
+      <PackageReference Include="BSSA.Common.Data" Version="1.0.4" />
       <PackageReference Include="MiniSqlParser" Version="1.0.8" />
     </ItemGroup>
 

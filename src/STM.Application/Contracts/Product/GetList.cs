@@ -1,0 +1,37 @@
+
+
+using STM.Application.Contracts.File;
+using STM.Domain.Entities;
+
+namespace STM.Application.Contracts.Product
+{
+    public sealed record GetListProductRequest(int PageNumber = 1, int PageSize = 10, string? SearchText = null);
+   
+    public sealed record ProductVM(
+        Guid Id,
+        string Name,
+        string Description,
+        long? Price,
+        int? Stock,
+        string Sku,
+        Guid? CategoryId,
+        string Thumbnail,
+        ProductStatus Status,
+        Dictionary<string, bool> ButtonShow
+        );
+
+    public sealed record ProductDetailVM(
+        Guid Id,
+        string Name,
+        string Description,
+        long? Price,
+        int? Stock,
+        string Sku,
+        Guid? CategoryId,
+        string Thumbnail,
+        ProductStatus Status,
+        IEnumerable<string> Images,
+        IEnumerable<ProductAttributeResponse> Attributes,
+        Dictionary<string, bool> ButtonShow
+        );
+}
