@@ -1018,7 +1018,7 @@
         ]
       }
     },
-    "/api/products/getDetails": {
+    "/api/products/getDetail": {
       "get": {
         "tags": [
           "Product"
