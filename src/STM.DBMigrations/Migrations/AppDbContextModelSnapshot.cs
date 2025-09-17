@@ -26,203 +26,209 @@ namespace STM.DBMigrations.Migrations
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("char(36)")
-                        .HasColumnName("id");
+                        .HasColumnType("char(36)");
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime(6)")
-                        .HasColumnName("created_at");
+                        .HasColumnType("datetime(6)");
 
                     b.Property<string>("CreatedBy")
-                        .HasColumnType("longtext")
-                        .HasColumnName("created_by");
+                        .HasColumnType("longtext");
 
                     b.Property<string>("Description")
                         .IsRequired()
-                        .HasColumnType("longtext")
-                        .HasColumnName("description");
+                        .HasColumnType("longtext");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("tinyint(1)");
 
                     b.Property<DateTime>("LastUpdatedAt")
-                        .HasColumnType("datetime(6)")
-                        .HasColumnName("last_updated_at");
+                        .HasColumnType("datetime(6)");
 
                     b.Property<string>("LastUpdatedBy")
-                        .HasColumnType("longtext")
-                        .HasColumnName("last_updated_by");
+                        .HasColumnType("longtext");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(100)
-                        .HasColumnType("varchar(100)")
-                        .HasColumnName("name");
+                        .HasColumnType("varchar(100)");
 
                     b.Property<Guid?>("ProductCategoryId")
-                        .HasColumnType("char(36)")
-                        .HasColumnName("product_category_id");
+                        .HasColumnType("char(36)");
 
-                    b.HasKey("Id")
-                        .HasName("pk_attributes");
+                    b.HasKey("Id");
 
-                    b.ToTable("attributes", (string)null);
+                    b.ToTable("attribute", (string)null);
                 });
 
             modelBuilder.Entity("STM.Domain.Entities.AttributeValue", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("char(36)")
-                        .HasColumnName("id");
+                        .HasColumnType("char(36)");
 
                     b.Property<Guid?>("AttributeId")
-                        .HasColumnType("char(36)")
-                        .HasColumnName("attribute_id");
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("longtext");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<DateTime>("LastUpdatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("LastUpdatedBy")
+                        .HasColumnType("longtext");
 
                     b.Property<string>("Val")
                         .IsRequired()
                         .HasMaxLength(50)
-                        .HasColumnType("varchar(50)")
-                        .HasColumnName("val");
+                        .HasColumnType("varchar(50)");
 
-                    b.HasKey("Id")
-                        .HasName("pk_attribute_values");
+                    b.HasKey("Id");
 
-                    b.ToTable("attribute_values", (string)null);
+                    b.ToTable("attribute_value", (string)null);
                 });
 
             modelBuilder.Entity("STM.Domain.Entities.Product", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("char(36)")
-                        .HasColumnName("id");
+                        .HasColumnType("char(36)");
 
                     b.Property<Guid?>("CategoryId")
-                        .HasColumnType("char(36)")
-                        .HasColumnName("category_id");
+                        .HasColumnType("char(36)");
+
+                    b.Property<Guid?>("Category_Id")
+                        .HasColumnType("char(36)");
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime(6)")
-                        .HasColumnName("created_at");
+                        .HasColumnType("datetime(6)");
 
                     b.Property<string>("CreatedBy")
-                        .HasColumnType("longtext")
-                        .HasColumnName("created_by");
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("Created_By")
+                        .IsRequired()
+                        .HasColumnType("longtext");
 
                     b.Property<string>("Description")
                         .IsRequired()
-                        .HasColumnType("longtext")
-                        .HasColumnName("description");
+                        .HasColumnType("longtext");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<bool>("IsVisible")
+                        .HasColumnType("tinyint(1)");
 
                     b.Property<DateTime>("LastUpdatedAt")
-                        .HasColumnType("datetime(6)")
-                        .HasColumnName("last_updated_at");
+                        .HasColumnType("datetime(6)");
 
                     b.Property<string>("LastUpdatedBy")
-                        .HasColumnType("longtext")
-                        .HasColumnName("last_updated_by");
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("Last_Updated_By")
+                        .IsRequired()
+                        .HasColumnType("longtext");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(120)
-                        .HasColumnType("varchar(120)")
-                        .HasColumnName("name");
+                        .HasColumnType("varchar(120)");
 
                     b.Property<long?>("Price")
-                        .HasColumnType("bigint")
-                        .HasColumnName("price");
+                        .HasColumnType("bigint");
 
                     b.Property<string>("Sku")
                         .IsRequired()
                         .HasMaxLength(100)
-                        .HasColumnType("varchar(100)")
-                        .HasColumnName("sku");
+                        .HasColumnType("varchar(100)");
 
                     b.Property<int>("Status")
-                        .HasColumnType("int")
-                        .HasColumnName("status");
+                        .HasColumnType("int");
 
                     b.Property<int?>("Stock")
-                        .HasColumnType("int")
-                        .HasColumnName("stock");
+                        .HasColumnType("int");
 
                     b.Property<string>("Thumbnail")
                         .IsRequired()
-                        .HasColumnType("longtext")
-                        .HasColumnName("thumbnail");
+                        .HasColumnType("longtext");
 
-                    b.HasKey("Id")
-                        .HasName("pk_products");
+                    b.HasKey("Id");
 
-                    b.ToTable("products", (string)null);
+                    b.ToTable("product", (string)null);
                 });
 
             modelBuilder.Entity("STM.Domain.Entities.ProductAttribute", b =>
                 {
                     b.Property<Guid>("ProductId")
-                        .HasColumnType("char(36)")
-                        .HasColumnName("product_id");
+                        .HasColumnType("char(36)");
 
                     b.Property<Guid>("AttributeId")
-                        .HasColumnType("char(36)")
-                        .HasColumnName("attribute_id");
+                        .HasColumnType("char(36)");
+
+                    b.Property<Guid?>("Attribute_Id")
+                        .HasColumnType("char(36)");
+
+                    b.Property<Guid?>("Product_Id")
+                        .HasColumnType("char(36)");
 
                     b.Property<string>("Val")
                         .IsRequired()
-                        .HasColumnType("longtext")
-                        .HasColumnName("val");
+                        .HasColumnType("longtext");
 
-                    b.HasKey("ProductId", "AttributeId")
-                        .HasName("pk_product_attributes");
+                    b.HasKey("ProductId", "AttributeId");
 
-                    b.ToTable("product_attributes", (string)null);
+                    b.ToTable("product_attribute", (string)null);
                 });
 
             modelBuilder.Entity("STM.Domain.Entities.ProductCategory", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("char(36)")
-                        .HasColumnName("id");
+                        .HasColumnType("char(36)");
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime(6)")
-                        .HasColumnName("created_at");
+                        .HasColumnType("datetime(6)");
 
                     b.Property<string>("CreatedBy")
-                        .HasColumnType("longtext")
-                        .HasColumnName("created_by");
+                        .HasColumnType("longtext");
 
                     b.Property<string>("Description")
                         .IsRequired()
-                        .HasColumnType("longtext")
-                        .HasColumnName("description");
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("Image")
+                        .HasColumnType("longtext");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("tinyint(1)");
 
                     b.Property<DateTime>("LastUpdatedAt")
-                        .HasColumnType("datetime(6)")
-                        .HasColumnName("last_updated_at");
+                        .HasColumnType("datetime(6)");
 
                     b.Property<string>("LastUpdatedBy")
-                        .HasColumnType("longtext")
-                        .HasColumnName("last_updated_by");
+                        .HasColumnType("longtext");
 
                     b.Property<int?>("Level")
-                        .HasColumnType("int")
-                        .HasColumnName("level");
+                        .HasColumnType("int");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(100)
-                        .HasColumnType("varchar(100)")
-                        .HasColumnName("name");
+                        .HasColumnType("varchar(100)");
 
                     b.Property<Guid?>("ParentId")
-                        .HasColumnType("char(36)")
-                        .HasColumnName("parent_id");
+                        .HasColumnType("char(36)");
 
-                    b.HasKey("Id")
-                        .HasName("pk_product_categories");
+                    b.HasKey("Id");
 
-                    b.ToTable("product_categories", (string)null);
+                    b.ToTable("product_category", (string)null);
                 });
 #pragma warning restore 612, 618
         }
