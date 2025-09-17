@@ -1599,7 +1599,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/products/updateProduct": {
@@ -1632,7 +1637,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/products/delete": {
@@ -1664,7 +1674,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/products/getList": {
@@ -1672,7 +1687,7 @@
         "tags": [
           "Product"
         ],
-        "summary": "Get products with pagination and search",
+        "summary": "Dùng chung cho người bán và guest",
         "operationId": "Product_GetProducts",
         "parameters": [
           {
@@ -1722,6 +1737,7 @@
         "tags": [
           "Product"
         ],
+        "summary": "Dùng chung cho người bán và guest",
         "operationId": "Product_GetDetails",
         "parameters": [
           {

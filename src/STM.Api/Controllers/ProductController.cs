@@ -46,6 +46,7 @@ public class ProductController : ControllerBase
     /// </summary>
     
     [HttpPost("createProduct")]
+
     [Authorize(Policy = Policies.EndpointAccess)]
     public async Task<Result> CreateProductAsync(
         CreateProductRequest request, IValidator<CreateProductRequest> validator
@@ -65,6 +66,7 @@ public class ProductController : ControllerBase
     /// Update product 
     /// </summary>
     [HttpPut("updateProduct")]
+
     [Authorize(Policy = Policies.EndpointAccess)]
     public async Task<Result> UpdateProductAsync(
         UpdateProductRequest request, IValidator<UpdateProductRequest> validator)
@@ -95,7 +97,7 @@ public class ProductController : ControllerBase
     }
 
     /// <summary>
-    /// Get products with pagination and search
+    /// Dùng chung cho người bán và guest
     /// </summary>
     [HttpGet("getList")]
     
@@ -106,7 +108,9 @@ public class ProductController : ControllerBase
     {
         return (await _productService.GetAll(new GetListProductRequest(pageSize, currentPage, textSearch))).ToResult();
     }
-
+    /// <summary>
+    /// Dùng chung cho người bán và guest
+    /// </summary>
     [HttpGet("getDetail")]
 
     public async Task<Result> GetDetailsAsync(Guid id, CancellationToken cancellationToken = default)
