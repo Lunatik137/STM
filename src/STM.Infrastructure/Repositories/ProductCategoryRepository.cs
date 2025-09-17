@@ -71,4 +71,13 @@ public class ProductCategoryRepository :
 
         return lookupList;
     }
+
+
+    public Task<ErrorOr<List<ProductCategory>>> GetByParentId(Guid parentId)
+    {
+        return DBMA.GetListAsync<ProductCategory>(
+            "usp_ProductCategory_GetByParentId",
+            new { ParentId = parentId }
+        );
+    }
 }

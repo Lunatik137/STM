@@ -22,14 +22,14 @@ namespace STM.Api.Controllers
         }
 
         [HttpGet("getList")]
-        //[Authorize(Policy = Policies.EndpointAccess)]
+        [Authorize(Policy = Policies.EndpointAccess)]
         public async Task<Result> GetListAsync(int pageNumber = 1, int pageSize = 10, string? searchText = null)
         {
             return (await _service.GetAll(new GetAllProductCategoryRequest(pageNumber, pageSize, searchText))).ToResult();
         }
 
         [HttpGet("getDetail")]
-        //[Authorize(Policy = Policies.EndpointAccess)]
+        [Authorize(Policy = Policies.EndpointAccess)]
         public async Task<Result> GetDetailAsync(Guid id)
         {
             var result = await _service.GetDetail(new GetProductCategoryDetailRequest(id));
@@ -49,8 +49,19 @@ namespace STM.Api.Controllers
             return (await _service.GetCombobox()).ToResult();
         }
 
+        [HttpGet("getByParentId")]
+        [AllowAnonymous]
+        public async Task<Result> GetByParentIdAsync(Guid parentId)
+        {
+            var result = await _service.GetByParentId(parentId);
+            return result.Match(
+                value => value.ToResultOk(),
+                errors => errors.ToResultError());
+        }
+
+
         [HttpPost("create")]
-        //[Authorize(Policy = Policies.EndpointAccess)]
+        [Authorize(Policy = Policies.EndpointAccess)]
         public async Task<Result> CreateAsync(
             [FromBody] CreateProductCategoryRequest request,
             [FromServices] IValidator<CreateProductCategoryRequest> validator)
@@ -65,7 +76,7 @@ namespace STM.Api.Controllers
         }
 
         [HttpPut("update")]
-        //[Authorize(Policy = Policies.EndpointAccess)]
+        [Authorize(Policy = Policies.EndpointAccess)]
         public async Task<Result> UpdateAsync(
             [FromBody] UpdateProductCategoryRequest request,
             [FromServices] IValidator<UpdateProductCategoryRequest> validator)
@@ -80,7 +91,7 @@ namespace STM.Api.Controllers
         }
 
         [HttpDelete("delete")]
-        //[Authorize(Policy = Policies.EndpointAccess)]
+        [Authorize(Policy = Policies.EndpointAccess)]
         public async Task<Result> DeleteAsync(Guid id)
         {
             var result = await _service.Delete(id);

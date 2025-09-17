@@ -22,6 +22,7 @@ namespace STM.Application.Services
         Task<ErrorOr<Success>> Update(UpdateProductCategoryRequest request);
         Task<ErrorOr<Success>> Delete(Guid id);
         Task<ErrorOr<List<LookupVm>>> GetCombobox();
+        Task<ErrorOr<List<ProductCategoryVm>>> GetByParentId(Guid parentId);
     }
 
     public class ProductCategoryService : IProductCategoryService
@@ -121,12 +122,22 @@ namespace STM.Application.Services
             return (response, buttonShow);
         }
 
+        public async Task<ErrorOr<List<ProductCategoryVm>>> GetByParentId(Guid parentId)
+        {
+            var result = await _repository.GetByParentId(parentId);
+            if (result.IsError)
+                return result.Errors;
+
+            var list = result.Value
+                .Select(x => new ProductCategoryVm(x.Id, x.Name, x.Description, x.Image, x.Level))
+                .ToList();
+
+            return list;
+        }
+
+
         public async Task<ErrorOr<Success>> Create(CreateProductCategoryRequest request)
         {
-            // validate đơn giản
-            //if (string.IsNullOrWhiteSpace(request.Name))
-            //    return Error.Validation(description: "Tên danh mục không được để trống");
-
             var category = new ProductCategory
             {
                 Id = Guid.CreateVersion7(),
@@ -144,9 +155,6 @@ namespace STM.Application.Services
 
         public async Task<ErrorOr<Success>> Update(UpdateProductCategoryRequest request)
         {
-            if (string.IsNullOrWhiteSpace(request.Name))
-                return Error.Validation(description: "Tên danh mục không được để trống");
-
             var category = new ProductCategory
             {
                 Id = request.Id,

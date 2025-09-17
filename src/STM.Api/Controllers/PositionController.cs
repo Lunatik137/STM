@@ -20,14 +20,14 @@ public class PositionController : ControllerBase
     }
 
     [HttpGet("getList")]
-    //[Authorize(Policy = Policies.EndpointAccess)]
+    [Authorize(Policy = Policies.EndpointAccess)]
     public async Task<Result> GetListAsync(int pageNumber = 1, int pageSize = 10, string? searchText = null)
     {
         return (await _positionService.GetAll(new GetAllPositionRequest(pageNumber, pageSize, searchText))).ToResult();
     }
 
     [HttpGet("getDetail")]
-    //[Authorize(Policy = Policies.EndpointAccess)]
+    [Authorize(Policy = Policies.EndpointAccess)]
     public async Task<Result> GetDetail(Guid id)
     {
         var result = await _positionService.GetDetail(new GetPositionDetailRequest(id));
@@ -48,7 +48,7 @@ public class PositionController : ControllerBase
     }
 
     [HttpPost("create")]
-    //[Authorize(Policy = Policies.EndpointAccess)]
+    [Authorize(Policy = Policies.EndpointAccess)]
     public async Task<Result> CreateAsync([FromBody] CreatePositionRequest request)
     {
         var result = await _positionService.Create(request);
@@ -58,7 +58,7 @@ public class PositionController : ControllerBase
     }
 
     [HttpPut("update")]
-    //[Authorize(Policy = Policies.EndpointAccess)]
+    [Authorize(Policy = Policies.EndpointAccess)]
     public async Task<Result> UpdateAsync([FromBody] UpdatePositionRequest request)
     {
         var result = await _positionService.Update(request);
@@ -68,7 +68,7 @@ public class PositionController : ControllerBase
     }
 
     [HttpDelete("delete")]
-    //[Authorize(Policy = Policies.EndpointAccess)]
+    [Authorize(Policy = Policies.EndpointAccess)]
     public async Task<Result> DeleteAsync(Guid id)
     {
         var result = await _positionService.Delete(id);
