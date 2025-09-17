@@ -31,7 +31,7 @@ public class ProductRepository(DBM dbm) :
              {
                  PageNumber = pageNumber,
                  PageSize = pageSize,
-                 SearchText = searchText
+                 Name = searchText
              }
          );
     }
