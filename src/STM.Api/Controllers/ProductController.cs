@@ -57,7 +57,7 @@ public class ProductController : ControllerBase
         var msg = await _productService.CreateProductAsync(request);
         
         return msg.Match(
-            value => "Thêm sản phẩm thành công".ToResultOk(),
+            value => value.Item2.ToResultOk(),
             errors => errors.ToResultError());
     }
 
