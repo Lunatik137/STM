@@ -1,6 +1,3 @@
-using BSS;
-using BSSA.Common.Data;
-using ErrorOr;
 using STM.Application.Common.Contracts;
 using STM.Application.Common.Repositories;
 using STM.Infrastructure.Repositories.Common;
@@ -80,5 +77,14 @@ public class AttributeRepository(DBM dbm) :
 
         var lookupList = result.Value.Select(a => new LookupVm(a.Id.ToString(), a.Name)).ToList();
         return lookupList;
+    }
+    public async Task<ErrorOr<bool>> Exists(Guid id)
+    {
+        var scalar = await DBMA.ExecStoreScalarAsync<int>(
+            "usp_Attribute_Exists",
+            new { Id = id }
+        );
+        if (scalar.IsError) return scalar.Errors;
+        return scalar.Value == 1;
     }
 }

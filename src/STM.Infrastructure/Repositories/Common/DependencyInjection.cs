@@ -26,6 +26,8 @@ internal static class DependencyInjection
         services.AddScoped<IRoleRepository, RoleRepository>();
         services.AddScoped<IDepartmentRepository, DepartmentRepository>();
         services.AddScoped<IPositionRepository, PositionRepository>();
+        services.AddScoped<IAttributeValueRepository, AttributeValueRepository>();
+        services.AddScoped<IAttributeRepository, AttributeRepository>();
 
         services.AddScoped<IFileRepository, FileRepository>();
         services.AddScoped<IMailRepository, MailRepository>();

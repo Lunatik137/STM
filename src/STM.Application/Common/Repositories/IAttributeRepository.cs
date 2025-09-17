@@ -1,9 +1,8 @@
 using ErrorOr;
 using STM.Application.Common.Contracts;
-
 namespace STM.Application.Common.Repositories;
 
-public interface IAttributeRepository : IRepository<Domain.Entities.Attribute, Guid>
+public interface IAttributeRepository
 {
     Task<ErrorOr<List<Domain.Entities.Attribute>>> GetAllAsync(int pageNumber, int pageSize, string? searchText, Guid? productCategoryId = null);
     Task<ErrorOr<int>> CountAllAsync(string? searchText, Guid? productCategoryId = null);
@@ -12,4 +11,5 @@ public interface IAttributeRepository : IRepository<Domain.Entities.Attribute, G
     Task<ErrorOr<Success>> UpdateAsync(Domain.Entities.Attribute attribute);
     Task<ErrorOr<Success>> DeleteAsync(Guid id, string lastUpdatedBy);
     Task<ErrorOr<List<LookupVm>>> GetComboboxAsync();
+    public Task<ErrorOr<bool>> Exists(Guid id);
 }

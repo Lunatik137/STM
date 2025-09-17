@@ -6,14 +6,24 @@
     "version": "1.0.0"
   },
   "paths": {
-    "/api/attributes/getList": {
+    "/api/attributevalues/getList": {
       "get": {
         "tags": [
-          "Attribute"
+          "AttributeValue"
         ],
-        "summary": "Lấy danh sách thuộc tính",
-        "operationId": "Attribute_GetList",
+        "summary": "Lấy danh sách giá trị thuộc tính",
+        "operationId": "AttributeValue_GetList",
         "parameters": [
+          {
+            "name": "attributeId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 1
+          },
           {
             "name": "pageNumber",
             "in": "query",
@@ -22,7 +32,7 @@
               "format": "int32",
               "default": 1
             },
-            "x-position": 1
+            "x-position": 2
           },
           {
             "name": "pageSize",
@@ -32,23 +42,13 @@
               "format": "int32",
               "default": 10
             },
-            "x-position": 2
+            "x-position": 3
           },
           {
             "name": "searchText",
             "in": "query",
             "schema": {
               "type": "string",
-              "nullable": true
-            },
-            "x-position": 3
-          },
-          {
-            "name": "productCategoryId",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "guid",
               "nullable": true
             },
             "x-position": 4
@@ -65,21 +65,16 @@
               }
             }
           }
-        },
-        "security": [
-          {
-            "Bearer": []
-          }
-        ]
+        }
       }
     },
-    "/api/attributes/getDetail": {
+    "/api/attributevalues/getDetail": {
       "get": {
         "tags": [
-          "Attribute"
+          "AttributeValue"
         ],
-        "summary": "Lấy chi tiết thuộc tính",
-        "operationId": "Attribute_GetDetail",
+        "summary": "Lấy chi tiết giá trị thuộc tính",
+        "operationId": "AttributeValue_GetDetail",
         "parameters": [
           {
             "name": "id",
@@ -91,32 +86,6 @@
             "x-position": 1
           }
         ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Result"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "Bearer": []
-          }
-        ]
-      }
-    },
-    "/api/attributes/getComboBox": {
-      "get": {
-        "tags": [
-          "Attribute"
-        ],
-        "summary": "Lấy combobox thuộc tính",
-        "operationId": "Attribute_GetComboBox",
         "responses": {
           "200": {
             "description": "",
@@ -131,19 +100,19 @@
         }
       }
     },
-    "/api/attributes/create": {
+    "/api/attributevalues/create": {
       "post": {
         "tags": [
-          "Attribute"
+          "AttributeValue"
         ],
-        "summary": "Tạo mới thuộc tính",
-        "operationId": "Attribute_Create",
+        "summary": "Tạo giá trị thuộc tính",
+        "operationId": "AttributeValue_Create",
         "requestBody": {
           "x-name": "request",
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreateAttributeRequest"
+                "$ref": "#/components/schemas/CreateAttributeValueRequest"
               }
             }
           },
@@ -169,19 +138,19 @@
         ]
       }
     },
-    "/api/attributes/update": {
+    "/api/attributevalues/update": {
       "put": {
         "tags": [
-          "Attribute"
+          "AttributeValue"
         ],
-        "summary": "Cập nhật thuộc tính",
-        "operationId": "Attribute_Update",
+        "summary": "Cập nhật giá trị thuộc tính",
+        "operationId": "AttributeValue_Update",
         "requestBody": {
           "x-name": "request",
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateAttributeRequest"
+                "$ref": "#/components/schemas/UpdateAttributeValueRequest"
               }
             }
           },
@@ -207,13 +176,13 @@
         ]
       }
     },
-    "/api/attributes/delete": {
+    "/api/attributevalues/delete": {
       "delete": {
         "tags": [
-          "Attribute"
+          "AttributeValue"
         ],
-        "summary": "Xóa thuộc tính",
-        "operationId": "Attribute_Delete",
+        "summary": "Xóa giá trị thuộc tính",
+        "operationId": "AttributeValue_Delete",
         "parameters": [
           {
             "name": "id",
@@ -242,6 +211,27 @@
             "Bearer": []
           }
         ]
+      }
+    },
+    "/api/attributevalues/getComboBox": {
+      "get": {
+        "tags": [
+          "AttributeValue"
+        ],
+        "summary": "Lấy combobox AttributeValue",
+        "operationId": "AttributeValue_GetComboBox",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/departments/getList": {
@@ -2125,40 +2115,31 @@
           }
         }
       },
-      "CreateAttributeRequest": {
+      "CreateAttributeValueRequest": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "productCategoryId": {
+          "attributeId": {
             "type": "string",
-            "format": "guid",
             "nullable": true
           },
-          "name": {
-            "type": "string"
-          },
-          "description": {
+          "val": {
             "type": "string"
           }
         }
       },
-      "UpdateAttributeRequest": {
+      "UpdateAttributeValueRequest": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
           "id": {
-            "type": "string",
-            "format": "guid"
-          },
-          "productCategoryId": {
-            "type": "string",
-            "format": "guid",
-            "nullable": true
-          },
-          "name": {
             "type": "string"
           },
-          "description": {
+          "attributeId": {
+            "type": "string",
+            "nullable": true
+          },
+          "val": {
             "type": "string"
           }
         }

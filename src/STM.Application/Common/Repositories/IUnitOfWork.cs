@@ -16,6 +16,7 @@ public interface IUnitOfWork : IDisposable
     IPositionRepository Positions { get; }
     IProductRepository Products { get; }
     IProductAttributeRepository ProductAttributes { get; }
+    IAttributeValueRepository AttributeValues { get; }
     void Begin();
     void Commit();
     void Rollback();
