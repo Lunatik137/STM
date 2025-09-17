@@ -14,10 +14,12 @@ internal static class DependencyInjection
         DBM_RO.ConnectionStringRO = "[MYSQL]" + configuration.GetConnectionString("DefaultConnection");
         DBMA.ConnectionString = "[MYSQL]" + configuration.GetConnectionString("DefaultConnection");
         services.AddScoped<DBM>();
-       
+        services.AddScoped<DBMA>();
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IUserRoleRepository, UserRoleRepository>();
         services.AddScoped<IUserDepartmentRepository, UserDepartmentRepository>();
+
+        services.AddScoped<IAttributeRepository, AttributeRepository>();
 
         services.AddScoped<IOtpRepository, OtpRepository>();
 
@@ -34,9 +36,13 @@ internal static class DependencyInjection
         services.AddKeyedScoped<IFunctionRepository, FunctionRepository>("original");
         services.AddScoped<IFunctionRepository, CachedFunctionRepository>();
 
+        
         services.AddScoped<IUnitOfWork, UnitOfWork>();
-        services.AddScoped<IProductCategoryRepository, ProductCategoryRepository>();
+        
         services.AddScoped<IProductRepository, ProductRepository>();
+        services.AddScoped<IProductAttributeRepository, ProductAttributeRepository>();
+
+        services.AddScoped<IProductCategoryRepository, ProductCategoryRepository>();
 
         return services;
     }

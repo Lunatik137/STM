@@ -8,7 +8,8 @@ using STM.Infrastructure.Repositories.Common;
 
 namespace STM.Infrastructure.Repositories;
 
-public class ProductCategoryRepository :
+public class ProductCategoryRepository(DBM dbm) :
+    RepositoryBase<ProductCategory, Guid>(dbm, "product_categories"),
     IProductCategoryRepository
 {
     public Task<ErrorOr<List<ProductCategory>>> GetAll(int pageNumber, int pageSize, string? searchText)

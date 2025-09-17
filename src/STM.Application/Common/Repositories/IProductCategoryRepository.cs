@@ -4,7 +4,7 @@ using STM.Domain.Entities;
 
 namespace STM.Application.Common.Repositories;
 
-public interface IProductCategoryRepository
+public interface IProductCategoryRepository : IRepository<ProductCategory, Guid>
 {
     Task<ErrorOr<List<ProductCategory>>> GetAll(int pageNumber, int pageSize, string? searchText);
     Task<ErrorOr<int>> CountAll(string? searchText);
@@ -13,7 +13,5 @@ public interface IProductCategoryRepository
     Task Update(ProductCategory category);
     Task Delete(Guid id, string lastUpdatedBy);
     Task<ErrorOr<List<LookupVm>>> GetCombobox();
-
     Task<ErrorOr<List<ProductCategory>>> GetByParentId(Guid parentId);
-
 }

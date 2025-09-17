@@ -2,9 +2,11 @@ namespace STM.Domain.Constant;
 
 public static class Category
 {
+    public const int Attribute = 10;
     public const int Department = 5;
     public const int User = 6;
     public const int Role = 7;
     public const int Position = 11;
     public const int ProductCategory = 12;
+    public const int Product = 14;
 }

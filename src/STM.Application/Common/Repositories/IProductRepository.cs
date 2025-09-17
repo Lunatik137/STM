@@ -1,8 +1,15 @@
+using ErrorOr;
 using STM.Domain.Entities;
 
 namespace STM.Application.Common.Repositories;
 
 public interface IProductRepository : IRepository<Product, Guid>
 {
+    Task<ErrorOr<int>> CountAll(string? searchText);
+    Task<ErrorOr<Product>> FindById(string v);
+    Task<ErrorOr<List<Product>>> GetAll(int pageNumber, int pageSize, string? searchText);
     Task<IEnumerable<Product>> GetProductsAsync(int pageSize, int currentPage, string textSearch);
+    Task<ErrorOr<string>> Upsert(Product newProduct);
+
+    Task<ErrorOr<string>> Upsert(List<Product> products);
 }

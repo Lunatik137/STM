@@ -8,3 +8,4 @@ namespace STM.Application.Contracts.ProductCategory
 {
     public sealed record GetProductCategoryComboboxRequest;
 }
+
