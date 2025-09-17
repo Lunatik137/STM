@@ -23,7 +23,7 @@ public static class DependencyInjection
         services.AddScoped<IPositionService, PositionService>();
         services.AddScoped<IProductService, ProductService>();
         services.AddScoped<IProductCategoryService, ProductCategoryService>();
-
+        services.AddScoped<IAttributeValueService, AttributeValueService>();
         return services;
     }
 }
