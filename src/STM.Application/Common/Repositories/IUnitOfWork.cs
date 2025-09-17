@@ -13,7 +13,6 @@ public interface IUnitOfWork : IDisposable
     IMailRepository Mails { get; }
     IOtpRepository Otps { get; }
     IPositionRepository Positions { get; }
-
     IProductRepository Products { get; }
     IProductAttributeRepository ProductAttributes { get; }
     IAttributeValueRepository AttributeValues { get; }
