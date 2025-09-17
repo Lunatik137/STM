@@ -1,9 +1,15 @@
 
+using Azure;
 using ErrorOr;
+using STM.Application.Common.Contracts;
+using STM.Application.Common.Extensions;
 using STM.Application.Common.Interfaces;
 using STM.Application.Common.Repositories;
+using STM.Application.Contracts.Position;
 using STM.Application.Contracts.Product;
+using STM.Domain.Constant;
 using STM.Domain.Entities;
+using System.Linq;
 
 namespace STM.Application.Services;
 
@@ -15,6 +21,9 @@ public interface IProductService
     Task<ErrorOr<(Success, CreateProductResponse)>> CreateProductAsync(CreateProductRequest request);
     Task<ErrorOr<string>> Update(UpdateProductRequest request);
     Task<ErrorOr<string>> DeleteProductAsync(Guid productId);
+
+    Task<ErrorOr<PaginatedListWithPermissions<ProductVM>>> GetAll(GetListProductRequest getListProductRequest);
+    Task<ErrorOr<(ProductDetailVM, Dictionary<string, bool>)>> GetDetails(Guid id);
 }
 
 public class ProductService : IProductService
@@ -23,20 +32,22 @@ public class ProductService : IProductService
     private readonly IUser _user;
     private readonly IFileManager _fileManager;
     private readonly IUnitOfWork _unitOfWork;
-
+    private readonly IRoleService _roleService;
 
     public ProductService(
         IProductRepository productRepository,
         IUser user,
         IFileManager fileManager,
         IUnitOfWork unitOfWorkAsync
-        
+,
+        IRoleService roleService
         )
     {
         _productRepository = productRepository;
         _user = user;
         _fileManager = fileManager;
         _unitOfWork = unitOfWorkAsync;
+        _roleService = roleService;
     }
 
     public Task CreateAsync(Product product, CancellationToken cancellationToken = default)
@@ -44,7 +55,7 @@ public class ProductService : IProductService
         return _productRepository.UpsertAsync([product], cancellationToken);
     }
 
-    public async Task<ErrorOr<(Success,CreateProductResponse)>> CreateProductAsync(CreateProductRequest product)
+    public async Task<ErrorOr<(Success, CreateProductResponse)>> CreateProductAsync(CreateProductRequest product)
     {
         var newProduct = new Product
         {
@@ -53,7 +64,7 @@ public class ProductService : IProductService
             Description = product.Description,
             Price = product.Price,
             Stock = product.Stock,
-            Sku = product.Sku,
+            Sku = product.Sku!,
             Thumbnail = product.Thumbnail,
             Status = product.Status,
             Category_Id = product.CategoryId,
@@ -78,10 +89,10 @@ public class ProductService : IProductService
         {
             _unitOfWork.Begin();
 
-             msg = await _unitOfWork.Products.Upsert(newProduct);
+            msg = await _unitOfWork.Products.Upsert(newProduct);
             if (msg.IsError) return msg.Errors;
 
-             msg = await _unitOfWork.Files.AddRangeAsync(productImages);
+            msg = await _unitOfWork.Files.AddRangeAsync(productImages);
             if (msg.IsError) return msg.Errors;
 
             msg = await _unitOfWork.ProductAttributes.AddRangeAsync(productAttributes);
@@ -96,7 +107,7 @@ public class ProductService : IProductService
         }
         finally
         {
-            if  (msg.IsError) _unitOfWork.Rollback();
+            if (msg.IsError) _unitOfWork.Rollback();
         }
     }
 
@@ -105,11 +116,61 @@ public class ProductService : IProductService
         var result = await _unitOfWork.Products.FindById(productId.ToString());
         if (result.IsError) return result.Errors;
         Product product = result.Value!;
-        if (product is null || product.IsDeleted) return Error.NotFound(description: "Không tìm thấy sản phầm").ToErrorOr<string>();
+        if (product is null || product.IsDeleted) return Error.NotFound(description: "Không tìm thấy sản phầm".ToUserError());
         product.IsDeleted = true;
         product.Last_Updated_By = _user.Id!;
         return await _unitOfWork.Products.Upsert(product);
     }
+
+
+
+    public async Task<ErrorOr<PaginatedListWithPermissions<ProductVM>>> GetAll(GetListProductRequest request)
+    {
+        var productsResult = await _productRepository.GetAll(request.PageNumber, request.PageSize, request.SearchText);
+        if (productsResult.IsError) return productsResult.Errors;
+
+        var countResult = await _productRepository.CountAll(request.SearchText);
+        if (countResult.IsError) return countResult.Errors;
+
+
+
+        var buttonShow = new Dictionary<string, bool>
+        {
+            {
+                ButtonShow.IsVisitTab,
+                _roleService.HasFunction(_user.Id!, Category.Product, ButtonShow.IsVisitTab, out var isVisitTab)
+                    .Length <= 0 && isVisitTab
+            },
+            {
+                ButtonShow.IsCreate,
+                _roleService.HasFunction(_user.Id!, Category.Product, ButtonShow.IsCreate, out var isCreate)
+                    .Length <= 0 && isCreate
+            },
+            {
+                ButtonShow.IsUpdate,
+                _roleService.HasFunction(_user.Id!, Category.Product, ButtonShow.IsUpdate, out var isUpdate)
+                    .Length <= 0 && isUpdate
+            },
+            {
+                ButtonShow.IsDelete,
+                _roleService.HasFunction(_user.Id!, Category.Product, ButtonShow.IsDelete, out var isDelete)
+                    .Length <= 0 && isDelete
+            },
+            {
+                ButtonShow.IsDetail,
+                _roleService.HasFunction(_user.Id!, Category.Product, ButtonShow.IsDetail, out var isDetail)
+                    .Length <= 0 && isDetail
+            }
+        };
+        var response = new PaginatedListWithPermissions<ProductVM>(
+            countResult.Value,
+            productsResult.Value.Select(p => new ProductVM(p.Id, p.Name, p.Description, p.Price, p.Stock, p.Sku, p.Category_Id, p.Thumbnail, p.Status, buttonShow)).ToList()
+            , buttonShow
+            );
+        return response;
+    }
+
+
 
     public Task<List<Product>> GetProductsAsync(int pageSize, int currentPage, string textSearch)
     {
@@ -121,7 +182,7 @@ public class ProductService : IProductService
         var result = await _unitOfWork.Products.FindById(request.Id.ToString());
         if (result.IsError) return result.Errors;
         Product product = result.Value!;
-        if (product is null || product.IsDeleted) return Error.NotFound(description: "Không tìm thấy sản phầm").ToErrorOr<string>();
+        if (product is null || product.IsDeleted) return Error.NotFound(description: "Không tìm thấy sản phầm".ToUserError());
 
         product.Name = request.Name;
         product.Description = request.Description;
@@ -175,5 +236,58 @@ public class ProductService : IProductService
         return _productRepository.UpsertAsync([product], cancellationToken);
     }
 
-   
+    async Task<ErrorOr<(ProductDetailVM, Dictionary<string, bool>)>> IProductService.GetDetails(Guid id)
+    {
+        var result = await _productRepository.FindById(id.ToString());
+        if (result.IsError) return result.Errors;
+
+        Product product = result.Value!;
+        if (product is null || product.IsDeleted) return Error.NotFound(description: "Không tìm thấy sản phẩm".ToUserError());
+
+
+        var buttonShow = new Dictionary<string, bool>
+        {
+            {
+                ButtonShow.IsDetail,
+                _roleService.HasFunction(_user.Id!, Category.Product, ButtonShow.IsDetail, out var isDetail)
+                    .Length <= 0 && isDetail
+            },
+            {
+                ButtonShow.IsUpdate,
+                _roleService.HasFunction(_user.Id!, Category.Product, ButtonShow.IsUpdate, out var isUpdate)
+                    .Length <= 0 && isUpdate
+            },
+            {
+                ButtonShow.IsDelete,
+                _roleService.HasFunction(_user.Id!, Category.Product, ButtonShow.IsDelete, out var isDelete)
+                    .Length <= 0 && isDelete
+            }
+        };
+        string msg = _fileManager.FindFiles([product.Id.ToString()], out var images);
+        if (!string.IsNullOrEmpty(msg)) return Error.Failure(description: msg).ToErrorOr<(ProductDetailVM, Dictionary<string, bool>)>();
+        var attributes = await _unitOfWork.ProductAttributes.GetByProductId(result.Value.Id);
+        var list = attributes.Value
+    .Select(p => new { AttributeId = p.Attribute_Id, Val = p.Val })
+    .ToList();
+
+        var response = new ProductDetailVM(
+            product.Id,
+            product.Name,
+            product.Description,
+            product.Price,
+            product.Stock,
+            product.Sku,
+            product.Category_Id,
+            product.Thumbnail,
+            product.Status,
+            images.Select(p => p.Url),
+           attributes.Value.Select(p => new ProductAttributeResponse
+           {
+               AttributeId = p.Attribute_Id,
+               Value = p.Val
+           }),
+            buttonShow
+            );
+        return (response, buttonShow);
+    }
 }

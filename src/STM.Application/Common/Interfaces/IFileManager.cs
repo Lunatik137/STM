@@ -1,4 +1,5 @@
-﻿using STM.Domain.Entities;
+using ErrorOr;
+using STM.Domain.Entities;
 
 namespace STM.Application.Common.Interfaces;
 
@@ -23,4 +24,6 @@ public interface IFileManager
     public Task<Stream> DownloadFileAsync(
         string fileUrl,
         CancellationToken cancellationToken = default);
+
+    public string FindFiles(string[] entityIds, out List<FileMetadata> list);
 }

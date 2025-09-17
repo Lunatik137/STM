@@ -91,4 +91,31 @@ public class ProductController : ControllerBase
              errors => errors.ToResultError());
 
     }
+
+    /// <summary>
+    /// Get products with pagination and search
+    /// </summary>
+    [HttpGet("getList")]
+    public async Task<Result> GetProductsAsync(
+        int pageSize,
+        int currentPage,
+        string? textSearch,
+        CancellationToken cancellationToken = default)
+    {
+        return (await _productService.GetAll(new GetListProductRequest(pageSize, currentPage, textSearch))).ToResult();
+    }
+
+    [HttpGet("getDetails")]
+    public async Task<Result> GetDetailsAsync(Guid id)
+    {
+       var result = await _productService.GetDetails(id);
+        return result.Match(
+            value =>
+            {
+                var (response, buttonShow) = value;
+                return new { Data = response, ButtonShow = buttonShow }.ToResultOk();
+            },
+            errors => errors.ToResultError());
+
+    }
 }

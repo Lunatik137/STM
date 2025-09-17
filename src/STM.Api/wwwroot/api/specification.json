@@ -1012,6 +1012,87 @@
         }
       }
     },
+    "/api/products/getList": {
+      "get": {
+        "tags": [
+          "Product"
+        ],
+        "summary": "Get products with pagination and search",
+        "operationId": "Product_GetProducts",
+        "parameters": [
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "x-position": 1
+          },
+          {
+            "name": "currentPage",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "x-position": 2
+          },
+          {
+            "name": "textSearch",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 3
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/products/getDetails": {
+      "get": {
+        "tags": [
+          "Product"
+        ],
+        "operationId": "Product_GetDetails",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/roles/create": {
       "post": {
         "tags": [
@@ -1808,7 +1889,8 @@
               },
               "category_Id": {
                 "type": "string",
-                "format": "guid"
+                "format": "guid",
+                "nullable": true
               },
               "isDeleted": {
                 "type": "boolean"
@@ -1896,14 +1978,17 @@
           },
           "price": {
             "type": "integer",
-            "format": "int64"
+            "format": "int64",
+            "nullable": true
           },
           "stock": {
             "type": "integer",
-            "format": "int32"
+            "format": "int32",
+            "nullable": true
           },
           "sku": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "thumbnail": {
             "type": "string"
@@ -1919,7 +2004,8 @@
           },
           "categoryId": {
             "type": "string",
-            "format": "guid"
+            "format": "guid",
+            "nullable": true
           },
           "attributes": {
             "type": "array",

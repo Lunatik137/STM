@@ -6,13 +6,13 @@ namespace STM.Application.Contracts.Product
     public sealed record CreateProductRequest(Guid? Id,
     string Name,
     string Description,
-    long Price,
-    int Stock,
-    string Sku,
+    long? Price,
+    int? Stock,
+    string? Sku,
     string Thumbnail,
     ProductStatus Status,
     string[] Images,
-    Guid CategoryId,
+    Guid? CategoryId,
     List<ProductAttributeValueRequest> Attributes
     );
 
@@ -60,4 +60,13 @@ namespace STM.Application.Contracts.Product
     Guid AttributeId,
     string Value
 );
+
+    public sealed record ProductAttributeGetByIdRequest(Guid _ProductId);
+
+    public sealed class ProductAttributeResponse
+    {
+        public Guid? AttributeId { get; set; }
+       
+        public string Value { get; set; } = null!;
+    }
 }
