@@ -1,6 +1,6 @@
 namespace STM.Domain.Entities;
 
-public sealed class AttributeValue : Entity<Guid>
+public sealed class AttributeValue : AuditableEntity<Guid>
 {
     public AttributeValue()
     {
@@ -8,4 +8,5 @@ public sealed class AttributeValue : Entity<Guid>
     }
     public Guid? AttributeId { get; set; }
     public string Val { get; set; } = null!;
+    public bool IsDeleted { get; set; }
 }

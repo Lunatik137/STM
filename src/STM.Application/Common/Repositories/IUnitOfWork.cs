@@ -13,6 +13,7 @@ public interface IUnitOfWork : IDisposable
     IMailRepository Mails { get; }
     IOtpRepository Otps { get; }
     IPositionRepository Positions { get; }
+    IAttributeValueRepository AttributeValues { get; }
     void Begin();
     void Commit();
     void Rollback();

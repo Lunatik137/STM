@@ -9,4 +9,5 @@ public sealed class Attribute : AuditableEntity<Guid>
     public Guid? ProductCategoryId { get; set; }
     public string Name { get; set; } = null!;
     public string Description { get; set; } = null!;
+    public bool IsDeleted { get; set; }
 }

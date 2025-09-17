@@ -6,6 +6,234 @@
     "version": "1.0.0"
   },
   "paths": {
+    "/api/attributevalues/getList": {
+      "get": {
+        "tags": [
+          "AttributeValue"
+        ],
+        "summary": "Lấy danh sách giá trị thuộc tính",
+        "operationId": "AttributeValue_GetList",
+        "parameters": [
+          {
+            "name": "attributeId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 1
+          },
+          {
+            "name": "pageNumber",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            },
+            "x-position": 2
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 10
+            },
+            "x-position": 3
+          },
+          {
+            "name": "searchText",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 4
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/attributevalues/getDetail": {
+      "get": {
+        "tags": [
+          "AttributeValue"
+        ],
+        "summary": "Lấy chi tiết giá trị thuộc tính",
+        "operationId": "AttributeValue_GetDetail",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/attributevalues/create": {
+      "post": {
+        "tags": [
+          "AttributeValue"
+        ],
+        "summary": "Tạo giá trị thuộc tính",
+        "operationId": "AttributeValue_Create",
+        "requestBody": {
+          "x-name": "request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAttributeValueRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/attributevalues/update": {
+      "put": {
+        "tags": [
+          "AttributeValue"
+        ],
+        "summary": "Cập nhật giá trị thuộc tính",
+        "operationId": "AttributeValue_Update",
+        "requestBody": {
+          "x-name": "request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateAttributeValueRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/attributevalues/delete": {
+      "delete": {
+        "tags": [
+          "AttributeValue"
+        ],
+        "summary": "Xóa giá trị thuộc tính",
+        "operationId": "AttributeValue_Delete",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/attributevalues/getComboBox": {
+      "get": {
+        "tags": [
+          "AttributeValue"
+        ],
+        "summary": "Lấy combobox AttributeValue",
+        "operationId": "AttributeValue_GetComboBox",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/departments/getList": {
       "get": {
         "tags": [
@@ -1491,6 +1719,35 @@
           },
           "isError": {
             "type": "boolean"
+          }
+        }
+      },
+      "CreateAttributeValueRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "attributeId": {
+            "type": "string",
+            "nullable": true
+          },
+          "val": {
+            "type": "string"
+          }
+        }
+      },
+      "UpdateAttributeValueRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "attributeId": {
+            "type": "string",
+            "nullable": true
+          },
+          "val": {
+            "type": "string"
           }
         }
       },

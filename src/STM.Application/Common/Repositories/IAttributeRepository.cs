@@ -1,5 +1,8 @@
+using ErrorOr;
+
 namespace STM.Application.Common.Repositories;
 
-public interface IAttributeRepository : IRepository<Domain.Entities.Attribute, Guid>
+public interface IAttributeRepository
 {
+    public Task<ErrorOr<bool>> Exists(Guid id);
 }
