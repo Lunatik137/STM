@@ -850,70 +850,6 @@
         ]
       }
     },
-    "/api/products/create": {
-      "post": {
-        "tags": [
-          "Product"
-        ],
-        "operationId": "Product_Create",
-        "requestBody": {
-          "x-name": "product",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Product"
-              }
-            }
-          },
-          "required": true,
-          "x-position": 1
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Result"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/products/update": {
-      "put": {
-        "tags": [
-          "Product"
-        ],
-        "operationId": "Product_Update",
-        "requestBody": {
-          "x-name": "product",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Product"
-              }
-            }
-          },
-          "required": true,
-          "x-position": 1
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Result"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/products/createProduct": {
       "post": {
         "tags": [
@@ -944,7 +880,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/products/updateProduct": {
@@ -977,7 +918,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/products/delete": {
@@ -1009,7 +955,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/products/getList": {
@@ -1059,7 +1010,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/products/getDetails": {
@@ -1090,7 +1046,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/roles/create": {
@@ -1848,119 +1809,6 @@
           }
         }
       },
-      "Product": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/AuditableEntityOfGuid"
-          },
-          {
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "name": {
-                "type": "string"
-              },
-              "description": {
-                "type": "string"
-              },
-              "price": {
-                "type": "integer",
-                "format": "int64",
-                "nullable": true
-              },
-              "stock": {
-                "type": "integer",
-                "format": "int32",
-                "nullable": true
-              },
-              "sku": {
-                "type": "string"
-              },
-              "categoryId": {
-                "type": "string",
-                "format": "guid",
-                "nullable": true
-              },
-              "thumbnail": {
-                "type": "string"
-              },
-              "status": {
-                "$ref": "#/components/schemas/ProductStatus"
-              },
-              "category_Id": {
-                "type": "string",
-                "format": "guid",
-                "nullable": true
-              },
-              "isDeleted": {
-                "type": "boolean"
-              },
-              "isVisible": {
-                "type": "boolean"
-              },
-              "created_By": {
-                "type": "string"
-              },
-              "last_Updated_By": {
-                "type": "string"
-              }
-            }
-          }
-        ]
-      },
-      "ProductStatus": {
-        "type": "integer",
-        "description": "",
-        "x-enumNames": [
-          "Active",
-          "Inactive"
-        ],
-        "enum": [
-          1,
-          2
-        ]
-      },
-      "AuditableEntityOfGuid": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/EntityOfGuid"
-          },
-          {
-            "type": "object",
-            "x-abstract": true,
-            "additionalProperties": false,
-            "properties": {
-              "createdAt": {
-                "type": "string",
-                "format": "date-time"
-              },
-              "createdBy": {
-                "type": "string",
-                "nullable": true
-              },
-              "lastUpdatedAt": {
-                "type": "string",
-                "format": "date-time"
-              },
-              "lastUpdatedBy": {
-                "type": "string",
-                "nullable": true
-              }
-            }
-          }
-        ]
-      },
-      "EntityOfGuid": {
-        "type": "object",
-        "x-abstract": true,
-        "additionalProperties": false,
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "guid"
-          }
-        }
-      },
       "CreateProductRequest": {
         "type": "object",
         "additionalProperties": false,
@@ -2014,6 +1862,18 @@
             }
           }
         }
+      },
+      "ProductStatus": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "Active",
+          "Inactive"
+        ],
+        "enum": [
+          1,
+          2
+        ]
       },
       "ProductAttributeValueRequest": {
         "type": "object",

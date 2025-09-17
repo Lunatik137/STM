@@ -13,7 +13,7 @@ namespace STM.Api.Controllers;
 
 [ApiController]
 [Route("api/products")]
-//[Authorize(Policy = Policies.EndpointAccess)]
+[Authorize(Policy = Policies.EndpointAccess)]
 public class ProductController : ControllerBase
 {
     private readonly IProductService _productService;
@@ -23,31 +23,31 @@ public class ProductController : ControllerBase
         _productService = productService;
     }
 
-    [HttpPost("create")]
-    public async Task<Result> CreateAsync(
-        [FromBody] Product product,
-        CancellationToken cancellationToken)
-    {
-        await _productService.CreateAsync(product, cancellationToken);
-        return Result.GetResultOk();
-    }
+    //[HttpPost("create")]
+    //public async Task<Result> CreateAsync(
+    //    [FromBody] Product product,
+    //    CancellationToken cancellationToken)
+    //{
+    //    await _productService.CreateAsync(product, cancellationToken);
+    //    return Result.GetResultOk();
+    //}
 
-    [HttpPut("update")]
-    public async Task<Result> UpdateAsync(
-        [FromBody] Product product,
-        CancellationToken cancellationToken)
-    {
-        await _productService.UpdateAsync(product, cancellationToken);
-        return Result.GetResultOk();
-    }
+    //[HttpPut("update")]
+    //public async Task<Result> UpdateAsync(
+    //    [FromBody] Product product,
+    //    CancellationToken cancellationToken)
+    //{
+    //    await _productService.UpdateAsync(product, cancellationToken);
+    //    return Result.GetResultOk();
+    //}
 
     /// <summary>
     /// Create product 
     /// </summary>
     [HttpPost("createProduct")]
     public async Task<Result> CreateProductAsync(
-        CreateProductRequest request, IValidator<CreateProductRequest> validator,
-        CancellationToken cancellationToken)
+        CreateProductRequest request, IValidator<CreateProductRequest> validator
+        )
     {
         var result = validator.Validate(request);
         if (!result.IsValid) return result.Errors.ToValidationErrorResult();
@@ -64,8 +64,7 @@ public class ProductController : ControllerBase
     /// </summary>
     [HttpPut("updateProduct")]
     public async Task<Result> UpdateProductAsync(
-        UpdateProductRequest request, IValidator<UpdateProductRequest> validator,
-        CancellationToken cancellationToken)
+        UpdateProductRequest request, IValidator<UpdateProductRequest> validator)
     {
         var result = validator.Validate(request);
         if (!result.IsValid) return result.Errors.ToValidationErrorResult();
@@ -81,8 +80,7 @@ public class ProductController : ControllerBase
     /// </summary>
     [HttpDelete("delete")]
     public async Task<Result> DeleteProductAsync(
-        Guid productId,
-        CancellationToken cancellationToken)
+        Guid productId)
     {
 
         var msg = await _productService.DeleteProductAsync(productId);
@@ -99,13 +97,12 @@ public class ProductController : ControllerBase
     public async Task<Result> GetProductsAsync(
         int pageSize,
         int currentPage,
-        string? textSearch,
-        CancellationToken cancellationToken = default)
+        string? textSearch)
     {
         return (await _productService.GetAll(new GetListProductRequest(pageSize, currentPage, textSearch))).ToResult();
     }
 
-    [HttpGet("getDetails")]
+    [HttpGet("getDetail")]
     public async Task<Result> GetDetailsAsync(Guid id)
     {
        var result = await _productService.GetDetails(id);
