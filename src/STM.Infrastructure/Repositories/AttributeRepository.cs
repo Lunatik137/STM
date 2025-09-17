@@ -63,7 +63,6 @@ public class AttributeRepository(DBM dbm) :
         });
     }
 
-    // Cần tạo stored procedure cho count
     public Task<ErrorOr<int>> CountAllAsync(string? searchText, Guid? productCategoryId = null)
     {
         return DBMA.ExecStoreScalarAsync<int>("usp_Attribute_CountAll", new
