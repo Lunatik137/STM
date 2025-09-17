@@ -2,6 +2,7 @@ using Scalar.AspNetCore;
 using Serilog;
 using STM.Api;
 using STM.Application;
+using STM.Application.Services;
 using STM.Infrastructure;
 
 Log.Logger = new LoggerConfiguration()
