@@ -11,7 +11,7 @@ namespace STM.Api.Controllers;
 
 [ApiController]
 [Route("api/attributes")]
-//[Authorize(Policy = Policies.EndpointAccess)]
+[Authorize(Policy = Policies.EndpointAccess)]
 public class AttributeController : ControllerBase
 {
     private readonly IAttributeService _attributeService;
@@ -19,12 +19,14 @@ public class AttributeController : ControllerBase
     public AttributeController(IAttributeService attributeService)
     {
         _attributeService = attributeService;
+        Console.WriteLine("AttributeController constructed successfully");
     }
 
     /// <summary>
     /// Lấy danh sách thuộc tính
     /// </summary>
     [HttpGet("getList")]
+
     public async Task<Result> GetListAsync(int pageNumber = 1, int pageSize = 10, string? searchText = null, Guid? productCategoryId = null)
     {
         return (await _attributeService.GetAllAsync(new GetAllAttributeRequest(pageNumber, pageSize, searchText, productCategoryId))).ToResult();
@@ -84,6 +86,7 @@ public class AttributeController : ControllerBase
     /// Xóa thuộc tính
     /// </summary>
     [HttpDelete("delete")]
+
     public async Task<Result> DeleteAsync(Guid id)
     {
         var result = await _attributeService.DeleteAsync(id);

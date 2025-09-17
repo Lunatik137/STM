@@ -133,22 +133,7 @@ public class AttributeService : IAttributeService
 
     public async Task<ErrorOr<Success>> CreateAsync(CreateAttributeRequest request)
     {
-        //var httpContext = httpContextAccessor.HttpContext;
-        //Console.WriteLine($"HttpContext exists: {httpContext != null}");
-
-        //if (httpContext != null)
-        //{
-        //    Console.WriteLine($"User.Identity.IsAuthenticated: {httpContext.User.Identity.IsAuthenticated}");
-
-        //    // List all claims
-        //    foreach (var claim in httpContext.User.Claims)
-        //    {
-        //        Console.WriteLine($"Claim: {claim.Type} = {claim.Value}");
-        //    }
-        //}
-
-        //Console.WriteLine($"_user.Id: '{_user.Id}'");
-
+        var cru = _user.Id;
         var attribute = new Domain.Entities.Attribute
         {
             Id = Guid.CreateVersion7(),

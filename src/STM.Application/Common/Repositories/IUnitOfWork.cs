@@ -2,6 +2,7 @@ namespace STM.Application.Common.Repositories;
 
 public interface IUnitOfWork : IDisposable
 {
+    IAttributeRepository Attributes { get; }
     IDepartmentRepository Departments { get; }
     IFileRepository Files { get; }
     IFunctionRepository Functions { get; }
