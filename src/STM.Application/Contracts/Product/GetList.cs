@@ -34,4 +34,16 @@ namespace STM.Application.Contracts.Product
         IEnumerable<ProductAttributeResponse> Attributes,
         Dictionary<string, bool> ButtonShow
         );
+
+    public sealed record ProductGuestVM(
+            Guid Id,
+        string Name,
+        string Description,
+        long? Price,
+        int? Stock,
+        string Sku,
+        Guid? CategoryId,
+        string Thumbnail,
+        ProductStatus Status
+        );
 }
