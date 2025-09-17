@@ -13,7 +13,7 @@ namespace STM.Api.Controllers;
 
 [ApiController]
 [Route("api/products")]
-[Authorize(Policy = Policies.EndpointAccess)]
+
 public class ProductController : ControllerBase
 {
     private readonly IProductService _productService;
@@ -44,7 +44,9 @@ public class ProductController : ControllerBase
     /// <summary>
     /// Create product 
     /// </summary>
+    
     [HttpPost("createProduct")]
+    [Authorize(Policy = Policies.EndpointAccess)]
     public async Task<Result> CreateProductAsync(
         CreateProductRequest request, IValidator<CreateProductRequest> validator
         )
@@ -63,6 +65,7 @@ public class ProductController : ControllerBase
     /// Update product 
     /// </summary>
     [HttpPut("updateProduct")]
+    [Authorize(Policy = Policies.EndpointAccess)]
     public async Task<Result> UpdateProductAsync(
         UpdateProductRequest request, IValidator<UpdateProductRequest> validator)
     {
@@ -79,6 +82,7 @@ public class ProductController : ControllerBase
     /// Delete product 
     /// </summary>
     [HttpDelete("delete")]
+    [Authorize(Policy = Policies.EndpointAccess)]
     public async Task<Result> DeleteProductAsync(
         Guid productId)
     {
@@ -94,16 +98,18 @@ public class ProductController : ControllerBase
     /// Get products with pagination and search
     /// </summary>
     [HttpGet("getList")]
+    
     public async Task<Result> GetProductsAsync(
         int pageSize,
         int currentPage,
-        string? textSearch)
+        string? textSearch, CancellationToken cancellationToken = default)
     {
         return (await _productService.GetAll(new GetListProductRequest(pageSize, currentPage, textSearch))).ToResult();
     }
 
     [HttpGet("getDetail")]
-    public async Task<Result> GetDetailsAsync(Guid id)
+
+    public async Task<Result> GetDetailsAsync(Guid id, CancellationToken cancellationToken = default)
     {
        var result = await _productService.GetDetails(id);
         return result.Match(
@@ -115,4 +121,6 @@ public class ProductController : ControllerBase
             errors => errors.ToResultError());
 
     }
+
+   
 }
