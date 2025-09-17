@@ -7,4 +7,6 @@ public static class Category
     public const int Role = 7;
     public const int Position = 11;
     public const int AttributeValue = 13;
+    public const int Product = 14;
+}
 }

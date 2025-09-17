@@ -16,7 +16,7 @@ build:
     - docker login https://registry.h2qsolution.com -u $REGISTRY_USERNAME -p $REGISTRY_PASSWORD
   script:
     - echo "Building the project..."
-    - docker build -t registry.h2qsolution.com/stm/stm-be:latest -f ./src/STM.Api/Dockerfile .
+    - docker build -t registry.h2qsolution.com/stm/stm-be:latest --build-arg NUGET_SOURCE=https://nuget.democloud.xyz/v3/index.json -f ./src/STM.Api/Dockerfile .
     - docker push registry.h2qsolution.com/stm/stm-be:latest
   only:
     - main

@@ -15,6 +15,11 @@ public sealed class Product : AuditableEntity<Guid>
     public Guid? CategoryId { get; set; }
     public string Thumbnail { get; set; } = null!;
     public ProductStatus Status { get; set; } = ProductStatus.Active;
+    public Guid? Category_Id { get; set; }
+    public bool IsDeleted { get; set; }
+    public bool IsVisible { get; set; }
+    public string Created_By { get; set; }
+    public string Last_Updated_By { get; set; }
 }
 
 public enum ProductStatus

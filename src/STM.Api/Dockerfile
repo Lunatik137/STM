@@ -1,12 +1,15 @@
-﻿FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS base
+FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS base
 USER $APP_UID
 WORKDIR /app
 EXPOSE 8080
 EXPOSE 8081
 
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+ARG NUGET_SOURCE
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
+RUN dotnet nuget add source "$NUGET_SOURCE" --name private
+
 COPY ["src/STM.Api/STM.Api.csproj", "src/STM.Api/"]
 COPY ["src/STM.Application/STM.Application.csproj", "src/STM.Application/"]
 COPY ["src/STM.Domain/STM.Domain.csproj", "src/STM.Domain/"]
