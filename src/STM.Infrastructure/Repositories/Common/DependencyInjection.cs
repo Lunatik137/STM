@@ -19,6 +19,8 @@ internal static class DependencyInjection
         services.AddScoped<IUserRoleRepository, UserRoleRepository>();
         services.AddScoped<IUserDepartmentRepository, UserDepartmentRepository>();
 
+        services.AddScoped<IAttributeRepository, AttributeRepository>();
+
         services.AddScoped<IOtpRepository, OtpRepository>();
 
         services.AddScoped<IRoleRepository, RoleRepository>();
@@ -41,6 +43,8 @@ internal static class DependencyInjection
         
         services.AddScoped<IProductRepository, ProductRepository>();
         services.AddScoped<IProductAttributeRepository, ProductAttributeRepository>();
+
+        services.AddScoped<IProductCategoryRepository, ProductCategoryRepository>();
 
         return services;
     }

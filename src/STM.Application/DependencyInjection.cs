@@ -11,6 +11,7 @@ public static class DependencyInjection
     {
         services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
 
+        services.AddScoped<IAttributeService, AttributeService>();
         services.AddScoped<IDepartmentService, DepartmentService>();
         services.AddScoped<IIdentityService, IdentityService>();
         services.AddScoped<IRoleService, RoleService>();
@@ -21,7 +22,8 @@ public static class DependencyInjection
         services.AddScoped<IOtpService, OtpService>();
         services.AddScoped<IPositionService, PositionService>();
         services.AddScoped<IProductService, ProductService>();
-        services.AddScoped<IAttributeValueService, AttributeValueService>();
+        services.AddScoped<IProductCategoryService, ProductCategoryService>();
+
         return services;
     }
 }

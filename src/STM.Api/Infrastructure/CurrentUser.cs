@@ -1,4 +1,4 @@
-﻿using STM.Application.Common.Interfaces;
+using STM.Application.Common.Interfaces;
 using System.Security.Claims;
 
 namespace STM.Api.Infrastructure;

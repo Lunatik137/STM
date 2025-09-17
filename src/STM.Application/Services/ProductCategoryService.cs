@@ -1,0 +1,183 @@
+using ErrorOr;
+using STM.Application.Common.Contracts;
+using STM.Application.Common.Extensions;
+using STM.Application.Common.Interfaces;
+using STM.Application.Common.Repositories;
+using STM.Application.Contracts.ProductCategory;
+using STM.Domain.Constant;
+using STM.Domain.Entities;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace STM.Application.Services
+{
+    public interface IProductCategoryService
+    {
+        Task<ErrorOr<PaginatedListWithPermissions<ProductCategoryVm>>> GetAll(GetAllProductCategoryRequest request);
+        Task<ErrorOr<(ProductCategoryDetailVm, Dictionary<string, bool> ButtonShow)>> GetDetail(GetProductCategoryDetailRequest request);
+        Task<ErrorOr<Success>> Create(CreateProductCategoryRequest request);
+        Task<ErrorOr<Success>> Update(UpdateProductCategoryRequest request);
+        Task<ErrorOr<Success>> Delete(Guid id);
+        Task<ErrorOr<List<LookupVm>>> GetCombobox();
+        Task<ErrorOr<List<ProductCategoryVm>>> GetByParentId(Guid parentId);
+    }
+
+    public class ProductCategoryService : IProductCategoryService
+    {
+        private readonly IProductCategoryRepository _repository;
+        private readonly IRoleService _roleService;
+        private readonly IUser _user;
+
+        public ProductCategoryService(IProductCategoryRepository repository, IRoleService roleService, IUser user)
+        {
+            _repository = repository;
+            _roleService = roleService;
+            _user = user;
+        }
+
+        public async Task<ErrorOr<PaginatedListWithPermissions<ProductCategoryVm>>> GetAll(GetAllProductCategoryRequest request)
+        {
+            var result = await _repository.GetAll(request.PageNumber, request.PageSize, request.SearchText);
+            if (result.IsError) return result.Errors;
+
+            var count = await _repository.CountAll(request.SearchText);
+            if (count.IsError) return count.Errors;
+
+            var buttonShow = new Dictionary<string, bool>
+        {
+            {
+                ButtonShow.IsVisitTab,
+                _roleService.HasFunction(_user.Id!, Category.ProductCategory, ButtonShow.IsVisitTab, out var isVisitTab)
+                    .Length <= 0 && isVisitTab
+            },
+            {
+                ButtonShow.IsCreate,
+                _roleService.HasFunction(_user.Id!, Category.ProductCategory, ButtonShow.IsCreate, out var isCreate)
+                    .Length <= 0 && isCreate
+            },
+            {
+                ButtonShow.IsUpdate,
+                _roleService.HasFunction(_user.Id!, Category.ProductCategory, ButtonShow.IsUpdate, out var isUpdate)
+                    .Length <= 0 && isUpdate
+            },
+            {
+                ButtonShow.IsDelete,
+                _roleService.HasFunction(_user.Id!, Category.ProductCategory, ButtonShow.IsDelete, out var isDelete)
+                    .Length <= 0 && isDelete
+            },
+            {
+                ButtonShow.IsDetail,
+                _roleService.HasFunction(_user.Id!, Category.ProductCategory, ButtonShow.IsDetail, out var isDetail)
+                    .Length <= 0 && isDetail
+            }
+        };
+
+            var response = new PaginatedListWithPermissions<ProductCategoryVm>(
+                count.Value,
+                result.Value.Select(x => new ProductCategoryVm(x.Id, x.Name, x.Description, x.Image, x.Level)).ToList(),
+                buttonShow
+            );
+            return response;
+        }
+
+        public async Task<ErrorOr<(ProductCategoryDetailVm, Dictionary<string, bool> ButtonShow)>> GetDetail(GetProductCategoryDetailRequest request)
+        {
+            var result = await _repository.GetById(request.Id);
+            if (result.IsError) return result.Errors;
+
+            if (result.Value is null)
+                return Error.NotFound(description: "Không tìm thấy danh mục".ToUserError());
+
+            var buttonShow = new Dictionary<string, bool>
+        {
+            {
+                ButtonShow.IsDetail,
+                _roleService.HasFunction(_user.Id!, Category.ProductCategory, ButtonShow.IsDetail, out var isDetail)
+                    .Length <= 0 && isDetail
+            },
+            {
+                ButtonShow.IsUpdate,
+                _roleService.HasFunction(_user.Id!, Category.ProductCategory, ButtonShow.IsUpdate, out var isUpdate)
+                    .Length <= 0 && isUpdate
+            },
+            {
+                ButtonShow.IsDelete,
+                _roleService.HasFunction(_user.Id!, Category.ProductCategory, ButtonShow.IsDelete, out var isDelete)
+                    .Length <= 0 && isDelete
+            }
+        };
+
+            var response = new ProductCategoryDetailVm(
+                result.Value.Id,
+                result.Value.Name,
+                result.Value.Description,
+                result.Value.Image,
+                result.Value.ParentId,
+                result.Value.Level
+ );
+
+            return (response, buttonShow);
+        }
+
+        public async Task<ErrorOr<List<ProductCategoryVm>>> GetByParentId(Guid parentId)
+        {
+            var result = await _repository.GetByParentId(parentId);
+            if (result.IsError)
+                return result.Errors;
+
+            var list = result.Value
+                .Select(x => new ProductCategoryVm(x.Id, x.Name, x.Description, x.Image, x.Level))
+                .ToList();
+
+            return list;
+        }
+
+
+        public async Task<ErrorOr<Success>> Create(CreateProductCategoryRequest request)
+        {
+            var category = new ProductCategory
+            {
+                Id = Guid.CreateVersion7(),
+                ParentId = request.ParentId,
+                Name = request.Name,
+                Description = request.Description,
+                Image = request.Image,
+                Level = request.Level,
+                IsDeleted = false,
+                CreatedBy = _user.Id
+            };
+            await _repository.Create(category);
+            return Result.Success;
+        }
+
+        public async Task<ErrorOr<Success>> Update(UpdateProductCategoryRequest request)
+        {
+            var category = new ProductCategory
+            {
+                Id = request.Id,
+                ParentId = request.ParentId,
+                Name = request.Name,
+                Description = request.Description,
+                Image = request.Image,
+                Level = request.Level,
+                LastUpdatedBy = _user.Id
+            };
+            await _repository.Update(category);
+            return Result.Success;
+        }
+
+        public async Task<ErrorOr<Success>> Delete(Guid id)
+        {
+            await _repository.Delete(id, _user.Id);
+            return Result.Success;
+        }
+
+        public Task<ErrorOr<List<LookupVm>>> GetCombobox()
+        {
+            return _repository.GetCombobox();
+        }
+    }
+}
