@@ -52,7 +52,7 @@ public class AttributeValueController : ControllerBase
     public async Task<Result> CreateAsync(
         [FromBody] CreateAttributeValueRequest request,
         [FromServices] IValidator<CreateAttributeValueRequest> validator,
-        CancellationToken ct)
+        CancellationToken ct) 
     {
         var validationResult = await validator.ValidateAsync(request,ct);
         if (!validationResult.IsValid)
