@@ -1432,6 +1432,16 @@
               "nullable": true
             },
             "x-position": 3
+          },
+          {
+            "name": "level",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "nullable": true
+            },
+            "x-position": 4
           }
         ],
         "responses": {
@@ -1768,11 +1778,11 @@
         "tags": [
           "Product"
         ],
-        "summary": "Get products with pagination and search",
+        "summary": "Dùng chung cho người bán và guest",
         "operationId": "Product_GetProducts",
         "parameters": [
           {
-            "name": "pageSize",
+            "name": "currentPage",
             "in": "query",
             "schema": {
               "type": "integer",
@@ -1781,22 +1791,13 @@
             "x-position": 1
           },
           {
-            "name": "currentPage",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            },
-            "x-position": 2
-          },
-          {
             "name": "textSearch",
             "in": "query",
             "schema": {
               "type": "string",
               "nullable": true
             },
-            "x-position": 3
+            "x-position": 2
           }
         ],
         "responses": {
@@ -1810,12 +1811,7 @@
               }
             }
           }
-        },
-        "security": [
-          {
-            "Bearer": []
-          }
-        ]
+        }
       }
     },
     "/api/products/getDetail": {
@@ -1823,6 +1819,7 @@
         "tags": [
           "Product"
         ],
+        "summary": "Dùng chung cho người bán và guest",
         "operationId": "Product_GetDetails",
         "parameters": [
           {
@@ -1846,12 +1843,7 @@
               }
             }
           }
-        },
-        "security": [
-          {
-            "Bearer": []
-          }
-        ]
+        }
       }
     },
     "/api/roles/create": {

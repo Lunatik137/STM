@@ -23,9 +23,9 @@ namespace STM.Api.Controllers
 
         [HttpGet("getList")]
         [Authorize(Policy = Policies.EndpointAccess)]
-        public async Task<Result> GetListAsync(int pageNumber = 1, int pageSize = 10, string? searchText = null)
+        public async Task<Result> GetListAsync(int pageNumber = 1, int pageSize = 10, string? searchText = null, int? level = null)
         {
-            return (await _service.GetAll(new GetAllProductCategoryRequest(pageNumber, pageSize, searchText))).ToResult();
+            return (await _service.GetAll(new GetAllProductCategoryRequest(pageNumber, pageSize, searchText, level))).ToResult();
         }
 
         [HttpGet("getDetail")]

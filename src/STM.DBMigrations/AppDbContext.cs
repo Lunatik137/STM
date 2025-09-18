@@ -21,8 +21,7 @@ public class AppDbContext : DbContext
         {
             var connectionString = "Server=103.163.215.105;Port=3366;Database=stm_dev;Uid=dev;Pwd=123abc@A;";
             optionsBuilder
-                .UseMySql(connectionString, ServerVersion.AutoDetect(connectionString))
-                .UseSnakeCaseNamingConvention();
+                .UseMySql(connectionString, ServerVersion.AutoDetect(connectionString));
         }
 
         base.OnConfiguring(optionsBuilder);
@@ -35,6 +34,7 @@ public class AppDbContext : DbContext
 
         modelBuilder.Entity<Product>(entity =>
         {
+            entity.ToTable("product");
             entity.HasKey(e => e.Id);
             entity.Property(e => e.Name).HasMaxLength(120);
             entity.Property(e => e.Description);
@@ -47,6 +47,7 @@ public class AppDbContext : DbContext
 
         modelBuilder.Entity<ProductCategory>(entity =>
         {
+            entity.ToTable("product_category");
             entity.HasKey(e => e.Id);
             entity.Property(e => e.Name).HasMaxLength(100);
             entity.Property(e => e.Description);
@@ -54,18 +55,21 @@ public class AppDbContext : DbContext
 
         modelBuilder.Entity<Domain.Entities.Attribute>(entity =>
         {
+            entity.ToTable("attribute");
             entity.HasKey(e => e.Id);
             entity.Property(e => e.Name).HasMaxLength(100);
         });
 
         modelBuilder.Entity<AttributeValue>(entity =>
         {
+            entity.ToTable("attribute_value");
             entity.HasKey(e => e.Id);
             entity.Property(e => e.Val).HasMaxLength(50);
         });
 
         modelBuilder.Entity<ProductAttribute>(entity =>
         {
+            entity.ToTable("product_attribute");
             entity.HasKey(e => new { e.ProductId, e.AttributeId });
         });
     }

@@ -13,7 +13,7 @@ namespace STM.Api.Controllers;
 
 [ApiController]
 [Route("api/products")]
-[Authorize(Policy = Policies.EndpointAccess)]
+
 public class ProductController : ControllerBase
 {
     private readonly IProductService _productService;
@@ -44,7 +44,10 @@ public class ProductController : ControllerBase
     /// <summary>
     /// Create product 
     /// </summary>
+    
     [HttpPost("createProduct")]
+
+    [Authorize(Policy = Policies.EndpointAccess)]
     public async Task<Result> CreateProductAsync(
         CreateProductRequest request, IValidator<CreateProductRequest> validator
         )
@@ -55,7 +58,7 @@ public class ProductController : ControllerBase
         var msg = await _productService.CreateProductAsync(request);
         
         return msg.Match(
-            value => "Thêm sản phẩm thành công".ToResultOk(),
+            value => value.Item2.ToResultOk(),
             errors => errors.ToResultError());
     }
 
@@ -63,6 +66,8 @@ public class ProductController : ControllerBase
     /// Update product 
     /// </summary>
     [HttpPut("updateProduct")]
+
+    [Authorize(Policy = Policies.EndpointAccess)]
     public async Task<Result> UpdateProductAsync(
         UpdateProductRequest request, IValidator<UpdateProductRequest> validator)
     {
@@ -79,6 +84,7 @@ public class ProductController : ControllerBase
     /// Delete product 
     /// </summary>
     [HttpDelete("delete")]
+    [Authorize(Policy = Policies.EndpointAccess)]
     public async Task<Result> DeleteProductAsync(
         Guid productId)
     {
@@ -91,19 +97,25 @@ public class ProductController : ControllerBase
     }
 
     /// <summary>
-    /// Get products with pagination and search
+    /// Dùng chung cho người bán và guest
     /// </summary>
     [HttpGet("getList")]
+    
     public async Task<Result> GetProductsAsync(
-        int pageSize,
+        
         int currentPage,
-        string? textSearch)
+        string? textSearch, CancellationToken cancellationToken = default)
     {
+        int pageSize = 10;
+        if(currentPage <= 0) currentPage = 1;
         return (await _productService.GetAll(new GetListProductRequest(pageSize, currentPage, textSearch))).ToResult();
     }
-
+    /// <summary>
+    /// Dùng chung cho người bán và guest
+    /// </summary>
     [HttpGet("getDetail")]
-    public async Task<Result> GetDetailsAsync(Guid id)
+
+    public async Task<Result> GetDetailsAsync(Guid id, CancellationToken cancellationToken = default)
     {
        var result = await _productService.GetDetails(id);
         return result.Match(
@@ -115,4 +127,6 @@ public class ProductController : ControllerBase
             errors => errors.ToResultError());
 
     }
+
+   
 }

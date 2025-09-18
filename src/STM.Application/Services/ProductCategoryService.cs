@@ -40,10 +40,10 @@ namespace STM.Application.Services
 
         public async Task<ErrorOr<PaginatedListWithPermissions<ProductCategoryVm>>> GetAll(GetAllProductCategoryRequest request)
         {
-            var result = await _repository.GetAll(request.PageNumber, request.PageSize, request.SearchText);
+            var result = await _repository.GetAll(request.PageNumber, request.PageSize, request.SearchText, request.Level);
             if (result.IsError) return result.Errors;
 
-            var count = await _repository.CountAll(request.SearchText);
+            var count = await _repository.CountAll(request.SearchText, request.Level);
             if (count.IsError) return count.Errors;
 
             var buttonShow = new Dictionary<string, bool>
