@@ -12,7 +12,7 @@ public class ProductCategoryRepository(DBM dbm) :
     RepositoryBase<ProductCategory, Guid>(dbm, "product_categories"),
     IProductCategoryRepository
 {
-    public Task<ErrorOr<List<ProductCategory>>> GetAll(int pageNumber, int pageSize, string? searchText)
+    public Task<ErrorOr<List<ProductCategory>>> GetAll(int pageNumber, int pageSize, string? searchText, int? level)
     {
         return DBMA.GetListAsync<ProductCategory>(
             "usp_ProductCategory_GetAll",
@@ -20,16 +20,17 @@ public class ProductCategoryRepository(DBM dbm) :
             {
                 PageNumber = pageNumber,
                 PageSize = pageSize,
-                Name = searchText
+                Name = searchText,
+                Level = level
             }
         );
     }
 
-    public Task<ErrorOr<int>> CountAll(string? searchText)
+    public Task<ErrorOr<int>> CountAll(string? searchText, int? level)
     {
         return DBMA.ExecStoreScalarAsync<int>(
             "usp_ProductCategory_CountAll",
-            new { Name = searchText }
+            new { Name = searchText, Level = level }
         );
     }
 
