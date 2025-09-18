@@ -9,6 +9,8 @@ namespace STM.Infrastructure.Repositories;
 
 public class AttributeValueRepository() : IAttributeValueRepository
 {
+    private const string TableName = "attribute_value";
+
     public Task<ErrorOr<List<AttributeValue>>> GetAll(Guid? id, int pageNumber, int pageSize, string? searchText)
     {
         return DBMA.GetListAsync<AttributeValue>(
@@ -36,6 +38,24 @@ public class AttributeValueRepository() : IAttributeValueRepository
     public Task Create(AttributeValue attributeval)
     {
         return DBMA.ExecStoreAsync("usp_AttributeValue_Insert", attributeval);
+    }
+
+    public Task<ErrorOr<Success>> BulkInsertAsync(IEnumerable<AttributeValue> rows, CancellationToken ct = default)
+    {
+        var now = DateTime.UtcNow;
+        var dt = rows.Select(x => new
+        {
+            Id = x.Id,
+            AttributeId = x.AttributeId,
+            Val = x.Val,
+            CreatedAt = now,
+            CreatedBy = x.CreatedBy,
+            LastUpdatedAt = now,
+            LastUpdatedBy = x.CreatedBy,
+            IsDeleted = false
+        }).ToDataTable();
+
+        return DBMA.BulkInsertAsync(dt, TableName, cancellationToken: ct);
     }
 
     public Task Update(AttributeValue attributeval)
@@ -67,4 +87,21 @@ public class AttributeValueRepository() : IAttributeValueRepository
         return lookupList;
     }
 
+    public Task<ErrorOr<Success>> BulkMergeAsync(IEnumerable<AttributeValue> rows, CancellationToken ct = default)
+    {
+        var now = DateTime.UtcNow;
+        var dt = rows.Select(x => new
+        {
+            Id = x.Id,
+            AttributeId = x.AttributeId,
+            Val = x.Val,
+            LastUpdatedAt = now,
+            LastUpdatedBy = x.LastUpdatedBy,
+            CreatedAt = x.CreatedAt,
+            CreatedBy = x.CreatedBy,
+            IsDeleted = x.IsDeleted
+        }).ToDataTable();
+
+        return DBMA.BulkMergeAsync(dt, TableName, cancellationToken: ct);
+    }
 }
