@@ -1691,7 +1691,7 @@
         "operationId": "Product_GetProducts",
         "parameters": [
           {
-            "name": "pageSize",
+            "name": "currentPage",
             "in": "query",
             "schema": {
               "type": "integer",
@@ -1700,22 +1700,13 @@
             "x-position": 1
           },
           {
-            "name": "currentPage",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            },
-            "x-position": 2
-          },
-          {
             "name": "textSearch",
             "in": "query",
             "schema": {
               "type": "string",
               "nullable": true
             },
-            "x-position": 3
+            "x-position": 2
           }
         ],
         "responses": {

@@ -102,14 +102,12 @@ public class ProductController : ControllerBase
     [HttpGet("getList")]
     
     public async Task<Result> GetProductsAsync(
-        int pageSize,
+        
         int currentPage,
         string? textSearch, CancellationToken cancellationToken = default)
     {
-        if (pageSize <= 0 || currentPage <= 0)
-        {
-            return "pageSize và currentPage phải lớn hơn 0".ToMessageForUser().ToResultError();
-        }
+        int pageSize = 10;
+        if(currentPage <= 0) currentPage = 1;
         return (await _productService.GetAll(new GetListProductRequest(pageSize, currentPage, textSearch))).ToResult();
     }
     /// <summary>
