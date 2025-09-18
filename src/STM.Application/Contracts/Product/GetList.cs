@@ -11,7 +11,9 @@ namespace STM.Application.Contracts.Product
         //int? minPrice = null,
         //int? maxPrice = null,
         string? sortBy = null,
-        string? order = null);
+        string? order = null,
+        ProductStatus? status = null
+        );
    
     public sealed record ProductVM(
         Guid Id,
