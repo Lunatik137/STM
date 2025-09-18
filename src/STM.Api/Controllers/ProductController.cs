@@ -106,6 +106,10 @@ public class ProductController : ControllerBase
         int currentPage,
         string? textSearch, CancellationToken cancellationToken = default)
     {
+        if (pageSize <= 0 || currentPage <= 0)
+        {
+            return "pageSize và currentPage phải lớn hơn 0".ToMessageForUser().ToResultError();
+        }
         return (await _productService.GetAll(new GetListProductRequest(pageSize, currentPage, textSearch))).ToResult();
     }
     /// <summary>
