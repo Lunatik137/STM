@@ -125,10 +125,11 @@ public class ProductController : ControllerBase
         if(p <= 0) p = 1;
 
         // nếu sortBy truyền khác giá trị ctime, pop, sales thì gán về ctime
-        if (sortBy != null && sortBy != "ctime" && sortBy != "pop" && sortBy != "sales")
+        if (sortBy != null && sortBy != "ctime" && sortBy != "price")
         {
             sortBy = "ctime";
         }
+
         return (await _productService.GetAll(new GetListProductRequest(p, pageSize, textSearch,
             //categoryId, location, minPrice, maxPrice,
             sortBy, order))).ToResult();
