@@ -108,10 +108,13 @@ public class ProductController : ControllerBase
     /// - sales: số lượng bán
     /// </param>
     /// <param name="order">asc hoặc desc</param>
+    ///<param name="status">1 = Active, 2 = Inactive</param>
+
     [HttpGet("getList")]
 
     public async Task<Result> GetProductsAsync(
         int p,
+        ProductStatus status,
         //Guid? categoryId = null,
         //string? location = null,
         //int? minPrice = null,
@@ -119,6 +122,7 @@ public class ProductController : ControllerBase
         string? textSearch = null,
         string? sortBy = null,
         string? order = null,
+        
         CancellationToken cancellationToken = default)
     {
         int pageSize = 10;
@@ -132,7 +136,7 @@ public class ProductController : ControllerBase
 
         return (await _productService.GetAll(new GetListProductRequest(p, pageSize, textSearch,
             //categoryId, location, minPrice, maxPrice,
-            sortBy, order))).ToResult();
+            sortBy, order, status))).ToResult();
     }
     /// <summary>
     /// Dùng chung cho người bán và guest 

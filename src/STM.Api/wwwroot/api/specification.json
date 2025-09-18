@@ -1782,6 +1782,15 @@
             "x-position": 1
           },
           {
+            "name": "status",
+            "in": "query",
+            "description": "1 = Active, 2 = Inactive",
+            "schema": {
+              "$ref": "#/components/schemas/ProductStatus"
+            },
+            "x-position": 2
+          },
+          {
             "name": "textSearch",
             "in": "query",
             "description": "Tìm theo tên sản phẩm",
@@ -1789,7 +1798,7 @@
               "type": "string",
               "nullable": true
             },
-            "x-position": 2
+            "x-position": 3
           },
           {
             "name": "sortBy",
@@ -1799,7 +1808,7 @@
               "type": "string",
               "nullable": true
             },
-            "x-position": 3
+            "x-position": 4
           },
           {
             "name": "order",
@@ -1809,7 +1818,7 @@
               "type": "string",
               "nullable": true
             },
-            "x-position": 4
+            "x-position": 5
           }
         ],
         "responses": {
