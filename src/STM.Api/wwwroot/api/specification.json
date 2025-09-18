@@ -257,7 +257,6 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "format": "guid",
               "nullable": true
             },
             "x-position": 1
@@ -470,6 +469,88 @@
             }
           }
         }
+      }
+    },
+    "/api/attributevalues/bulk-insert": {
+      "post": {
+        "tags": [
+          "AttributeValue"
+        ],
+        "summary": "Bulk Insert AttributeValue (insert nhiều attributevalue cùng lúc)",
+        "operationId": "AttributeValue_BulkInsert",
+        "requestBody": {
+          "x-name": "body",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/CreateAttributeValueRequest"
+                }
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/attributevalues/bulk-merge": {
+      "put": {
+        "tags": [
+          "AttributeValue"
+        ],
+        "summary": "Bulk Merge AttributeValue (upsert nhiều attributevalue cùng lúc)",
+        "operationId": "AttributeValue_BulkMerge",
+        "requestBody": {
+          "x-name": "body",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/BulkMergeAttributeValueRequest"
+                }
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/departments/getList": {
@@ -2409,6 +2490,25 @@
           },
           "val": {
             "type": "string"
+          }
+        }
+      },
+      "BulkMergeAttributeValueRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "attributeId": {
+            "type": "string",
+            "nullable": true
+          },
+          "val": {
+            "type": "string"
+          },
+          "isDeleted": {
+            "type": "boolean"
           }
         }
       },
