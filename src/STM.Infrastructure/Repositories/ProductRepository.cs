@@ -33,15 +33,37 @@ public class ProductRepository(DBM dbm) :
         return result.Value.FirstOrDefault(p => p.Id.ToString() == v)!;
     }
 
-    public Task<ErrorOr<List<Product>>> GetAll(int pageSize, int pageNumber, string? searchText)
+    public Task<ErrorOr<List<Product>>> GetAll(int pageNumber, int pageSize, string? searchText,
+        //Guid? categoryId, string? location, int? minPrice, int? maxPrice,
+        string? sortBy, string? order)
     {
+        if (order != null)
+        {
+            if(order.ToLower() != "asc" && order.ToLower() != "desc")
+            {
+                order = "asc";
+            }
+            //nếu order có đươc truyền thì sortBy phải là giá tiền
+            if (order!.ToLower() == "asc" || order!.ToLower() == "desc")
+            {
+                sortBy = "price";
+            }
+        }
+            
+
         return DBMA.GetListAsync<Product>(
              "usp_Product_GetAll",
              new
              {
                  PageNumber = pageNumber,
                  PageSize = pageSize,
-                 Name = searchText
+                 Name = searchText,
+                 //Category_Id = categoryId,
+                 //Location = location,
+                 //MinPrice = minPrice,
+                 //MaxPrice = maxPrice,
+                 SortBy = sortBy,
+                 Order = order
              }
          );
     }

@@ -126,7 +126,9 @@ public class ProductService : IProductService
 
     public async Task<ErrorOr<PaginatedListWithPermissions<ProductVM>>> GetAll(GetListProductRequest request)
     {
-        var productsResult = await _productRepository.GetAll(request.PageNumber, request.PageSize, request.SearchText);
+        var productsResult = await _productRepository.GetAll(request.PageNumber, request.PageSize, request.SearchText,
+            //request.categoryId, request.location , request.minPrice, request.maxPrice,
+            request.sortBy, request.order);
         if (productsResult.IsError) return productsResult.Errors;
 
         var countResult = await _productRepository.CountAll(request.SearchText);
