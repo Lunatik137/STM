@@ -65,12 +65,7 @@
               }
             }
           }
-        },
-        "security": [
-          {
-            "Bearer": []
-          }
-        ]
+        }
       }
     },
     "/api/attributes/getDetail": {
@@ -78,7 +73,7 @@
         "tags": [
           "Attribute"
         ],
-        "summary": "Lấy chi tiết thuộc tính",
+        "summary": "Lấy chi tiết thuộc tính/admin",
         "operationId": "Attribute_GetDetail",
         "parameters": [
           {
@@ -102,12 +97,7 @@
               }
             }
           }
-        },
-        "security": [
-          {
-            "Bearer": []
-          }
-        ]
+        }
       }
     },
     "/api/attributes/getComboBox": {
@@ -115,7 +105,7 @@
         "tags": [
           "Attribute"
         ],
-        "summary": "Lấy combobox thuộc tính",
+        "summary": "Lấy combobox thuộc tính/admin",
         "operationId": "Attribute_GetComboBox",
         "responses": {
           "200": {
@@ -136,7 +126,7 @@
         "tags": [
           "Attribute"
         ],
-        "summary": "Tạo mới thuộc tính",
+        "summary": "Tạo mới thuộc tính/admin",
         "operationId": "Attribute_Create",
         "requestBody": {
           "x-name": "request",
@@ -174,7 +164,7 @@
         "tags": [
           "Attribute"
         ],
-        "summary": "Cập nhật thuộc tính",
+        "summary": "Cập nhật thuộc tính/admin",
         "operationId": "Attribute_Update",
         "requestBody": {
           "x-name": "request",
@@ -212,7 +202,7 @@
         "tags": [
           "Attribute"
         ],
-        "summary": "Xóa thuộc tính",
+        "summary": "Xóa thuộc tính/admin",
         "operationId": "Attribute_Delete",
         "parameters": [
           {
