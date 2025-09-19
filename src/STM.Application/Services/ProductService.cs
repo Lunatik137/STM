@@ -116,7 +116,7 @@ public class ProductService : IProductService
         var result = await _unitOfWork.Products.FindById(productId.ToString());
         if (result.IsError) return result.Errors;
         Product product = result.Value!;
-        if (product is null || product.IsDeleted) return Error.NotFound(description: "Không tìm thấy sản phầm".ToUserError());
+        if (product is null || product.IsDeleted) return Error.NotFound("Không tìm thấy sản phầm".ToUserError());
         product.IsDeleted = true;
         product.Last_Updated_By = _user.Id!;
         return await _unitOfWork.Products.Upsert(product);
@@ -184,7 +184,7 @@ public class ProductService : IProductService
         var result = await _unitOfWork.Products.FindById(request.Id.ToString());
         if (result.IsError) return result.Errors;
         Product product = result.Value!;
-        if (product is null || product.IsDeleted) return Error.NotFound(description: "Không tìm thấy sản phầm".ToUserError());
+        if (product is null || product.IsDeleted) return Error.NotFound("Không tìm thấy sản phầm".ToUserError());
 
         product.Name = request.Name;
         product.Description = request.Description;
@@ -244,7 +244,7 @@ public class ProductService : IProductService
         if (result.IsError) return result.Errors;
 
         Product product = result.Value!;
-        if (product is null || product.IsDeleted) return Error.NotFound(description: "Không tìm thấy sản phẩm".ToUserError());
+        if (product is null || product.IsDeleted) return Error.NotFound("Không tìm thấy sản phẩm".ToUserError());
 
 
         var buttonShow = new Dictionary<string, bool>
