@@ -42,9 +42,9 @@ public class ProductController : ControllerBase
     //}
 
     /// <summary>
-    /// Create product 
+    /// Create product  rollback if error
     /// </summary>
-    
+
     [HttpPost("createProduct")]
 
     [Authorize(Policy = Policies.EndpointAccess)]

@@ -1655,7 +1655,7 @@
         "tags": [
           "Product"
         ],
-        "summary": "Create product",
+        "summary": "Create product  rollback if error",
         "operationId": "Product_CreateProduct",
         "requestBody": {
           "x-name": "request",
