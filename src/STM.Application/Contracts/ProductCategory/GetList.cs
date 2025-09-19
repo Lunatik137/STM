@@ -6,13 +6,14 @@ using System.Threading.Tasks;
 
 namespace STM.Application.Contracts.ProductCategory
 {
-    public sealed record GetAllProductCategoryRequest(int PageNumber = 1, int PageSize = 10, string? SearchText = null);
+    public sealed record GetAllProductCategoryRequest(int PageNumber = 1, int PageSize = 10, string? SearchText = null, int? Level = null);
 
     public sealed record ProductCategoryVm(
         Guid Id,
         string Name,
         string Description,
         string? Image,
-        int? Level
+        int? Level,
+        bool HasChild
     );
 }

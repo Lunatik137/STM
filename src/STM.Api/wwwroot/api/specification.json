@@ -65,12 +65,7 @@
               }
             }
           }
-        },
-        "security": [
-          {
-            "Bearer": []
-          }
-        ]
+        }
       }
     },
     "/api/attributes/getDetail": {
@@ -78,7 +73,7 @@
         "tags": [
           "Attribute"
         ],
-        "summary": "Lấy chi tiết thuộc tính",
+        "summary": "Lấy chi tiết thuộc tính/admin",
         "operationId": "Attribute_GetDetail",
         "parameters": [
           {
@@ -102,12 +97,7 @@
               }
             }
           }
-        },
-        "security": [
-          {
-            "Bearer": []
-          }
-        ]
+        }
       }
     },
     "/api/attributes/getComboBox": {
@@ -115,7 +105,7 @@
         "tags": [
           "Attribute"
         ],
-        "summary": "Lấy combobox thuộc tính",
+        "summary": "Lấy combobox thuộc tính/admin",
         "operationId": "Attribute_GetComboBox",
         "responses": {
           "200": {
@@ -136,7 +126,7 @@
         "tags": [
           "Attribute"
         ],
-        "summary": "Tạo mới thuộc tính",
+        "summary": "Tạo mới thuộc tính/admin",
         "operationId": "Attribute_Create",
         "requestBody": {
           "x-name": "request",
@@ -174,7 +164,7 @@
         "tags": [
           "Attribute"
         ],
-        "summary": "Cập nhật thuộc tính",
+        "summary": "Cập nhật thuộc tính/admin",
         "operationId": "Attribute_Update",
         "requestBody": {
           "x-name": "request",
@@ -212,7 +202,7 @@
         "tags": [
           "Attribute"
         ],
-        "summary": "Xóa thuộc tính",
+        "summary": "Xóa thuộc tính/admin",
         "operationId": "Attribute_Delete",
         "parameters": [
           {
@@ -257,7 +247,6 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "format": "guid",
               "nullable": true
             },
             "x-position": 1
@@ -470,6 +459,88 @@
             }
           }
         }
+      }
+    },
+    "/api/attributevalues/bulk-insert": {
+      "post": {
+        "tags": [
+          "AttributeValue"
+        ],
+        "summary": "Bulk Insert AttributeValue (insert nhiều attributevalue cùng lúc)",
+        "operationId": "AttributeValue_BulkInsert",
+        "requestBody": {
+          "x-name": "body",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/CreateAttributeValueRequest"
+                }
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/attributevalues/bulk-merge": {
+      "put": {
+        "tags": [
+          "AttributeValue"
+        ],
+        "summary": "Bulk Merge AttributeValue (upsert nhiều attributevalue cùng lúc)",
+        "operationId": "AttributeValue_BulkMerge",
+        "requestBody": {
+          "x-name": "body",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/BulkMergeAttributeValueRequest"
+                }
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/departments/getList": {
@@ -1351,6 +1422,16 @@
               "nullable": true
             },
             "x-position": 3
+          },
+          {
+            "name": "level",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "nullable": true
+            },
+            "x-position": 4
           }
         ],
         "responses": {
@@ -2430,6 +2511,25 @@
           },
           "val": {
             "type": "string"
+          }
+        }
+      },
+      "BulkMergeAttributeValueRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "attributeId": {
+            "type": "string",
+            "nullable": true
+          },
+          "val": {
+            "type": "string"
+          },
+          "isDeleted": {
+            "type": "boolean"
           }
         }
       },

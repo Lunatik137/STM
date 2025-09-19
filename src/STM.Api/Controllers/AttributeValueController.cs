@@ -24,8 +24,13 @@ public class AttributeValueController : ControllerBase
     /// Lấy danh sách giá trị thuộc tính
     /// </summary>
     [HttpGet("getList")]
-    public async Task<Result> GetListAsync(Guid? attributeId, int pageNumber = 1, int pageSize = 10, string? searchText = null)
+    public async Task<Result> GetListAsync([FromServices] IValidator<GetAllAttributeValueRequest> validator,
+        CancellationToken ct, string? attributeId, int pageNumber = 1, int pageSize = 10, string? searchText = null)
     {
+        GetAllAttributeValueRequest request = new GetAllAttributeValueRequest(pageNumber, pageSize, searchText, attributeId);
+        var validationResult = await validator.ValidateAsync(request, ct);
+        if (!validationResult.IsValid)
+            return validationResult.Errors.ToValidationErrorResult();
         return (await _attributevalueService.GetAll(new GetAllAttributeValueRequest(pageNumber, pageSize, searchText, attributeId))).ToResult();
     }
     /// <summary>
@@ -52,7 +57,7 @@ public class AttributeValueController : ControllerBase
     public async Task<Result> CreateAsync(
         [FromBody] CreateAttributeValueRequest request,
         [FromServices] IValidator<CreateAttributeValueRequest> validator,
-        CancellationToken ct)
+        CancellationToken ct) 
     {
         var validationResult = await validator.ValidateAsync(request,ct);
         if (!validationResult.IsValid)
@@ -107,4 +112,29 @@ public class AttributeValueController : ControllerBase
         return (await _attributevalueService.GetCombobox()).ToResult();
     }
 
+    /// <summary>
+    /// Bulk Insert AttributeValue (insert nhiều attributevalue cùng lúc)
+    /// </summary>
+    [HttpPost("bulk-insert")]
+    [Authorize(Policy = Policies.EndpointAccess)]
+    public async Task<Result> BulkInsertAsync(
+    [FromBody] List<CreateAttributeValueRequest> body,
+    CancellationToken ct)
+    {
+        var res = await _attributevalueService.BulkInsertAsync(body, ct);
+        return res.Match(_ => "Bulk insert thành công".ToResultOk(), e => e.ToResultError());
+    }
+
+    /// <summary>
+    /// Bulk Merge AttributeValue (upsert nhiều attributevalue cùng lúc)
+    /// </summary>
+    [HttpPut("bulk-merge")]
+    [Authorize(Policy = Policies.EndpointAccess)]
+    public async Task<Result> BulkMergeAsync(
+    [FromBody] List<BulkMergeAttributeValueRequest> body,
+    CancellationToken ct)
+    {
+        var res = await _attributevalueService.BulkMergeAsync(body, ct);
+        return res.Match(_ => "Bulk merge thành công".ToResultOk(), e => e.ToResultError());
+    }
 }

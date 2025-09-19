@@ -6,8 +6,8 @@ namespace STM.Application.Common.Repositories;
 
 public interface IProductCategoryRepository : IRepository<ProductCategory, Guid>
 {
-    Task<ErrorOr<List<ProductCategory>>> GetAll(int pageNumber, int pageSize, string? searchText);
-    Task<ErrorOr<int>> CountAll(string? searchText);
+    Task<ErrorOr<List<ProductCategory>>> GetAll(int pageNumber, int pageSize, string? searchText, int? level);
+    Task<ErrorOr<int>> CountAll(string? searchText, int? level);
     Task<ErrorOr<ProductCategory?>> GetById(Guid id);
     Task Create(ProductCategory category);
     Task Update(ProductCategory category);

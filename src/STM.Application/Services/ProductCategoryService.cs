@@ -40,10 +40,10 @@ namespace STM.Application.Services
 
         public async Task<ErrorOr<PaginatedListWithPermissions<ProductCategoryVm>>> GetAll(GetAllProductCategoryRequest request)
         {
-            var result = await _repository.GetAll(request.PageNumber, request.PageSize, request.SearchText);
+            var result = await _repository.GetAll(request.PageNumber, request.PageSize, request.SearchText, request.Level);
             if (result.IsError) return result.Errors;
 
-            var count = await _repository.CountAll(request.SearchText);
+            var count = await _repository.CountAll(request.SearchText, request.Level);
             if (count.IsError) return count.Errors;
 
             var buttonShow = new Dictionary<string, bool>
@@ -77,7 +77,7 @@ namespace STM.Application.Services
 
             var response = new PaginatedListWithPermissions<ProductCategoryVm>(
                 count.Value,
-                result.Value.Select(x => new ProductCategoryVm(x.Id, x.Name, x.Description, x.Image, x.Level)).ToList(),
+                result.Value.Select(x => new ProductCategoryVm(x.Id, x.Name, x.Description, x.Image, x.Level, x.HasChild)).ToList(),
                 buttonShow
             );
             return response;
@@ -116,7 +116,8 @@ namespace STM.Application.Services
                 result.Value.Description,
                 result.Value.Image,
                 result.Value.ParentId,
-                result.Value.Level
+                result.Value.Level,
+                result.Value.HasChild
  );
 
             return (response, buttonShow);
@@ -129,7 +130,7 @@ namespace STM.Application.Services
                 return result.Errors;
 
             var list = result.Value
-                .Select(x => new ProductCategoryVm(x.Id, x.Name, x.Description, x.Image, x.Level))
+                .Select(x => new ProductCategoryVm(x.Id, x.Name, x.Description, x.Image, x.Level, x.HasChild))
                 .ToList();
 
             return list;

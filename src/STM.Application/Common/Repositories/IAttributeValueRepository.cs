@@ -13,5 +13,8 @@ namespace STM.Application.Common.Repositories
         Task<ErrorOr<AttributeValue?>> GetById(Guid id);
         Task<ErrorOr<List<LookupVm>>> GetCombobox(Guid? attributeId = null);
         Task Update(AttributeValue attributeval);
+        Task<ErrorOr<Success>> BulkInsertAsync(IEnumerable<AttributeValue> rows, CancellationToken ct = default);
+        Task<ErrorOr<Success>> BulkMergeAsync(IEnumerable<AttributeValue> rows, CancellationToken ct = default);
+
     }
 }
