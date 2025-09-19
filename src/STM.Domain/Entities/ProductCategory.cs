@@ -11,5 +11,6 @@ public sealed class ProductCategory : AuditableEntity<Guid>
     public string Description { get; set; } = null!;
     public string? Image { get; set; }
     public int? Level { get; set; }
+    public bool HasChild { get; set; }
     public bool IsDeleted { get; set; }
 }

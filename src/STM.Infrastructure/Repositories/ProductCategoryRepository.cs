@@ -12,6 +12,16 @@ public class ProductCategoryRepository(DBM dbm) :
     RepositoryBase<ProductCategory, Guid>(dbm, "product_categories"),
     IProductCategoryRepository
 {
+    public string Upsert(ProductCategory productCategory)
+    {
+        return UpsertRange([productCategory]);
+    }
+
+    public string UpsertRange(List<ProductCategory> productCategories)
+    {
+        return DBM.BulkMerge(dbm, productCategories.ToDataTable(), "product_categories");
+    }
+
     public Task<ErrorOr<List<ProductCategory>>> GetAll(int pageNumber, int pageSize, string? searchText, int? level)
     {
         return DBMA.GetListAsync<ProductCategory>(
