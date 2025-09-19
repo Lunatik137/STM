@@ -152,7 +152,9 @@ public class ProductController : ControllerBase
                 var response = value.Item1;
                 return new { Data = response }.ToResultOk();
             },
-            errors => errors.ToResultError());
+            errors => errors.ToResultError()
+
+            );
 
     }
 

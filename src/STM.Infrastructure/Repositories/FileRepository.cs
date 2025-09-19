@@ -7,11 +7,11 @@ using STM.Infrastructure.Repositories.Common;
 
 namespace STM.Infrastructure.Repositories;
 
-public class FileRepository(DBM dbm) : BaseRepository(dbm), IFileRepository
+public class FileRepository(DBMA dbm) : BaseRepository(dbm), IFileRepository
 {
     public string AddRange(FileMetadata[] fileMetadatas)
     {
-        return DBM.BulkMerge(dbm, fileMetadatas.ToDataTable(), "file_metadata");
+        return DBM.BulkMerge(fileMetadatas.ToDataTable(), "file_metadata");
     }
 
     public string GetByIds(IEnumerable<Guid> ids, out List<FileMetadata> fileMetadatas)
@@ -29,17 +29,18 @@ public class FileRepository(DBM dbm) : BaseRepository(dbm), IFileRepository
 
     public string DeleteRange(List<Guid> ids)
     {
-        return dbm.ExecStore("usp_FileMetadata_DeleteByIds", new { Ids = string.Join(",", ids) });
+        return DBM.ExecStore("usp_FileMetadata_DeleteByIds", new { Ids = string.Join(",", ids) });
     }
 
     public string DeleteByLinkedEntityId(Guid id)
     {
-        return dbm.ExecStore("usp_FileMetadata_DeleteByLinkedEntityId", new { EntityId = id });
+        return DBM.ExecStore("usp_FileMetadata_DeleteByLinkedEntityId", new { EntityId = id });
     }
 
     public async Task<ErrorOr<string>> AddRangeAsync(FileMetadata[] fileMetadatas)
     {
-        var result = await DBMA.BulkMergeAsync(fileMetadatas.ToDataTable(), "file_metadata");
+       
+        var result = await dbm.BulkMergeAsync(fileMetadatas.ToDataTable(), "file_metadata");
         if (result.IsError) return result.Errors;
         return "";
     }

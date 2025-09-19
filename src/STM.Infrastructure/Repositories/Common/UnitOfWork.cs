@@ -1,10 +1,12 @@
 using BSS;
+using BSSA.Common.Data;
 using Microsoft.Extensions.DependencyInjection;
 using STM.Application.Common.Repositories;
+using System.Threading.Tasks;
 
 namespace STM.Infrastructure.Repositories.Common;
 
-public class UnitOfWork(DBM dbm, IServiceProvider provider) : IUnitOfWork
+public class UnitOfWork(DBMA dbm, IServiceProvider provider) : IUnitOfWork
 {
     private IUserRepository? _users;
     private ISystemKeyRepository? _systemKeys;
@@ -45,11 +47,11 @@ public class UnitOfWork(DBM dbm, IServiceProvider provider) : IUnitOfWork
     public IAttributeValueRepository AttributeValues
         => _attributeValues ??= provider.GetRequiredService<IAttributeValueRepository>();
 
-    public void Begin() => dbm.BeginTransac();
+    public async Task Begin() => await dbm.BeginAsync();
 
-    public void Commit() => dbm.CommitTransac();
+    public async Task Commit() => await dbm.CommitAsync();
 
-    public void Rollback() => dbm.RollBackTransac();
+    public async Task Rollback() => await dbm.RollBackAsync();
 
-    public void Dispose() => dbm.Dispose();
+    public void Dispose() =>  dbm.Dispose();
 }

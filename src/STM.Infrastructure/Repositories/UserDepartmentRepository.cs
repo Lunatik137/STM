@@ -1,15 +1,16 @@
-﻿using BSS;
+using BSS;
+using BSSA.Common.Data;
 using STM.Application.Common.Repositories;
 using STM.Domain.Entities;
 using STM.Infrastructure.Repositories.Common;
 
 namespace STM.Infrastructure.Repositories;
 
-public class UserDepartmentRepository(DBM dbm) : BaseRepository(dbm), IUserDepartmentRepository
+public class UserDepartmentRepository(DBMA dbm) : BaseRepository(dbm), IUserDepartmentRepository
 {
     public string UpsertRange(List<UserDepartment> userDepartments)
     {
-        return DBM.ZBulkMerge(dbm, userDepartments.ToDataTable(), "user_department");
+        return DBM.BulkMerge( userDepartments.ToDataTable(), "user_department");
     }
 
     public string GetAll(out List<UserDepartment> userDepartments)
@@ -55,6 +56,6 @@ public class UserDepartmentRepository(DBM dbm) : BaseRepository(dbm), IUserDepar
 
     public string DeleteByUserId(Guid userId)
     {
-        return dbm.ExecStore("usp_UserDepartment_DeleteByUserId", new { UserId = userId });
+        return DBM.ExecStore("usp_UserDepartment_DeleteByUserId", new { UserId = userId });
     }
 }
