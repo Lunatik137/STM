@@ -6,7 +6,7 @@ using ErrorOr;
 using BSS;
 namespace STM.Infrastructure.Repositories;
 
-public class AttributeRepository(DBM dbm) :
+public class AttributeRepository(DBMA dbm) :
     RepositoryBase<Domain.Entities.Attribute, Guid>(dbm, "attributes"),
     IAttributeRepository
 {

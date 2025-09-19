@@ -1,11 +1,12 @@
-﻿using BSS;
+using BSS;
+using BSSA.Common.Data;
 using STM.Application.Common.Repositories;
 using STM.Domain.Entities;
 using STM.Infrastructure.Repositories.Common;
 
 namespace STM.Infrastructure.Repositories;
 
-public class OtpRepository(DBM dbm) : BaseRepository(dbm), IOtpRepository
+public class OtpRepository(DBMA dbm) : BaseRepository(dbm), IOtpRepository
 {
     public string GetByEmail(string email, out Otp? otp)
     {
@@ -14,7 +15,7 @@ public class OtpRepository(DBM dbm) : BaseRepository(dbm), IOtpRepository
 
     public string Upsert(Otp otp)
     {
-        return DBM.BulkMerge(dbm, new[] { otp }.ToDataTable(), "otp");
+        return DBM.BulkMerge(new[] { otp }.ToDataTable(), "otp");
     }
 
 }

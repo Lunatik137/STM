@@ -8,7 +8,7 @@ using STM.Infrastructure.Repositories.Common;
 
 namespace STM.Infrastructure.Repositories;
 
-public class ProductCategoryRepository(DBM dbm) :
+public class ProductCategoryRepository(DBMA dbm) :
     RepositoryBase<ProductCategory, Guid>(dbm, "product_categories"),
     IProductCategoryRepository
 {

@@ -1,4 +1,5 @@
 using BSS;
+using BSSA.Common.Data;
 using NPOI.SS.Formula.Functions;
 using STM.Application.Common.Repositories;
 using STM.Domain.Common;
@@ -7,9 +8,9 @@ namespace STM.Infrastructure.Repositories.Common;
 
 public abstract class BaseRepository
 {
-    protected readonly DBM dbm;
+    protected readonly DBMA dbm;
 
-    protected BaseRepository(DBM dbm)
+    protected BaseRepository(DBMA dbm)
     {
         this.dbm = dbm;
     }
@@ -19,10 +20,10 @@ public abstract class BaseRepository
 public abstract class RepositoryBase<TEntity, TId> : IRepository<TEntity, TId>
     where TEntity : Entity<TId>
 {
-    protected readonly DBM dbm;
+    protected readonly DBMA dbm;
     protected readonly string tableName;
 
-    protected RepositoryBase(DBM dbm, string tableName)
+    protected RepositoryBase(DBMA dbm, string tableName)
     {
         this.dbm = dbm;
         this.tableName = tableName;
@@ -30,7 +31,7 @@ public abstract class RepositoryBase<TEntity, TId> : IRepository<TEntity, TId>
 
     public Task DeleteAsync(List<TId> id, CancellationToken cancellationToken = default)
     {
-        return Task.Run(() => DBM.ZBulkDelete(dbm, id.Select(x => new { Id = x }).ToList().ToDataTable(), tableName));
+        return Task.Run(() => DBM.BulkDelete( id.Select(x => new { Id = x }).ToList().ToDataTable(), tableName));
     }
 
     public Task GetByIdAsync(TId id, CancellationToken cancellationToken = default)
@@ -40,6 +41,6 @@ public abstract class RepositoryBase<TEntity, TId> : IRepository<TEntity, TId>
 
     public Task UpsertAsync(List<TEntity> entity, CancellationToken cancellationToken = default)
     {
-        return Task.Run(() => DBM.BulkMerge(dbm, entity.ToDataTable(), tableName));
+        return Task.Run(() => DBM.BulkMerge( entity.ToDataTable(), tableName));
     }
 }

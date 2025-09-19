@@ -11,7 +11,7 @@
 
   <ItemGroup>
     <PackageReference Include="BSSA.Common.Core" Version="1.0.2" />
-    <PackageReference Include="BSSA.Common.Data" Version="1.0.6" />
+    <PackageReference Include="BSSA.Common.Data" Version="1.0.7" />
     <PackageReference Include="EFCore.NamingConventions" Version="9.0.0" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.9" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.9">

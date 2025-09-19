@@ -11,7 +11,7 @@ using System.Globalization;
 
 namespace STM.Infrastructure.Repositories;
 
-public class ProductRepository(DBM dbm) :
+public class ProductRepository(DBMA dbm) :
     RepositoryBase<Product, Guid>(dbm, "products"),
     IProductRepository
 {
@@ -82,7 +82,8 @@ public class ProductRepository(DBM dbm) :
     public async Task<ErrorOr<string>> Upsert(List<Product> products)
     {
 
-        var result = await DBMA.BulkMergeAsync(products.ToDataTable(), "products");
+        var result = await dbm.BulkMergeAsync( products.ToDataTable(), "products");
+        if (result.IsError) return result.Errors;
         return "";
     }
 

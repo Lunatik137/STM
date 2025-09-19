@@ -1,4 +1,5 @@
-﻿using BSS;
+using BSS;
+using BSSA.Common.Data;
 using Microsoft.Extensions.DependencyInjection;
 using STM.Application.Common;
 using STM.Application.Common.Repositories;
@@ -98,7 +99,7 @@ public class CachedFunctionRepository : IFunctionRepository
     }
 }
 
-public class FunctionRepository(DBM dbm) : BaseRepository(dbm), IFunctionRepository
+public class FunctionRepository(DBMA dbm) : BaseRepository(dbm), IFunctionRepository
 {
     public string GetAll(out List<Function> functions)
     {
