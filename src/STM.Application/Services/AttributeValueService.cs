@@ -17,6 +17,8 @@ public interface IAttributeValueService
     Task<ErrorOr<Success>> Update(UpdateAttributeValueRequest request);
     Task<ErrorOr<Success>> Delete(Guid id);
     Task<ErrorOr<List<LookupVm>>> GetCombobox(Guid? attributeId = null);
+    Task<ErrorOr<Success>> BulkInsertAsync(IEnumerable<CreateAttributeValueRequest> requests, CancellationToken ct = default);
+    Task<ErrorOr<Success>> BulkMergeAsync(IEnumerable<BulkMergeAttributeValueRequest> requests, CancellationToken ct = default);
 }
 
 public class AttributeValueService : IAttributeValueService
@@ -34,10 +36,13 @@ public class AttributeValueService : IAttributeValueService
 
     public async Task<ErrorOr<PaginatedListWithPermissions<AttributeValueVm>>> GetAll(GetAllAttributeValueRequest request)
     {
-        var itemsResult = await _repo.GetAll(request.AttributeId, request.PageNumber, request.PageSize, request.SearchText);
+        Guid? attributeId = string.IsNullOrWhiteSpace(request.AttributeId)
+        ? (Guid?)null
+        : Guid.Parse(request.AttributeId);
+        var itemsResult = await _repo.GetAll(attributeId, request.PageNumber, request.PageSize, request.SearchText);
         if (itemsResult.IsError) return itemsResult.Errors;
 
-        var countResult = await _repo.CountAll(request.AttributeId, request.SearchText);
+        var countResult = await _repo.CountAll(attributeId, request.SearchText);
         if (countResult.IsError) return countResult.Errors;
 
         var buttonShow = new Dictionary<string, bool>
@@ -110,4 +115,31 @@ public class AttributeValueService : IAttributeValueService
 
     public Task<ErrorOr<List<LookupVm>>> GetCombobox(Guid? attributeId = null)
         => _repo.GetCombobox(attributeId);
+
+    public Task<ErrorOr<Success>> BulkInsertAsync(IEnumerable<CreateAttributeValueRequest> requests, CancellationToken ct = default)
+    {
+        var rows = requests.Select(r => new AttributeValue
+        {
+            Id = Guid.CreateVersion7(),
+            AttributeId = Guid.Parse(r.AttributeId!),
+            Val = r.Val,
+            CreatedBy = _user.Id,
+            CreatedAt = DateTime.UtcNow,
+            LastUpdatedBy = _user.Id,
+            LastUpdatedAt = DateTime.UtcNow,
+        });
+        return _repo.BulkInsertAsync(rows, ct);
+    }
+    public Task<ErrorOr<Success>> BulkMergeAsync(IEnumerable<BulkMergeAttributeValueRequest> requests, CancellationToken ct = default)
+    {
+        var rows = requests.Select(r => new AttributeValue
+        {
+            Id = Guid.Parse(r.Id),
+            AttributeId = Guid.Parse(r.AttributeId!),
+            Val = r.Val,
+            IsDeleted = r.IsDeleted,
+            LastUpdatedBy = _user.Id,
+        });
+        return _repo.BulkMergeAsync(rows, ct);
+    }
 }

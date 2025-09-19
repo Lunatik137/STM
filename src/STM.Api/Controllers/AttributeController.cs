@@ -5,13 +5,13 @@ using Microsoft.AspNetCore.Mvc;
 using STM.Api.Extensions;
 using STM.Application.Common.Constant;
 using STM.Application.Contracts.Attribute;
+using STM.Application.Contracts.AttributeValue;
 using STM.Application.Services;
 
 namespace STM.Api.Controllers;
 
 [ApiController]
 [Route("api/attributes")]
-[Authorize(Policy = Policies.EndpointAccess)]
 public class AttributeController : ControllerBase
 {
     private readonly IAttributeService _attributeService;
@@ -33,7 +33,7 @@ public class AttributeController : ControllerBase
     }
 
     /// <summary>
-    /// Lấy chi tiết thuộc tính
+    /// Lấy chi tiết thuộc tính/admin
     /// </summary>
     [HttpGet("getDetail")]
     public async Task<Result> GetDetailAsync(Guid id)
@@ -49,7 +49,7 @@ public class AttributeController : ControllerBase
     }
 
     /// <summary>
-    /// Lấy combobox thuộc tính
+    /// Lấy combobox thuộc tính/admin
     /// </summary>
     [HttpGet("getComboBox")]
     [AllowAnonymous]
@@ -59,11 +59,18 @@ public class AttributeController : ControllerBase
     }
 
     /// <summary>
-    /// Tạo mới thuộc tính
+    /// Tạo mới thuộc tính/admin
     /// </summary>
     [HttpPost("create")]
-    public async Task<Result> CreateAsync([FromBody] CreateAttributeRequest request)
+    [Authorize(Policy = Policies.EndpointAccess)]
+
+    public async Task<Result> CreateAsync([FromBody] CreateAttributeRequest request,
+        [FromServices] IValidator<CreateAttributeRequest> validator,
+        CancellationToken ct)
     {
+        var validationResult = await validator.ValidateAsync(request, ct);
+        if (!validationResult.IsValid)
+            return validationResult.Errors.ToValidationErrorResult();
         var result = await _attributeService.CreateAsync(request);
         return result.Match(
             value => "Tạo thuộc tính thành công".ToResultOk(),
@@ -71,11 +78,18 @@ public class AttributeController : ControllerBase
     }
 
     /// <summary>
-    /// Cập nhật thuộc tính
+    /// Cập nhật thuộc tính/admin
     /// </summary>
     [HttpPut("update")]
-    public async Task<Result> UpdateAsync([FromBody] UpdateAttributeRequest request)
+    [Authorize(Policy = Policies.EndpointAccess)]
+
+    public async Task<Result> UpdateAsync([FromBody] UpdateAttributeRequest request,
+        [FromServices] IValidator<UpdateAttributeRequest> validator,
+        CancellationToken ct)
     {
+        var validationResult = await validator.ValidateAsync(request, ct);
+        if (!validationResult.IsValid)
+            return validationResult.Errors.ToValidationErrorResult();
         var result = await _attributeService.UpdateAsync(request);
         return result.Match(
             value => "Cập nhật thuộc tính thành công".ToResultOk(),
@@ -83,10 +97,10 @@ public class AttributeController : ControllerBase
     }
 
     /// <summary>
-    /// Xóa thuộc tính
+    /// Xóa thuộc tính/admin
     /// </summary>
     [HttpDelete("delete")]
-
+    [Authorize(Policy = Policies.EndpointAccess)]
     public async Task<Result> DeleteAsync(Guid id)
     {
         var result = await _attributeService.DeleteAsync(id);
