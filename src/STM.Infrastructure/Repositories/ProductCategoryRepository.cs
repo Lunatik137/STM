@@ -19,7 +19,7 @@ public class ProductCategoryRepository(DBMA dbm) :
 
     public string UpsertRange(List<ProductCategory> productCategories)
     {
-        return DBM.BulkMerge(dbm, productCategories.ToDataTable(), "product_categories");
+        return DBM.BulkMerge( productCategories.ToDataTable(), "product_categories");
     }
 
     public Task<ErrorOr<List<ProductCategory>>> GetAll(int pageNumber, int pageSize, string? searchText, int? level)
