@@ -3,9 +3,11 @@ using BSSA.Common.Data;
 using ErrorOr;
 using MailKit.Search;
 using NPOI.SS.UserModel;
+using StackExchange.Redis;
 using STM.Application.Common.Repositories;
 using STM.Domain.Entities;
 using STM.Infrastructure.Repositories.Common;
+using System.Globalization;
 
 namespace STM.Infrastructure.Repositories;
 
@@ -20,17 +22,15 @@ public class ProductRepository(DBM dbm) :
 
     public async Task<ErrorOr<Product>> FindById(string v)
     {
-        var result = await DBMA.GetListAsync<Product>(
-             "usp_Product_GetAll",
+        var result = await DBMA.GetOneAsync<Product>(
+             "usp_Product_GetById",
              new
              {
-                 PageNumber = 1,
-                 PageSize = 1,
-                 Name = ""
+                Id = v,
              }
          );
         if (result.IsError) return result.Errors;
-        return result.Value.FirstOrDefault(p => p.Id.ToString() == v)!;
+        return result.Value!;
     }
 
     public Task<ErrorOr<List<Product>>> GetAll(int pageNumber, int pageSize, string? searchText,
