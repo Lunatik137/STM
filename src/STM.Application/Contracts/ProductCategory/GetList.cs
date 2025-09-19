@@ -13,6 +13,7 @@ namespace STM.Application.Contracts.ProductCategory
         string Name,
         string Description,
         string? Image,
-        int? Level
+        int? Level,
+        bool HasChild
     );
 }
