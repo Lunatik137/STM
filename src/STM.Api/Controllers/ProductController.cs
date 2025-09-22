@@ -108,7 +108,7 @@ public class ProductController : ControllerBase
     /// - sales: số lượng bán
     /// </param>
     /// <param name="order">asc hoặc desc</param>
-    ///<param name="status">1 = Active, 2 = Inactive</param>
+    ///<param name="status">1 = Active, 2 = Inactive, 3 = Pending, 4 = Draft, 5 = Violation</param>
 
     [HttpGet("getList")]
 
@@ -158,5 +158,23 @@ public class ProductController : ControllerBase
 
     }
 
-   
+
+    /// <summary>
+    /// Save draft product
+    /// </summary>
+    [HttpPost("saveDraft")]
+    [Authorize(Policy = Policies.EndpointAccess)]
+    public async Task<Result> SaveDraftAsync(
+        CreateProductRequest request, IValidator<CreateProductRequest> validator
+        )
+    {
+        var result = validator.Validate(request);
+        if (!result.IsValid) return result.Errors.ToValidationErrorResult();
+        var msg = await _productService.SaveDraftAsync(request);
+        return msg.Match(
+            value => value.Item2.ToResultOk(),
+            errors => errors.ToResultError());
+    }
+
+
 }

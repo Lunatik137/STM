@@ -25,6 +25,7 @@ public interface IProductService
 
     Task<ErrorOr<PaginatedListWithPermissions<ProductVM>>> GetAll(GetListProductRequest getListProductRequest);
     Task<ErrorOr<(ProductDetailVM, Dictionary<string, bool>)>> GetDetails(Guid id);
+    Task<ErrorOr<(Success, CreateProductResponse)>> SaveDraftAsync(CreateProductRequest request);
 }
 
 public class ProductService : IProductService
@@ -67,15 +68,12 @@ public class ProductService : IProductService
             Stock = product.Stock,
             Sku = product.Sku!,
             Thumbnail = product.Thumbnail,
-            Status = product.Status,
+            Status = ProductStatus.Pending,
             Category_Id = product.CategoryId,
             IsDeleted = false,
             IsVisible = true,
-
             Created_By = _user.Id!,
             Last_Updated_By = _user.Id!
-
-
         };
         var productImages = product.Images.Select(url => new FileMetadata
         {
@@ -178,6 +176,59 @@ public class ProductService : IProductService
     public Task<List<Product>> GetProductsAsync(int pageSize, int currentPage, string textSearch)
     {
         throw new NotImplementedException();
+    }
+
+    public async Task<ErrorOr<(Success, CreateProductResponse)>> SaveDraftAsync(CreateProductRequest product)
+    {
+        var newProduct = new Product
+        {
+            Id = product.Id ?? Guid.NewGuid(),
+            Name = product.Name,
+            Description = product.Description,
+            Price = product.Price,
+            Stock = product.Stock,
+            Sku = product.Sku!,
+            Thumbnail = product.Thumbnail,
+            Status = ProductStatus.Draft,
+            Category_Id = product.CategoryId,
+            IsDeleted = false,
+            IsVisible = true,
+            Created_By = _user.Id!,
+            Last_Updated_By = _user.Id!
+        };
+        var productImages = product.Images.Select(url => new FileMetadata
+        {
+            LinkedEntityId = newProduct.Id,
+            Url = url
+        }).ToArray();
+
+        var productAttributes = product.Attributes.ConvertAll(x => new ProductAttribute { Attribute_Id = x.AttributeId, Val = x.Value, Product_Id = newProduct.Id });
+        ErrorOr<string> msg = "";
+
+        try
+        {
+            await _unitOfWork.Begin();
+
+            msg = await _unitOfWork.Products.Upsert(newProduct);
+            if (msg.IsError) return msg.Errors;
+
+            msg = await _unitOfWork.Files.AddRangeAsync(productImages);
+            if (msg.IsError) return msg.Errors;
+
+            msg = await _unitOfWork.ProductAttributes.AddRangeAsync(productAttributes);
+            if (msg.IsError) return msg.Errors;
+
+            if (msg.IsError) return msg.Errors;
+
+            await _unitOfWork.Commit();
+
+            CreateProductResponse response = new CreateProductResponse(newProduct.Id);
+            return (Result.Success, response);
+        }
+        finally
+        {
+            if (msg.IsError) await _unitOfWork.Rollback();
+        }
     }
 
     public async Task<ErrorOr<string>> Update(UpdateProductRequest request)
