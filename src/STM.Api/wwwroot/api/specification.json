@@ -339,7 +339,10 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreateAttributeValueRequest"
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/CreateAttributeValueRequest"
+                }
               }
             }
           },
@@ -377,7 +380,10 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateAttributeValueRequest"
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/BulkMergeAttributeValueRequest"
+                }
               }
             }
           },
@@ -421,109 +427,6 @@
             "x-position": 1
           }
         ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Result"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "Bearer": []
-          }
-        ]
-      }
-    },
-    "/api/attributevalues/getComboBox": {
-      "get": {
-        "tags": [
-          "AttributeValue"
-        ],
-        "summary": "Lấy combobox AttributeValue",
-        "operationId": "AttributeValue_GetComboBox",
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Result"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/attributevalues/bulk-insert": {
-      "post": {
-        "tags": [
-          "AttributeValue"
-        ],
-        "summary": "Bulk Insert AttributeValue (insert nhiều attributevalue cùng lúc)",
-        "operationId": "AttributeValue_BulkInsert",
-        "requestBody": {
-          "x-name": "body",
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/CreateAttributeValueRequest"
-                }
-              }
-            }
-          },
-          "required": true,
-          "x-position": 1
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Result"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "Bearer": []
-          }
-        ]
-      }
-    },
-    "/api/attributevalues/bulk-merge": {
-      "put": {
-        "tags": [
-          "AttributeValue"
-        ],
-        "summary": "Bulk Merge AttributeValue (upsert nhiều attributevalue cùng lúc)",
-        "operationId": "AttributeValue_BulkMerge",
-        "requestBody": {
-          "x-name": "body",
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/BulkMergeAttributeValueRequest"
-                }
-              }
-            }
-          },
-          "required": true,
-          "x-position": 1
-        },
         "responses": {
           "200": {
             "description": "",
@@ -2527,22 +2430,6 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "attributeId": {
-            "type": "string",
-            "nullable": true
-          },
-          "val": {
-            "type": "string"
-          }
-        }
-      },
-      "UpdateAttributeValueRequest": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "id": {
-            "type": "string"
-          },
           "attributeId": {
             "type": "string",
             "nullable": true

@@ -11,10 +11,10 @@ namespace STM.Application.Common.Repositories
         Task Delete(Guid id, string lastUpdatedBy);
         Task<ErrorOr<List<AttributeValue>>> GetAll(Guid? id, int pageNumber, int pageSize, string? searchText);
         Task<ErrorOr<AttributeValue?>> GetById(Guid id);
-        Task<ErrorOr<List<LookupVm>>> GetCombobox(Guid? attributeId = null);
         Task Update(AttributeValue attributeval);
-        Task<ErrorOr<Success>> BulkInsertAsync(IEnumerable<AttributeValue> rows, CancellationToken ct = default);
-        Task<ErrorOr<Success>> BulkMergeAsync(IEnumerable<AttributeValue> rows, CancellationToken ct = default);
+        Task<ErrorOr<string>> Upsert(AttributeValue attributeValue);
+        Task<ErrorOr<string>> Upsert(IEnumerable<AttributeValue> attributeValues);
+        Task<ErrorOr<Success>> UpsertForUpdate(IEnumerable<AttributeValue> rows, CancellationToken ct = default);
 
     }
 }

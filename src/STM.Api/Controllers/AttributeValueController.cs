@@ -50,18 +50,21 @@ public class AttributeValueController : ControllerBase
     }
 
     /// <summary>
-    /// Tạo giá trị thuộc tính
+    /// Tạo giá trị thuộc tính (có thể create nhiều cùng lúc)
     /// </summary>
     [HttpPost("create")]
     [Authorize(Policy = Policies.EndpointAccess)]
     public async Task<Result> CreateAsync(
-        [FromBody] CreateAttributeValueRequest request,
+        [FromBody] List<CreateAttributeValueRequest> request,
         [FromServices] IValidator<CreateAttributeValueRequest> validator,
         CancellationToken ct) 
     {
-        var validationResult = await validator.ValidateAsync(request,ct);
-        if (!validationResult.IsValid)
-            return validationResult.Errors.ToValidationErrorResult();
+        foreach (var item in request)
+        {
+            var validationResult = await validator.ValidateAsync(item, ct);
+            if (!validationResult.IsValid)
+                return validationResult.Errors.ToValidationErrorResult();
+        }
 
         var result = await _attributevalueService.Create(request);
         return result.Match(
@@ -70,24 +73,28 @@ public class AttributeValueController : ControllerBase
     }
 
     /// <summary>
-    /// Cập nhật giá trị thuộc tính
+    /// Cập nhật giá trị thuộc tính (có thể update nhiều cùng lúc)
     /// </summary>
     [HttpPut("update")]
     [Authorize(Policy = Policies.EndpointAccess)]
     public async Task<Result> UpdateAsync(
-        [FromBody] UpdateAttributeValueRequest request,
-        [FromServices] IValidator<UpdateAttributeValueRequest> validator,
+        [FromBody] List<BulkMergeAttributeValueRequest> request,
+        [FromServices] IValidator<BulkMergeAttributeValueRequest> validator,
         CancellationToken ct)
     {
-        var validationResult = await validator.ValidateAsync(request, ct);
-        if (!validationResult.IsValid)
-            return validationResult.Errors.ToValidationErrorResult();
+        foreach (var item in request)
+        {
+            var vr = await validator.ValidateAsync(item, ct);
+            if (!vr.IsValid)
+                return vr.Errors.ToValidationErrorResult();
+        }
 
-        var result = await _attributevalueService.Update(request);
+        var result = await _attributevalueService.Update(request, ct);
         return result.Match(
             _ => "Cập nhật giá trị thuộc tính thành công".ToResultOk(),
             errors => errors.ToResultError());
     }
+
 
     /// <summary>
     /// Xóa giá trị thuộc tính
@@ -100,41 +107,5 @@ public class AttributeValueController : ControllerBase
         return result.Match(
             _ => "Xóa giá trị thuộc tính thành công".ToResultOk(),
             errors => errors.ToResultError());
-    }
-
-    /// <summary>
-    /// Lấy combobox AttributeValue
-    /// </summary>
-    [HttpGet("getComboBox")]
-    [AllowAnonymous]
-    public async Task<Result> GetComboBoxAsync()
-    {
-        return (await _attributevalueService.GetCombobox()).ToResult();
-    }
-
-    /// <summary>
-    /// Bulk Insert AttributeValue (insert nhiều attributevalue cùng lúc)
-    /// </summary>
-    [HttpPost("bulk-insert")]
-    [Authorize(Policy = Policies.EndpointAccess)]
-    public async Task<Result> BulkInsertAsync(
-    [FromBody] List<CreateAttributeValueRequest> body,
-    CancellationToken ct)
-    {
-        var res = await _attributevalueService.BulkInsertAsync(body, ct);
-        return res.Match(_ => "Bulk insert thành công".ToResultOk(), e => e.ToResultError());
-    }
-
-    /// <summary>
-    /// Bulk Merge AttributeValue (upsert nhiều attributevalue cùng lúc)
-    /// </summary>
-    [HttpPut("bulk-merge")]
-    [Authorize(Policy = Policies.EndpointAccess)]
-    public async Task<Result> BulkMergeAsync(
-    [FromBody] List<BulkMergeAttributeValueRequest> body,
-    CancellationToken ct)
-    {
-        var res = await _attributevalueService.BulkMergeAsync(body, ct);
-        return res.Match(_ => "Bulk merge thành công".ToResultOk(), e => e.ToResultError());
     }
 }

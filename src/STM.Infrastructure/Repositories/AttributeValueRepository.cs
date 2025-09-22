@@ -1,3 +1,4 @@
+using BSS;
 using BSSA.Common.Data;
 using ErrorOr;
 using STM.Application.Common.Contracts;
@@ -40,22 +41,17 @@ public class AttributeValueRepository() : IAttributeValueRepository
         return DBMA.ExecStoreAsync("usp_AttributeValue_Insert", attributeval);
     }
 
-    public Task<ErrorOr<Success>> BulkInsertAsync(IEnumerable<AttributeValue> rows, CancellationToken ct = default)
+    public async Task<ErrorOr<string>> Upsert(AttributeValue attributeValue)
     {
-        var now = DateTime.UtcNow;
-        var dt = rows.Select(x => new
-        {
-            Id = x.Id,
-            AttributeId = x.AttributeId,
-            Val = x.Val,
-            CreatedAt = now,
-            CreatedBy = x.CreatedBy,
-            LastUpdatedAt = now,
-            LastUpdatedBy = x.CreatedBy,
-            IsDeleted = false
-        }).ToDataTable();
+        return await Upsert([attributeValue]);
+    }
 
-        return DBMA.BulkInsertAsync(dt, TableName, cancellationToken: ct);
+    public async Task<ErrorOr<string>> Upsert(IEnumerable<AttributeValue> attributeValues)
+    {
+
+        var result = await DBMA.BulkMergeAsync(attributeValues.ToDataTable(), TableName);
+        if (result.IsError) return result.Errors;
+        return "";
     }
 
     public Task Update(AttributeValue attributeval)
@@ -72,34 +68,16 @@ public class AttributeValueRepository() : IAttributeValueRepository
         });
     }
 
-    public async Task<ErrorOr<List<LookupVm>>> GetCombobox(Guid? attributeId = null)
+    public Task<ErrorOr<Success>> UpsertForUpdate(IEnumerable<AttributeValue> rows, CancellationToken ct = default)
     {
-        var result = await DBMA.GetListAsync<AttributeValue>(
-            "usp_AttributeValue_GetCombobox",
-            new { AttributeId = attributeId });
-
-        if (result.IsError) return result.Errors;
-
-        var lookupList = result.Value
-            .Select(p => new LookupVm(p.Id.ToString(), p.Val))
-            .ToList();
-
-        return lookupList;
-    }
-
-    public Task<ErrorOr<Success>> BulkMergeAsync(IEnumerable<AttributeValue> rows, CancellationToken ct = default)
-    {
-        var now = DateTime.UtcNow;
         var dt = rows.Select(x => new
         {
             Id = x.Id,
             AttributeId = x.AttributeId,
             Val = x.Val,
-            LastUpdatedAt = now,
-            LastUpdatedBy = x.LastUpdatedBy,
-            CreatedAt = x.CreatedAt,
-            CreatedBy = x.CreatedBy,
-            IsDeleted = x.IsDeleted
+            IsDeleted = x.IsDeleted,
+            LastUpdatedAt = x.LastUpdatedAt,
+            LastUpdatedBy = x.LastUpdatedBy
         }).ToDataTable();
 
         return DBMA.BulkMergeAsync(dt, TableName, cancellationToken: ct);

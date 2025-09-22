@@ -1,11 +1,12 @@
+using Azure.Core;
 using ErrorOr;
 using STM.Application.Common.Contracts;
 using STM.Application.Common.Extensions;
 using STM.Application.Common.Interfaces;
 using STM.Application.Common.Repositories;
 using STM.Application.Contracts.AttributeValue;   
-using STM.Domain.Entities;
 using STM.Domain.Constant;
+using STM.Domain.Entities;
 
 namespace STM.Application.Services;
 
@@ -13,12 +14,9 @@ public interface IAttributeValueService
 {
     Task<ErrorOr<PaginatedListWithPermissions<AttributeValueVm>>> GetAll(GetAllAttributeValueRequest request);
     Task<ErrorOr<(AttributeValueDetailVm, Dictionary<string, bool> ButtonShow)>> GetDetail(GetAttributeValueDetailRequest request);
-    Task<ErrorOr<Success>> Create(CreateAttributeValueRequest request);
-    Task<ErrorOr<Success>> Update(UpdateAttributeValueRequest request);
+    Task<ErrorOr<Success>> Create(IEnumerable<CreateAttributeValueRequest> request);
+    Task<ErrorOr<Success>> Update(IEnumerable<BulkMergeAttributeValueRequest> requests, CancellationToken ct = default);
     Task<ErrorOr<Success>> Delete(Guid id);
-    Task<ErrorOr<List<LookupVm>>> GetCombobox(Guid? attributeId = null);
-    Task<ErrorOr<Success>> BulkInsertAsync(IEnumerable<CreateAttributeValueRequest> requests, CancellationToken ct = default);
-    Task<ErrorOr<Success>> BulkMergeAsync(IEnumerable<BulkMergeAttributeValueRequest> requests, CancellationToken ct = default);
 }
 
 public class AttributeValueService : IAttributeValueService
@@ -79,46 +77,9 @@ public class AttributeValueService : IAttributeValueService
         return (vm, buttonShow);
     }
 
-    public async Task<ErrorOr<Success>> Create(CreateAttributeValueRequest request)
+    public async Task<ErrorOr<Success>> Create(IEnumerable<CreateAttributeValueRequest> request)
     {
-        var entity = new AttributeValue
-        {
-            Id = Guid.CreateVersion7(),
-            AttributeId = Guid.Parse(request.AttributeId!),
-            Val = request.Val,
-            CreatedBy = _user.Id
-        };
-
-        await _repo.Create(entity);
-        return Result.Success;
-    }
-
-    public async Task<ErrorOr<Success>> Update(UpdateAttributeValueRequest request)
-    {
-        var entity = new AttributeValue
-        {
-            Id = Guid.Parse(request.Id!),
-            AttributeId = Guid.Parse(request.AttributeId!),
-            Val = request.Val,
-            LastUpdatedBy = _user.Id
-        };
-
-        await _repo.Update(entity);
-        return Result.Success;
-    }
-
-    public async Task<ErrorOr<Success>> Delete(Guid id)
-    {
-        await _repo.Delete(id, _user.Id);
-        return Result.Success;
-    }
-
-    public Task<ErrorOr<List<LookupVm>>> GetCombobox(Guid? attributeId = null)
-        => _repo.GetCombobox(attributeId);
-
-    public Task<ErrorOr<Success>> BulkInsertAsync(IEnumerable<CreateAttributeValueRequest> requests, CancellationToken ct = default)
-    {
-        var rows = requests.Select(r => new AttributeValue
+        var rows = request.Select(r => new AttributeValue
         {
             Id = Guid.CreateVersion7(),
             AttributeId = Guid.Parse(r.AttributeId!),
@@ -127,11 +88,16 @@ public class AttributeValueService : IAttributeValueService
             CreatedAt = DateTime.UtcNow,
             LastUpdatedBy = _user.Id,
             LastUpdatedAt = DateTime.UtcNow,
+            IsDeleted = false
         });
-        return _repo.BulkInsertAsync(rows, ct);
+
+        await _repo.Upsert(rows);
+        return Result.Success;
     }
-    public Task<ErrorOr<Success>> BulkMergeAsync(IEnumerable<BulkMergeAttributeValueRequest> requests, CancellationToken ct = default)
+
+    public async Task<ErrorOr<Success>> Update(IEnumerable<BulkMergeAttributeValueRequest> requests, CancellationToken ct = default)
     {
+        var now = DateTime.UtcNow;
         var rows = requests.Select(r => new AttributeValue
         {
             Id = Guid.Parse(r.Id),
@@ -139,7 +105,20 @@ public class AttributeValueService : IAttributeValueService
             Val = r.Val,
             IsDeleted = r.IsDeleted,
             LastUpdatedBy = _user.Id,
+            LastUpdatedAt = now
         });
-        return _repo.BulkMergeAsync(rows, ct);
+
+        var upsertResult = await _repo.UpsertForUpdate(rows, ct);
+        if (upsertResult.IsError) return upsertResult.Errors;
+
+        return Result.Success;
+    }
+
+
+
+    public async Task<ErrorOr<Success>> Delete(Guid id)
+    {
+        await _repo.Delete(id, _user.Id);
+        return Result.Success;
     }
 }
