@@ -1596,7 +1596,7 @@
         "tags": [
           "Product"
         ],
-        "summary": "Update product",
+        "summary": "Update product roll back nếu thất bại",
         "operationId": "Product_UpdateProduct",
         "requestBody": {
           "x-name": "request",
@@ -1687,7 +1687,7 @@
           {
             "name": "status",
             "in": "query",
-            "description": "1 = Active, 2 = Inactive",
+            "description": "1 = Active, 2 = Inactive, 3 = Pending, 4 = Draft, 5 = Violation",
             "schema": {
               "$ref": "#/components/schemas/ProductStatus"
             },
@@ -1768,6 +1768,44 @@
             }
           }
         }
+      }
+    },
+    "/api/products/saveDraft": {
+      "post": {
+        "tags": [
+          "Product"
+        ],
+        "summary": "Save draft product",
+        "operationId": "Product_SaveDraft",
+        "requestBody": {
+          "x-name": "request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProductRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/roles/create": {
@@ -2710,11 +2748,17 @@
         "description": "",
         "x-enumNames": [
           "Active",
-          "Inactive"
+          "Inactive",
+          "Pending",
+          "Draft",
+          "Violation"
         ],
         "enum": [
           1,
-          2
+          2,
+          3,
+          4,
+          5
         ]
       },
       "ProductAttributeValueRequest": {

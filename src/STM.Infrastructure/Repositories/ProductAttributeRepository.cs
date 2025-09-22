@@ -14,14 +14,14 @@ public class ProductAttributeRepository(DBMA dbm) : BaseRepository(dbm), IProduc
 
     public async Task<ErrorOr<string>> AddRangeAsync(List<ProductAttribute> productAttributes)
     {
-        var result = await DbmaInstances.BulkMergeAsync(dbm, productAttributes.ToDataTable(), "product_attribute");
+        var result = await dbm.BulkMergeAsync(productAttributes.ToDataTable(), "product_attribute");
         if (result.IsError) return result.Errors;
         return "";
     }
 
     public async Task<ErrorOr<string>> DeleteByProductId(Guid id)
     {
-        var result = await DBMA.ExecStoreAsync("usp_ProductAttribute_DeleteByProductId", new { _ProductId = id });
+        var result = await dbm.ExecStoreAsync("usp_ProductAttribute_DeleteByProductId", new { _ProductId = id });
         if (result.IsError) return result.Errors;
         return "";
     }
