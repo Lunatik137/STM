@@ -63,7 +63,7 @@ public class ProductController : ControllerBase
     }
 
     /// <summary>
-    /// Update product 
+    /// Update product roll back nếu thất bại
     /// </summary>
     [HttpPut("updateProduct")]
 

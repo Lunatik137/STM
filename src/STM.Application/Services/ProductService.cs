@@ -196,6 +196,7 @@ public class ProductService : IProductService
         product.Status = request.Status;
         product.Category_Id = request.CategoryId;
         product.Last_Updated_By = _user.Id!;
+        product.LastUpdatedAt = DateTime.UtcNow;
 
         var existingImages = request.Images.Select(url => new FileMetadata
         {
