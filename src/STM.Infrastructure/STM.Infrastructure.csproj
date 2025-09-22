@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
         <TargetFramework>net9.0</TargetFramework>
@@ -8,13 +8,9 @@
 
     <ItemGroup>
         <PackageReference Include="BCrypt.Net-Next" Version="4.0.3" />
-<<<<<<< HEAD
       <PackageReference Include="BSSA.Common.Core" Version="1.0.2" />
       <PackageReference Include="BSSA.Common.Data" Version="1.0.7" />
-=======
-		<PackageReference Include="BSSA.Common.Core" Version="1.0.2" />
-		<PackageReference Include="BSSA.Common.Data" Version="1.0.7" />
->>>>>>> 374c630142ebd5127be3a91875a71e1feb076e5b
+
         <PackageReference Include="MailKit" Version="4.13.0" />
         <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="9.0.6" />
         <PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="9.0.6" />
