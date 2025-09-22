@@ -332,7 +332,7 @@
         "tags": [
           "AttributeValue"
         ],
-        "summary": "Tạo giá trị thuộc tính",
+        "summary": "Tạo giá trị thuộc tính (có thể create nhiều cùng lúc)",
         "operationId": "AttributeValue_Create",
         "requestBody": {
           "x-name": "request",
@@ -373,7 +373,7 @@
         "tags": [
           "AttributeValue"
         ],
-        "summary": "Cập nhật giá trị thuộc tính",
+        "summary": "Cập nhật giá trị thuộc tính (có thể update nhiều cùng lúc)",
         "operationId": "AttributeValue_Update",
         "requestBody": {
           "x-name": "request",
