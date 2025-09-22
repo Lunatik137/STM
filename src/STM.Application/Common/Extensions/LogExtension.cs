@@ -4,6 +4,6 @@ internal static class LogExtension
 {
     public static string ToUserError(this string msg)
     {
-        return "[MessageForUser]" + msg;
+        return "[MessageForUser] " + msg;
     }
 }

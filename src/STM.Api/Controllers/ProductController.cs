@@ -42,9 +42,9 @@ public class ProductController : ControllerBase
     //}
 
     /// <summary>
-    /// Create product 
+    /// Create product  rollback if error
     /// </summary>
-    
+
     [HttpPost("createProduct")]
 
     [Authorize(Policy = Policies.EndpointAccess)]
@@ -97,21 +97,49 @@ public class ProductController : ControllerBase
     }
 
     /// <summary>
-    /// Dùng chung cho người bán và guest
+    /// Lấy danh sách sản phẩm.
     /// </summary>
+    /// <param name="p">Trang hiện tại</param>
+    /// <param name="textSearch">Tìm theo tên sản phẩm</param>
+    /// <param name="sortBy">
+    /// Các giá trị hợp lệ:
+    /// - ctime: ngày tạo  
+    /// - pop: độ phổ biến  
+    /// - sales: số lượng bán
+    /// </param>
+    /// <param name="order">asc hoặc desc</param>
+    ///<param name="status">1 = Active, 2 = Inactive</param>
+
     [HttpGet("getList")]
-    
+
     public async Task<Result> GetProductsAsync(
+        int p,
+        ProductStatus status,
+        //Guid? categoryId = null,
+        //string? location = null,
+        //int? minPrice = null,
+        //int? maxPrice = null,
+        string? textSearch = null,
+        string? sortBy = null,
+        string? order = null,
         
-        int currentPage,
-        string? textSearch, CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default)
     {
         int pageSize = 10;
-        if(currentPage <= 0) currentPage = 1;
-        return (await _productService.GetAll(new GetListProductRequest(pageSize, currentPage, textSearch))).ToResult();
+        if(p <= 0) p = 1;
+
+        // nếu sortBy truyền khác giá trị ctime, pop, sales thì gán về ctime
+        if (sortBy != null && sortBy != "ctime" && sortBy != "price")
+        {
+            sortBy = "ctime";
+        }
+
+        return (await _productService.GetAll(new GetListProductRequest(p, pageSize, textSearch,
+            //categoryId, location, minPrice, maxPrice,
+            sortBy, order, status))).ToResult();
     }
     /// <summary>
-    /// Dùng chung cho người bán và guest
+    /// Dùng chung cho người bán và guest 
     /// </summary>
     [HttpGet("getDetail")]
 
@@ -121,10 +149,12 @@ public class ProductController : ControllerBase
         return result.Match(
             value =>
             {
-                var (response, buttonShow) = value;
-                return new { Data = response, ButtonShow = buttonShow }.ToResultOk();
+                var response = value.Item1;
+                return new { Data = response }.ToResultOk();
             },
-            errors => errors.ToResultError());
+            errors => errors.ToResultError()
+
+            );
 
     }
 

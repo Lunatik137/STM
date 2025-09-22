@@ -1,11 +1,12 @@
-﻿using BSS;
+using BSS;
+using BSSA.Common.Data;
 using STM.Application.Common.Repositories;
 using STM.Application.Common.Repositories.Models;
 using STM.Infrastructure.Repositories.Common;
 
 namespace STM.Infrastructure.Repositories;
 
-public class MailRepository(DBM dbm) : BaseRepository(dbm), IMailRepository
+public class MailRepository(DBMA dbm) : BaseRepository(dbm), IMailRepository
 {
     public string Add(MailRecord record)
     {
@@ -14,12 +15,12 @@ public class MailRepository(DBM dbm) : BaseRepository(dbm), IMailRepository
 
     public string AddRange(List<MailRecord> records)
     {
-        return DBM.ZBulkMerge(dbm, records.ToDataTable(), "mail");
+        return DBM.BulkMerge(records.ToDataTable(), "mail");
     }
 
     public string UpdateStatus(List<Guid> mailIds, MailStatus status)
     {
-        return DBM.ZBulkMerge(dbm, mailIds.Select(id => new
+        return DBM.BulkMerge(mailIds.Select(id => new
         {
             Id = id,
             Status = status,

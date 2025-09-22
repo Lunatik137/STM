@@ -1,4 +1,5 @@
-﻿using BSS;
+using BSS;
+using BSSA.Common.Data;
 using STM.Application.Common.Repositories;
 using STM.Domain.Common;
 using STM.Domain.Entities;
@@ -7,16 +8,16 @@ using STM.Infrastructure.Repositories.Common;
 
 namespace STM.Infrastructure.Repositories;
 
-public class RoleRepository(DBM dbm) : BaseRepository(dbm), IRoleRepository
+public class RoleRepository(DBMA dbm) : BaseRepository(dbm), IRoleRepository
 {
     public string Create(Role role)
     {
-        return DBM.BulkCopy(dbm, new[] { role }.ToDataTable(), "p_role");
+        return DBM.BulkCopy( new[] { role }.ToDataTable(), "p_role");
     }
 
     public string AddFunctions(Guid roleId, List<Function> functions)
     {
-        return DBM.BulkMerge(dbm, functions.Select(f => new
+        return DBM.BulkMerge( functions.Select(f => new
         {
             RoleId = roleId,
             FunctionId = f.Id
@@ -28,12 +29,12 @@ public class RoleRepository(DBM dbm) : BaseRepository(dbm), IRoleRepository
 
     public string Update(Role role)
     {
-        return DBM.BulkMerge(dbm, new[] { role }.ToDataTable(), "p_role");
+        return DBM.BulkMerge(new[] { role }.ToDataTable(), "p_role");
     }
 
     public string RemoveFunctions(Guid roleId)
     {
-        return dbm.ExecStore("usp_Role_DeleteFunctionsByRoleId", new { RoleId = roleId });
+        return DBM.ExecStore("usp_Role_DeleteFunctionsByRoleId", new { RoleId = roleId });
     }
 
     public string GetById(string roleId, out Role? role)

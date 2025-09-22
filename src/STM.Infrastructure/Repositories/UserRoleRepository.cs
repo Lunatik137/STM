@@ -1,11 +1,12 @@
-﻿using BSS;
+using BSS;
+using BSSA.Common.Data;
 using STM.Application.Common.Repositories;
 using STM.Domain.Entities;
 using STM.Infrastructure.Repositories.Common;
 
 namespace STM.Infrastructure.Repositories;
 
-public class UserRoleRepository(DBM dbm) : BaseRepository(dbm), IUserRoleRepository
+public class UserRoleRepository(DBMA dbm) : BaseRepository(dbm), IUserRoleRepository
 {
     public string Upsert(UserRole user)
     {
@@ -14,12 +15,12 @@ public class UserRoleRepository(DBM dbm) : BaseRepository(dbm), IUserRoleReposit
 
     public string UpsertRange(List<UserRole> userRoles)
     {
-        return DBM.BulkMerge(dbm, userRoles.ToDataTable(), "p_user_role");
+        return DBM.BulkMerge(userRoles.ToDataTable(), "p_user_role");
     }
 
     public string DeleteByUserId(Guid userId)
     {
-        return dbm.ExecStore("usp_UserRole_DeleteByUserId", new { UserId = userId });
+        return DBM.ExecStore("usp_UserRole_DeleteByUserId", new { UserId = userId });
     }
 
     public string GetAll(out List<(Guid UserId, Guid RoleId)> userRoles)

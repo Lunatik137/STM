@@ -6,16 +6,16 @@ using STM.Infrastructure.Repositories.Common;
 
 namespace STM.Infrastructure.Repositories;
 
-public class DepartmentRepository(DBM dbm) : BaseRepository(dbm), IDepartmentRepository
+public class DepartmentRepository(DBMA dbm) : BaseRepository(dbm), IDepartmentRepository
 {
     public string Upsert(Department department)
     {
-        return DBM.BulkMerge(dbm, new[] { department }.ToDataTable(), "department");
+        return DBM.BulkMerge(new[] { department }.ToDataTable(), "department");
     }
 
     public string AddUser(Guid departmentId, Guid userId, Guid positionId)
     {
-        return DBM.BulkCopy(dbm, new[]
+        return DBM.BulkCopy( new[]
             {
                 new
                 {

@@ -77,7 +77,7 @@ namespace STM.Application.Services
 
             var response = new PaginatedListWithPermissions<ProductCategoryVm>(
                 count.Value,
-                result.Value.Select(x => new ProductCategoryVm(x.Id, x.Name, x.Description, x.Image, x.Level)).ToList(),
+                result.Value.Select(x => new ProductCategoryVm(x.Id, x.Name, x.Description, x.Image, x.Level, x.HasChild)).ToList(),
                 buttonShow
             );
             return response;
@@ -116,7 +116,8 @@ namespace STM.Application.Services
                 result.Value.Description,
                 result.Value.Image,
                 result.Value.ParentId,
-                result.Value.Level
+                result.Value.Level,
+                result.Value.HasChild
  );
 
             return (response, buttonShow);
@@ -129,7 +130,7 @@ namespace STM.Application.Services
                 return result.Errors;
 
             var list = result.Value
-                .Select(x => new ProductCategoryVm(x.Id, x.Name, x.Description, x.Image, x.Level))
+                .Select(x => new ProductCategoryVm(x.Id, x.Name, x.Description, x.Image, x.Level, x.HasChild))
                 .ToList();
 
             return list;

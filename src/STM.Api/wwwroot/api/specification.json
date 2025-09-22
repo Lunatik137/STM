@@ -1655,7 +1655,7 @@
         "tags": [
           "Product"
         ],
-        "summary": "Create product",
+        "summary": "Create product  rollback if error",
         "operationId": "Product_CreateProduct",
         "requestBody": {
           "x-name": "request",
@@ -1768,12 +1768,13 @@
         "tags": [
           "Product"
         ],
-        "summary": "Dùng chung cho người bán và guest",
+        "summary": "Lấy danh sách sản phẩm.",
         "operationId": "Product_GetProducts",
         "parameters": [
           {
-            "name": "currentPage",
+            "name": "p",
             "in": "query",
+            "description": "Trang hiện tại",
             "schema": {
               "type": "integer",
               "format": "int32"
@@ -1781,13 +1782,43 @@
             "x-position": 1
           },
           {
+            "name": "status",
+            "in": "query",
+            "description": "1 = Active, 2 = Inactive",
+            "schema": {
+              "$ref": "#/components/schemas/ProductStatus"
+            },
+            "x-position": 2
+          },
+          {
             "name": "textSearch",
             "in": "query",
+            "description": "Tìm theo tên sản phẩm",
             "schema": {
               "type": "string",
               "nullable": true
             },
-            "x-position": 2
+            "x-position": 3
+          },
+          {
+            "name": "sortBy",
+            "in": "query",
+            "description": "Các giá trị hợp lệ:\n- ctime: ngày tạo  \n- pop: độ phổ biến  \n- sales: số lượng bán",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 4
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "description": "asc hoặc desc",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 5
           }
         ],
         "responses": {

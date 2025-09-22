@@ -1,5 +1,6 @@
 
 using Azure;
+
 using ErrorOr;
 using STM.Application.Common.Contracts;
 using STM.Application.Common.Extensions;
@@ -87,7 +88,7 @@ public class ProductService : IProductService
 
         try
         {
-            _unitOfWork.Begin();
+            await _unitOfWork.Begin();
 
             msg = await _unitOfWork.Products.Upsert(newProduct);
             if (msg.IsError) return msg.Errors;
@@ -100,14 +101,14 @@ public class ProductService : IProductService
 
             if (msg.IsError) return msg.Errors;
 
-            _unitOfWork.Commit();
+            await  _unitOfWork.Commit();
 
             CreateProductResponse response = new CreateProductResponse(newProduct.Id);
             return (Result.Success, response);
         }
         finally
         {
-            if (msg.IsError) _unitOfWork.Rollback();
+            if (msg.IsError) await _unitOfWork.Rollback();
         }
     }
 
@@ -116,7 +117,7 @@ public class ProductService : IProductService
         var result = await _unitOfWork.Products.FindById(productId.ToString());
         if (result.IsError) return result.Errors;
         Product product = result.Value!;
-        if (product is null || product.IsDeleted) return Error.NotFound(description: "Không tìm thấy sản phầm".ToUserError());
+        if (product is null || product.IsDeleted) return Error.NotFound("Không tìm thấy sản phầm".ToUserError());
         product.IsDeleted = true;
         product.Last_Updated_By = _user.Id!;
         return await _unitOfWork.Products.Upsert(product);
@@ -126,10 +127,12 @@ public class ProductService : IProductService
 
     public async Task<ErrorOr<PaginatedListWithPermissions<ProductVM>>> GetAll(GetListProductRequest request)
     {
-        var productsResult = await _productRepository.GetAll(request.PageNumber, request.PageSize, request.SearchText);
+        var productsResult = await _productRepository.GetAll(request.PageNumber, request.PageSize, request.SearchText,
+            //request.categoryId, request.location , request.minPrice, request.maxPrice,
+            request.sortBy, request.order, (int)request.status!);
         if (productsResult.IsError) return productsResult.Errors;
 
-        var countResult = await _productRepository.CountAll(request.SearchText);
+        var countResult = await _productRepository.CountAll(request.SearchText, (int)request.status!);
         if (countResult.IsError) return countResult.Errors;
 
 
@@ -182,7 +185,7 @@ public class ProductService : IProductService
         var result = await _unitOfWork.Products.FindById(request.Id.ToString());
         if (result.IsError) return result.Errors;
         Product product = result.Value!;
-        if (product is null || product.IsDeleted) return Error.NotFound(description: "Không tìm thấy sản phầm".ToUserError());
+        if (product is null || product.IsDeleted) return Error.NotFound("Không tìm thấy sản phầm".ToUserError());
 
         product.Name = request.Name;
         product.Description = request.Description;
@@ -204,7 +207,7 @@ public class ProductService : IProductService
         ErrorOr<string> msg = "";
         try
         {
-            _unitOfWork.Begin();
+            await _unitOfWork.Begin();
             msg = await _unitOfWork.Products.Upsert(product);
             if (msg.IsError) return msg.Errors;
 
@@ -220,12 +223,12 @@ public class ProductService : IProductService
             msg = await _unitOfWork.ProductAttributes.AddRangeAsync(existingAttributes);
             if (msg.IsError) return msg.Errors;
 
-            _unitOfWork.Commit();
+            await _unitOfWork.Commit();
             return string.Empty;
         }
         finally
         {
-            if (msg.IsError) _unitOfWork.Rollback();
+            if (msg.IsError)    await _unitOfWork.Rollback();
         }
 
 
@@ -242,7 +245,7 @@ public class ProductService : IProductService
         if (result.IsError) return result.Errors;
 
         Product product = result.Value!;
-        if (product is null || product.IsDeleted) return Error.NotFound(description: "Không tìm thấy sản phẩm".ToUserError());
+        if (product is null || product.IsDeleted) return Error.NotFound("Không tìm thấy sản phẩm".ToUserError());
 
 
         var buttonShow = new Dictionary<string, bool>

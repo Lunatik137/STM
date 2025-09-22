@@ -8,10 +8,20 @@ using STM.Infrastructure.Repositories.Common;
 
 namespace STM.Infrastructure.Repositories;
 
-public class ProductCategoryRepository(DBM dbm) :
+public class ProductCategoryRepository(DBMA dbm) :
     RepositoryBase<ProductCategory, Guid>(dbm, "product_categories"),
     IProductCategoryRepository
 {
+    public string Upsert(ProductCategory productCategory)
+    {
+        return UpsertRange([productCategory]);
+    }
+
+    public string UpsertRange(List<ProductCategory> productCategories)
+    {
+        return DBM.BulkMerge( productCategories.ToDataTable(), "product_categories");
+    }
+
     public Task<ErrorOr<List<ProductCategory>>> GetAll(int pageNumber, int pageSize, string? searchText, int? level)
     {
         return DBMA.GetListAsync<ProductCategory>(

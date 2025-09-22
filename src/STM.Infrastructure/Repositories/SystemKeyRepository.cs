@@ -1,4 +1,5 @@
-﻿using BSS;
+using BSS;
+using BSSA.Common.Data;
 using Microsoft.Extensions.DependencyInjection;
 using STM.Application.Common;
 using STM.Application.Common.Repositories;
@@ -39,7 +40,7 @@ public class CachedSystemKeyRepository : ISystemKeyRepository
     }
 }
 
-public class SystemKeyRepository(DBM dbm) : BaseRepository(dbm), ISystemKeyRepository
+public class SystemKeyRepository(DBMA dbm) : BaseRepository(dbm), ISystemKeyRepository
 {
     public string GetAllSystemKey(out List<SystemKey> list)
     {

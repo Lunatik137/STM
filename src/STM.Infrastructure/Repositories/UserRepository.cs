@@ -1,4 +1,5 @@
 using BSS;
+using BSSA.Common.Data;
 using STM.Application.Common.Repositories;
 using STM.Application.Common.Repositories.Models;
 using STM.Application.Contracts.User;
@@ -8,7 +9,7 @@ using STM.Infrastructure.Repositories.Common;
 
 namespace STM.Infrastructure.Repositories;
 
-public class UserRepository(DBM dbm) : BaseRepository(dbm), IUserRepository
+public class UserRepository(DBMA dbm) : BaseRepository(dbm), IUserRepository
 {
     public string Upsert(User user)
     {
@@ -17,7 +18,7 @@ public class UserRepository(DBM dbm) : BaseRepository(dbm), IUserRepository
 
     public string Upsert(List<User> users)
     {
-        return DBM.BulkMerge(dbm, users.ToDataTable(), "user");
+        return DBM.BulkMerge( users.ToDataTable(), "user");
     }
 
     public string GetAll(
@@ -152,7 +153,7 @@ public class UserRepository(DBM dbm) : BaseRepository(dbm), IUserRepository
 
     public string AddRefreshToken(RefreshToken refreshToken)
     {
-        return DBM.ZBulkCopy(dbm, new[] { refreshToken }.ToDataTable(), "refresh_token");
+        return DBM.BulkCopy( new[] { refreshToken }.ToDataTable(), "refresh_token");
     }
 
     public string FindRefreshToken(string token, out RefreshToken? refreshToken)
@@ -162,11 +163,11 @@ public class UserRepository(DBM dbm) : BaseRepository(dbm), IUserRepository
 
     public string UpdateRefreshToken(RefreshToken refreshToken)
     {
-        return DBM.ZBulkMerge(dbm, new[] { refreshToken }.ToDataTable(), "refresh_token");
+        return DBM.BulkMerge(new[] { refreshToken }.ToDataTable(), "refresh_token");
     }
 
     public string InvalidateToken(string? userId)
     {
-        return dbm.ExecStore("usp_RefreshToken_InvalidateByUserId", new { UserId = userId });
+        return DBM.ExecStore("usp_RefreshToken_InvalidateByUserId", new { UserId = userId });
     }
 }

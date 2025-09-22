@@ -9,12 +9,12 @@ using System.Threading.Tasks;
 
 namespace STM.Infrastructure.Repositories;
 
-public class ProductAttributeRepository(DBM dbm) : BaseRepository(dbm), IProductAttributeRepository
+public class ProductAttributeRepository(DBMA dbm) : BaseRepository(dbm), IProductAttributeRepository
 {
 
     public async Task<ErrorOr<string>> AddRangeAsync(List<ProductAttribute> productAttributes)
     {
-        var result = await DBMA.BulkMergeAsync(productAttributes.ToDataTable(), "product_attribute");
+        var result = await DbmaInstances.BulkMergeAsync(dbm, productAttributes.ToDataTable(), "product_attribute");
         if (result.IsError) return result.Errors;
         return "";
     }
