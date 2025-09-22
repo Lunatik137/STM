@@ -47,7 +47,7 @@ public class FileRepository(DBMA dbm) : BaseRepository(dbm), IFileRepository
 
     public async Task<ErrorOr<string>> DeleteByLinkedEntityIdAsync(Guid id)
     {
-        var result = await DBMA.ExecStoreAsync("usp_FileMetadata_DeleteByLinkedEntityId", new { EntityId = id });
+        var result = await dbm.ExecStoreAsync("usp_FileMetadata_DeleteByLinkedEntityId", new { EntityId = id });
         if(result.IsError) return result.Errors;
         return "";
     }
