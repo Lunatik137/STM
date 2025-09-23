@@ -41,12 +41,10 @@ public class ProductController : ControllerBase
     //    return Result.GetResultOk();
     //}
 
-    /// <summary>
-    /// Create product  
-    /// </summary>
+
 
     /// <summary>
-    /// Admin get all products (including non-active products)
+    /// admin sử dụng
     /// </summary>
     /// /// <param name="p">Trang hiện tại</param>
     /// <param name="textSearch">Tìm theo tên sản phẩm</param>
@@ -67,6 +65,7 @@ public class ProductController : ControllerBase
         //string? location = null,
         //int? minPrice = null,
         //int? maxPrice = null,
+        Guid? categoryId = null,
         string? textSearch = null,
         string? sortBy = null,
         string? order = null,
@@ -84,7 +83,7 @@ public class ProductController : ControllerBase
         }
 
         return (await _productService.GetAll(new GetListProductRequest(p, pageSize, textSearch,
-            //categoryId, location, minPrice, maxPrice,
+            categoryId.ToString(), //, location, minPrice, maxPrice,
             sortBy, order, status))).ToResult();
     }
 
@@ -104,7 +103,9 @@ public class ProductController : ControllerBase
             );
 
     }
-
+    /// <summary>
+    /// Create product  
+    /// </summary>
     [HttpPost("createProduct")]
 
     [Authorize(Policy = Policies.EndpointAccess)]
@@ -180,7 +181,7 @@ public class ProductController : ControllerBase
 
 
     /// <summary>
-    /// Lấy danh sách sản phẩm cho guest 
+    /// Lấy danh sách sản phẩm 
     /// </summary>
     /// <param name="p">Trang hiện tại</param>
     /// <param name="textSearch">Tìm theo tên sản phẩm</param>
@@ -198,7 +199,7 @@ public class ProductController : ControllerBase
     public async Task<Result> GetProductsAsync(
         int p,
 
-        //Guid? categoryId = null,
+        Guid? categoryId = null,
         //string? location = null,
         //int? minPrice = null,
         //int? maxPrice = null,
@@ -219,11 +220,11 @@ public class ProductController : ControllerBase
         }
 
         return (await _productService.GetAll(new GetListProductRequest(p, pageSize, textSearch,
-            //categoryId, location, minPrice, maxPrice,
+            categoryId.ToString(), //location, minPrice, maxPrice,
             sortBy, order, status))).ToResult();
     }
     /// <summary>
-    /// Dùng guest 
+    /// 
     /// </summary>
     [HttpGet("detail")]
 

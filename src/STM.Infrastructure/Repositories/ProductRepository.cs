@@ -15,9 +15,9 @@ public class ProductRepository(DBMA dbm) :
     RepositoryBase<Product, Guid>(dbm, "products"),
     IProductRepository
 {
-    public Task<ErrorOr<int>> CountAll(string? searchText, int status)
+    public Task<ErrorOr<int>> CountAll(string? searchText, int status, string? categoryId)
     {
-        return DBMA.ExecStoreScalarAsync<int>("usp_Product_CountAll", new { Name = searchText , Status = status });
+        return DBMA.ExecStoreScalarAsync<int>("usp_Product_CountAll", new { Name = searchText , Status = status, Category_Id = categoryId });
     }
 
     public async Task<ErrorOr<Product>> FindById(string v)
@@ -34,7 +34,7 @@ public class ProductRepository(DBMA dbm) :
     }
 
     public Task<ErrorOr<List<Product>>> GetAll(int pageNumber, int pageSize, string? searchText,
-        //Guid? categoryId, string? location, int? minPrice, int? maxPrice,
+        string? categoryId, //string? location, int? minPrice, int? maxPrice,
         string? sortBy, string? order, int status)
     {
         if (order != null)
@@ -58,7 +58,7 @@ public class ProductRepository(DBMA dbm) :
                  PageNumber = pageNumber,
                  PageSize = pageSize,
                  Name = searchText,
-                 //Category_Id = categoryId,
+                 Category_Id = categoryId,
                  //Location = location,
                  //MinPrice = minPrice,
                  //MaxPrice = maxPrice,
