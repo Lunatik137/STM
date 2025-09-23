@@ -1476,6 +1476,37 @@
         }
       }
     },
+    "/api/productcategories/getListParent": {
+      "get": {
+        "tags": [
+          "ProductCategory"
+        ],
+        "operationId": "ProductCategory_GetListParent",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/productcategories/create": {
       "post": {
         "tags": [
@@ -1591,7 +1622,7 @@
         "tags": [
           "Product"
         ],
-        "summary": "Create product  rollback if error",
+        "summary": "Create product",
         "operationId": "Product_CreateProduct",
         "requestBody": {
           "x-name": "request",
@@ -1629,7 +1660,7 @@
         "tags": [
           "Product"
         ],
-        "summary": "Update product roll back nếu thất bại",
+        "summary": "Update product",
         "operationId": "Product_UpdateProduct",
         "requestBody": {
           "x-name": "request",
@@ -1720,7 +1751,7 @@
           {
             "name": "status",
             "in": "query",
-            "description": "1 = Active, 2 = Inactive, 3 = Pending, 4 = Draft, 5 = Violation",
+            "description": "1 = Active, 2 = Inactive, 3 = Pending, 4 = Draft, 5 = Violation, 6 = Hidden",
             "schema": {
               "$ref": "#/components/schemas/ProductStatus"
             },
@@ -2784,14 +2815,16 @@
           "Inactive",
           "Pending",
           "Draft",
-          "Violation"
+          "Violation",
+          "Hidden"
         ],
         "enum": [
           1,
           2,
           3,
           4,
-          5
+          5,
+          6
         ]
       },
       "ProductAttributeValueRequest": {

@@ -71,7 +71,7 @@ public class ProductService : IProductService
             Status = ProductStatus.Pending,
             Category_Id = product.CategoryId,
             IsDeleted = false,
-            IsVisible = true,
+            
             Created_By = _user.Id!,
             Last_Updated_By = _user.Id!
         };
@@ -192,7 +192,7 @@ public class ProductService : IProductService
             Status = ProductStatus.Draft,
             Category_Id = product.CategoryId,
             IsDeleted = false,
-            IsVisible = true,
+            
             Created_By = _user.Id!,
             Last_Updated_By = _user.Id!
         };

@@ -17,7 +17,7 @@ public sealed class Product : AuditableEntity<Guid>
     public ProductStatus Status { get; set; } = ProductStatus.Active;
     public Guid? Category_Id { get; set; }
     public bool IsDeleted { get; set; }
-    public bool IsVisible { get; set; }
+    
     public string Created_By { get; set; }
     public string Last_Updated_By { get; set; }
 }
@@ -28,5 +28,6 @@ public enum ProductStatus
     Inactive = 2,
     Pending = 3,
     Draft = 4,
-    Violation = 5
+    Violation = 5,
+    Hidden = 6
 }

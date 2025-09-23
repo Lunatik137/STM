@@ -42,7 +42,7 @@ public class ProductController : ControllerBase
     //}
 
     /// <summary>
-    /// Create product  rollback if error
+    /// Create product  
     /// </summary>
 
     [HttpPost("createProduct")]
@@ -58,12 +58,12 @@ public class ProductController : ControllerBase
         var msg = await _productService.CreateProductAsync(request);
         
         return msg.Match(
-            value => value.Item2.ToResultOk(),
+            value => "Thêm sản phẩm thành công".ToResultOk(),
             errors => errors.ToResultError());
     }
 
     /// <summary>
-    /// Update product roll back nếu thất bại
+    /// Update product 
     /// </summary>
     [HttpPut("updateProduct")]
 
@@ -108,7 +108,7 @@ public class ProductController : ControllerBase
     /// - sales: số lượng bán
     /// </param>
     /// <param name="order">asc hoặc desc</param>
-    ///<param name="status">1 = Active, 2 = Inactive, 3 = Pending, 4 = Draft, 5 = Violation</param>
+    ///<param name="status">1 = Active, 2 = Inactive, 3 = Pending, 4 = Draft, 5 = Violation, 6 = Hidden</param>
 
     [HttpGet("getList")]
 
@@ -176,5 +176,7 @@ public class ProductController : ControllerBase
             errors => errors.ToResultError());
     }
 
+
+    
 
 }
