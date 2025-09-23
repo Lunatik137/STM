@@ -108,4 +108,16 @@ public class AttributeValueController : ControllerBase
             _ => "Xóa giá trị thuộc tính thành công".ToResultOk(),
             errors => errors.ToResultError());
     }
+
+    /// <summary>
+    /// Lấy combobox AttributeValue
+    /// </summary>
+    [HttpGet("getComboBox")]
+    [AllowAnonymous]
+    public async Task<Result> GetComboBoxAsync([FromQuery] Guid? attributeId)
+    {
+        var res = await _attributevalueService.GetCombobox(attributeId);
+        return res.ToResult();
+    }
+
 }
