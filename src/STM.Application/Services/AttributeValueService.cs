@@ -17,6 +17,7 @@ public interface IAttributeValueService
     Task<ErrorOr<Success>> Create(IEnumerable<CreateAttributeValueRequest> request);
     Task<ErrorOr<Success>> Update(IEnumerable<BulkMergeAttributeValueRequest> requests, CancellationToken ct = default);
     Task<ErrorOr<Success>> Delete(Guid id);
+    Task<ErrorOr<List<LookupVm>>> GetCombobox(Guid? attributeId);
 }
 
 public class AttributeValueService : IAttributeValueService
@@ -121,4 +122,8 @@ public class AttributeValueService : IAttributeValueService
         await _repo.Delete(id, _user.Id);
         return Result.Success;
     }
+
+    public Task<ErrorOr<List<LookupVm>>> GetCombobox(Guid? attributeId)
+        => _repo.GetCombobox(attributeId);
+
 }

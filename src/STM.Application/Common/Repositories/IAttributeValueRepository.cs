@@ -15,6 +15,7 @@ namespace STM.Application.Common.Repositories
         Task<ErrorOr<string>> Upsert(AttributeValue attributeValue);
         Task<ErrorOr<string>> Upsert(IEnumerable<AttributeValue> attributeValues);
         Task<ErrorOr<Success>> UpsertForUpdate(IEnumerable<AttributeValue> rows, CancellationToken ct = default);
+        Task<ErrorOr<List<LookupVm>>> GetCombobox(Guid? attributeId = null);
 
     }
 }

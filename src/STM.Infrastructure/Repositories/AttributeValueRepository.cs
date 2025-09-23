@@ -82,4 +82,12 @@ public class AttributeValueRepository() : IAttributeValueRepository
 
         return DBMA.BulkMergeAsync(dt, TableName, cancellationToken: ct);
     }
+    public async Task<ErrorOr<List<LookupVm>>> GetCombobox(Guid? attributeId = null)
+    {
+        return await DBMA.GetListAsync<LookupVm>(
+        "usp_AttributeValue_GetCombobox",
+        new { AttributeId = attributeId?.ToString() }
+    );
+    }
+
 }

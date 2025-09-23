@@ -446,6 +446,39 @@
         ]
       }
     },
+    "/api/attributevalues/getComboBox": {
+      "get": {
+        "tags": [
+          "AttributeValue"
+        ],
+        "summary": "Lấy combobox AttributeValue",
+        "operationId": "AttributeValue_GetComboBox",
+        "parameters": [
+          {
+            "name": "attributeId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/departments/getList": {
       "get": {
         "tags": [
