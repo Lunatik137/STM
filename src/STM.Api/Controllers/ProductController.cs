@@ -23,23 +23,6 @@ public class ProductController : ControllerBase
         _productService = productService;
     }
 
-    //[HttpPost("create")]
-    //public async Task<Result> CreateAsync(
-    //    [FromBody] Product product,
-    //    CancellationToken cancellationToken)
-    //{
-    //    await _productService.CreateAsync(product, cancellationToken);
-    //    return Result.GetResultOk();
-    //}
-
-    //[HttpPut("update")]
-    //public async Task<Result> UpdateAsync(
-    //    [FromBody] Product product,
-    //    CancellationToken cancellationToken)
-    //{
-    //    await _productService.UpdateAsync(product, cancellationToken);
-    //    return Result.GetResultOk();
-    //}
 
 
 
@@ -103,6 +86,8 @@ public class ProductController : ControllerBase
             );
 
     }
+
+
     /// <summary>
     /// Create product  
     /// </summary>
