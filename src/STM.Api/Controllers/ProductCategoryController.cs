@@ -3,6 +3,7 @@ using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using NPOI.POIFS.Properties;
 using STM.Api.Extensions;
 using STM.Application.Common.Constant;
 using STM.Application.Contracts.ProductCategory;
@@ -59,6 +60,15 @@ namespace STM.Api.Controllers
                 errors => errors.ToResultError());
         }
 
+        [HttpGet("getListParent")]
+        [AllowAnonymous]
+        public async Task<Result> GetListParentAsync(string? name)
+        {
+            var result = await _service.GetListParent(name);
+            return result.Match(
+                value => value.ToResultOk(),
+                errors => errors.ToResultError());
+        }
 
         [HttpPost("create")]
         [Authorize(Policy = Policies.EndpointAccess)]

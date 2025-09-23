@@ -92,4 +92,12 @@ public class ProductCategoryRepository(DBMA dbm) :
             new { ParentId = parentId }
         );
     }
+
+    public Task<ErrorOr<List<ProductCategory>>> GetListParent(string? name)
+    {
+        return DBMA.GetListAsync<ProductCategory>(
+            "usp_ProductCategory_GetListParent",
+            new { Name = name }
+        );
+    }
 }
