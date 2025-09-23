@@ -1645,6 +1645,16 @@
             "x-position": 2
           },
           {
+            "name": "categoryId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 3
+          },
+          {
             "name": "textSearch",
             "in": "query",
             "description": "Tìm theo tên sản phẩm",
@@ -1652,7 +1662,7 @@
               "type": "string",
               "nullable": true
             },
-            "x-position": 3
+            "x-position": 4
           },
           {
             "name": "sortBy",
@@ -1662,7 +1672,7 @@
               "type": "string",
               "nullable": true
             },
-            "x-position": 4
+            "x-position": 5
           },
           {
             "name": "order",
@@ -1672,7 +1682,7 @@
               "type": "string",
               "nullable": true
             },
-            "x-position": 5
+            "x-position": 6
           }
         ],
         "responses": {
@@ -1885,7 +1895,7 @@
         "tags": [
           "Product"
         ],
-        "summary": "Lấy danh sách sản phẩm cho guest",
+        "summary": "Lấy danh sách sản phẩm",
         "operationId": "Product_GetProducts",
         "parameters": [
           {
@@ -1899,6 +1909,16 @@
             "x-position": 1
           },
           {
+            "name": "categoryId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 2
+          },
+          {
             "name": "textSearch",
             "in": "query",
             "description": "Tìm theo tên sản phẩm",
@@ -1906,7 +1926,7 @@
               "type": "string",
               "nullable": true
             },
-            "x-position": 2
+            "x-position": 3
           },
           {
             "name": "sortBy",
@@ -1916,7 +1936,7 @@
               "type": "string",
               "nullable": true
             },
-            "x-position": 3
+            "x-position": 4
           },
           {
             "name": "order",
@@ -1926,7 +1946,7 @@
               "type": "string",
               "nullable": true
             },
-            "x-position": 4
+            "x-position": 5
           }
         ],
         "responses": {
@@ -1948,7 +1968,6 @@
         "tags": [
           "Product"
         ],
-        "summary": "Dùng guest",
         "operationId": "Product_GetDetail",
         "parameters": [
           {
