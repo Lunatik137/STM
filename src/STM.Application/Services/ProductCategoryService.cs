@@ -23,6 +23,7 @@ namespace STM.Application.Services
         Task<ErrorOr<Success>> Delete(Guid id);
         Task<ErrorOr<List<LookupVm>>> GetCombobox();
         Task<ErrorOr<List<ProductCategoryVm>>> GetByParentId(Guid parentId);
+        Task<ErrorOr<List<ProductCategoryVm>>> GetListParent(string? name);
     }
 
     public class ProductCategoryService : IProductCategoryService
@@ -135,6 +136,20 @@ namespace STM.Application.Services
 
             return list;
         }
+
+        public async Task<ErrorOr<List<ProductCategoryVm>>> GetListParent(string? name)
+        {
+            var result = await _repository.GetListParent(name);
+            if (result.IsError)
+                return result.Errors;
+
+            var list = result.Value
+                .Select(x => new ProductCategoryVm(x.Id, x.Name, x.Description, x.Image, x.Level, x.HasChild))
+                .ToList();
+
+            return list;
+        }
+
 
 
         public async Task<ErrorOr<Success>> Create(CreateProductCategoryRequest request)
