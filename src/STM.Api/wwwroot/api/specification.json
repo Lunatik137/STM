@@ -1622,7 +1622,7 @@
         "tags": [
           "Product"
         ],
-        "summary": "Create product",
+        "summary": "admin sử dụng",
         "operationId": "Product_GetProductsAdmin",
         "parameters": [
           {
@@ -1745,6 +1745,7 @@
         "tags": [
           "Product"
         ],
+        "summary": "Create product",
         "operationId": "Product_CreateProduct",
         "requestBody": {
           "x-name": "request",
