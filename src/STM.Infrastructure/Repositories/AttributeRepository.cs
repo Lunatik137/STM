@@ -26,7 +26,7 @@ public class AttributeRepository(DBMA dbm) :
 
     public Task<ErrorOr<Domain.Entities.Attribute?>> GetByIdAsync(Guid id)
     {
-        return DBMA.GetOneAsync<Domain.Entities.Attribute>("usp_Attribute_GetById2", new { Id = id.ToString() });
+        return DBMA.GetOneAsync<Domain.Entities.Attribute>("usp_Attribute_GetById", new { Id = id.ToString() });
     }
 
     public Task<ErrorOr<Success>> CreateAsync(Domain.Entities.Attribute attribute)

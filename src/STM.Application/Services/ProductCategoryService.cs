@@ -90,7 +90,7 @@ namespace STM.Application.Services
             if (result.IsError) return result.Errors;
 
             if (result.Value is null)
-                return Error.NotFound(description: "Không tìm thấy danh mục".ToUserError());
+                return Error.NotFound("Không tìm thấy danh mục".ToUserError());
 
             var buttonShow = new Dictionary<string, bool>
         {
@@ -187,7 +187,7 @@ namespace STM.Application.Services
 
         public async Task<ErrorOr<Success>> Delete(Guid id)
         {
-            await _repository.Delete(id, _user.Id);
+            await _repository.Delete(id, _user.Id!);
             return Result.Success;
         }
 
