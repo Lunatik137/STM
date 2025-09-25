@@ -101,7 +101,7 @@ public class AttributeService : IAttributeService
             return result.Errors;
 
         if (result.Value is null)
-            return Error.NotFound(description: "Không tìm thấy thuộc tính".ToUserError());
+            return Error.NotFound("Không tìm thấy thuộc tính".ToUserError());
 
         var buttonShow = new Dictionary<string, bool>
         {

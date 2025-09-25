@@ -86,7 +86,7 @@ public class PositionService : IPositionService
             return result.Errors;
 
         if (result.Value is null)
-            return Error.NotFound(description: "Không tìm thấy vị trí".ToUserError());
+            return Error.NotFound("Không tìm thấy vị trí".ToUserError());
 
         var buttonShow = new Dictionary<string, bool>
         {
@@ -144,7 +144,7 @@ public class PositionService : IPositionService
 
     public async Task<ErrorOr<Success>> Delete(Guid id)
     {
-        await _positionRepository.Delete(id, _user.Id);
+        await _positionRepository.Delete(id, _user.Id!);
         return Result.Success;
     }
 
