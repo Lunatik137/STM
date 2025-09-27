@@ -38,6 +38,7 @@ public class ProductService : IProductService
     private readonly IFileManager _fileManager;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IRoleService _roleService;
+    private readonly IProductCategoryRepository _productCategoryRepository;
 
     public ProductService(
         IProductRepository productRepository,
@@ -45,7 +46,8 @@ public class ProductService : IProductService
         IFileManager fileManager,
         IUnitOfWork unitOfWorkAsync
 ,
-        IRoleService roleService
+        IRoleService roleService,
+        IProductCategoryRepository categoryRepository
         )
     {
         _productRepository = productRepository;
@@ -53,6 +55,8 @@ public class ProductService : IProductService
         _fileManager = fileManager;
         _unitOfWork = unitOfWorkAsync;
         _roleService = roleService;
+        _productCategoryRepository = categoryRepository;
+        
     }
 
     public Task CreateAsync(Product product, CancellationToken cancellationToken = default)
@@ -328,6 +332,8 @@ public class ProductService : IProductService
     .Select(p => new { AttributeId = p.Attribute_Id, Val = p.Val })
     .ToList();
 
+        var result2 = await _productCategoryRepository.GetById((Guid)product.Category_Id!);
+        if (result2.IsError) return result2.Errors;
         var response = new ProductDetailVM(
             product.Id,
             product.Name,
@@ -336,6 +342,7 @@ public class ProductService : IProductService
             product.Stock,
             product.Sku,
             product.Category_Id,
+            result2.Value!.Name,
             product.Thumbnail,
             product.Status,
             images.Select(p => p.Url),

@@ -36,6 +36,7 @@ namespace STM.Application.Contracts.Product
         int? Stock,
         string Sku,
         Guid? CategoryId,
+        string CategoryName,
         string Thumbnail,
         ProductStatus Status,
         IEnumerable<string> Images,
