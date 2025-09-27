@@ -161,6 +161,27 @@ public class ProductController : ControllerBase
             errors => errors.ToResultError());
     }
 
+    /// <summary>
+    /// 
+    /// </summary>
+    /// <param name="productId"></param>
+    /// <param name="status">1 = duyệt , 2 = ngừng bán, 3 = pending, 4 = daft, 5 = vi phạm, 6 = ẩn đi</param>
+    /// <param name="text"> lí do vi phạm điền khi chọn 5 </param>
+    /// <returns></returns>
+    [HttpPut("changeStatus")]
+    [Authorize( Policy = Policies.EndpointAccess)]
+    public async Task<Result> ChangeStatus(Guid productId, ProductStatus status, string? text)
+    {
+        var msg = await _productService.ChangeStatus(productId, (int) status, text);
+
+        return msg.Match(
+            value => "Đã thay đổi trạng thái sản phẩm".ToResultOk(),
+            errors => errors.ToResultError()
+            );
+    }
+
+  
+
 
 
 
@@ -228,5 +249,7 @@ public class ProductController : ControllerBase
             );
 
     }
+
+    
 
 }
