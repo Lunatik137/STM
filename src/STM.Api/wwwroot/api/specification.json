@@ -1891,6 +1891,61 @@
         ]
       }
     },
+    "/api/products/changeStatus": {
+      "put": {
+        "tags": [
+          "Product"
+        ],
+        "operationId": "Product_ChangeStatus",
+        "parameters": [
+          {
+            "name": "productId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "1 = duyệt , 2 = ngừng bán, 3 = pending, 4 = daft, 5 = vi phạm, 6 = ẩn đi",
+            "schema": {
+              "$ref": "#/components/schemas/ProductStatus"
+            },
+            "x-position": 2
+          },
+          {
+            "name": "text",
+            "in": "query",
+            "description": "lí do vi phạm điền khi chọn 5 ",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 3
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
     "/api/products/getList": {
       "get": {
         "tags": [

@@ -2,6 +2,8 @@
 using Azure;
 
 using ErrorOr;
+using Microsoft.VisualBasic;
+using MySqlConnector;
 using STM.Application.Common.Contracts;
 using STM.Application.Common.Extensions;
 using STM.Application.Common.Interfaces;
@@ -26,6 +28,7 @@ public interface IProductService
     Task<ErrorOr<PaginatedListWithPermissions<ProductVM>>> GetAll(GetListProductRequest getListProductRequest);
     Task<ErrorOr<(ProductDetailVM, Dictionary<string, bool>)>> GetDetails(Guid id);
     Task<ErrorOr<(Success, CreateProductResponse)>> SaveDraftAsync(CreateProductRequest request);
+    Task<ErrorOr<string>> ChangeStatus(Guid productId, int v, string? text);
 }
 
 public class ProductService : IProductService
@@ -345,4 +348,33 @@ public class ProductService : IProductService
             );
         return (response, buttonShow);
     }
+
+    public async Task<ErrorOr<string>> ChangeStatus(Guid productId, int v, string? text)
+    {
+        var result = await _unitOfWork.Products.FindById(productId.ToString());
+        if (result.IsError) return result.Errors;
+        Product product = result.Value!;
+        if (product is null || product.IsDeleted) return Error.NotFound("Không tìm thấy sản phầm".ToUserError());
+        product.Violation_note = text;
+        product.Status = (ProductStatus) v;
+        product.Last_Updated_By = _user.Id!;
+        product.LastUpdatedAt = DateTime.UtcNow;
+        ErrorOr<string> msg = "";
+        try
+        {
+            await _unitOfWork.Begin();
+            msg = await _productRepository.Upsert(product);
+            if (msg.IsError) return msg.Errors;
+
+            await _unitOfWork.Commit();
+            return string.Empty;
+        }
+        finally
+        {
+            if(msg.IsError) await _unitOfWork.Rollback();
+        }
+
+        
+    }
+
 }
