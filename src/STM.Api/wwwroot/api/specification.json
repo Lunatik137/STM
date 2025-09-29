@@ -1930,6 +1930,129 @@
         ]
       }
     },
+    "/api/products/getAll": {
+      "get": {
+        "tags": [
+          "Product"
+        ],
+        "summary": "admin sử dụng",
+        "operationId": "Product_GetProductsAdmin",
+        "parameters": [
+          {
+            "name": "p",
+            "in": "query",
+            "description": "Trang hiện tại",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "x-position": 1
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "1 = Active, 2 = Inactive, 3 = Pending, 4 = Draft, 5 = Violation, 6 = Hidden",
+            "schema": {
+              "$ref": "#/components/schemas/ProductStatus"
+            },
+            "x-position": 2
+          },
+          {
+            "name": "categoryId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 3
+          },
+          {
+            "name": "textSearch",
+            "in": "query",
+            "description": "Tìm theo tên sản phẩm",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 4
+          },
+          {
+            "name": "sortBy",
+            "in": "query",
+            "description": "Các giá trị hợp lệ:\n- ctime: ngày tạo  \n- pop: độ phổ biến  \n- sales: số lượng bán",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 5
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "description": "asc hoặc desc",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 6
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/products/getDetail": {
+      "get": {
+        "tags": [
+          "Product"
+        ],
+        "operationId": "Product_GetDetails",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
     "/api/products/createProduct": {
       "post": {
         "tags": [
@@ -2043,12 +2166,105 @@
         ]
       }
     },
+    "/api/products/saveDraft": {
+      "post": {
+        "tags": [
+          "Product"
+        ],
+        "summary": "Save draft product",
+        "operationId": "Product_SaveDraft",
+        "requestBody": {
+          "x-name": "request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProductRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/products/changeStatus": {
+      "put": {
+        "tags": [
+          "Product"
+        ],
+        "operationId": "Product_ChangeStatus",
+        "parameters": [
+          {
+            "name": "productId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "1 = duyệt , 2 = ngừng bán, 3 = pending, 4 = daft, 5 = vi phạm, 6 = ẩn đi",
+            "schema": {
+              "$ref": "#/components/schemas/ProductStatus"
+            },
+            "x-position": 2
+          },
+          {
+            "name": "text",
+            "in": "query",
+            "description": "lí do vi phạm điền khi chọn 5 ",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 3
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
     "/api/products/getList": {
       "get": {
         "tags": [
           "Product"
         ],
-        "summary": "Lấy danh sách sản phẩm.",
+        "summary": "Lấy danh sách sản phẩm",
         "operationId": "Product_GetProducts",
         "parameters": [
           {
@@ -2062,11 +2278,12 @@
             "x-position": 1
           },
           {
-            "name": "status",
+            "name": "categoryId",
             "in": "query",
-            "description": "1 = Active, 2 = Inactive, 3 = Pending, 4 = Draft, 5 = Violation, 6 = Hidden",
             "schema": {
-              "$ref": "#/components/schemas/ProductStatus"
+              "type": "string",
+              "format": "guid",
+              "nullable": true
             },
             "x-position": 2
           },
@@ -2115,13 +2332,12 @@
         }
       }
     },
-    "/api/products/getDetail": {
+    "/api/products/detail": {
       "get": {
         "tags": [
           "Product"
         ],
-        "summary": "Dùng chung cho người bán và guest",
-        "operationId": "Product_GetDetails",
+        "operationId": "Product_GetDetail",
         "parameters": [
           {
             "name": "id",
@@ -2145,44 +2361,6 @@
             }
           }
         }
-      }
-    },
-    "/api/products/saveDraft": {
-      "post": {
-        "tags": [
-          "Product"
-        ],
-        "summary": "Save draft product",
-        "operationId": "Product_SaveDraft",
-        "requestBody": {
-          "x-name": "request",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateProductRequest"
-              }
-            }
-          },
-          "required": true,
-          "x-position": 1
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Result"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "Bearer": []
-          }
-        ]
       }
     },
     "/api/roles/create": {
@@ -3066,6 +3244,26 @@
           }
         }
       },
+      "ProductStatus": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "Active",
+          "Inactive",
+          "Pending",
+          "Draft",
+          "Violation",
+          "Hidden"
+        ],
+        "enum": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
       "CreateProductRequest": {
         "type": "object",
         "additionalProperties": false,
@@ -3119,26 +3317,6 @@
             }
           }
         }
-      },
-      "ProductStatus": {
-        "type": "integer",
-        "description": "",
-        "x-enumNames": [
-          "Active",
-          "Inactive",
-          "Pending",
-          "Draft",
-          "Violation",
-          "Hidden"
-        ],
-        "enum": [
-          1,
-          2,
-          3,
-          4,
-          5,
-          6
-        ]
       },
       "ProductAttributeValueRequest": {
         "type": "object",

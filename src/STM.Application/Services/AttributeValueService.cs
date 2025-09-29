@@ -64,7 +64,7 @@ public class AttributeValueService : IAttributeValueService
     {
         var result = await _repo.GetById(request.Id);
         if (result.IsError) return result.Errors;
-        if (result.Value is null) return Error.NotFound(description: "Không tìm thấy giá trị thuộc tính".ToUserError());
+        if (result.Value is null) return Error.NotFound("Không tìm thấy giá trị thuộc tính".ToUserError());
 
         var buttonShow = new Dictionary<string, bool>
         {
@@ -119,7 +119,7 @@ public class AttributeValueService : IAttributeValueService
 
     public async Task<ErrorOr<Success>> Delete(Guid id)
     {
-        await _repo.Delete(id, _user.Id);
+        await _repo.Delete(id, _user.Id!);
         return Result.Success;
     }
 

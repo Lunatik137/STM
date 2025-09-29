@@ -23,28 +23,74 @@ public class ProductController : ControllerBase
         _productService = productService;
     }
 
-    //[HttpPost("create")]
-    //public async Task<Result> CreateAsync(
-    //    [FromBody] Product product,
-    //    CancellationToken cancellationToken)
-    //{
-    //    await _productService.CreateAsync(product, cancellationToken);
-    //    return Result.GetResultOk();
-    //}
 
-    //[HttpPut("update")]
-    //public async Task<Result> UpdateAsync(
-    //    [FromBody] Product product,
-    //    CancellationToken cancellationToken)
-    //{
-    //    await _productService.UpdateAsync(product, cancellationToken);
-    //    return Result.GetResultOk();
-    //}
+
+
+    /// <summary>
+    /// admin sử dụng
+    /// </summary>
+    /// /// <param name="p">Trang hiện tại</param>
+    /// <param name="textSearch">Tìm theo tên sản phẩm</param>
+    /// <param name="sortBy">
+    /// Các giá trị hợp lệ:
+    /// - ctime: ngày tạo  
+    /// - pop: độ phổ biến  
+    /// - sales: số lượng bán
+    /// </param>
+    /// <param name="order">asc hoặc desc</param>
+    ///<param name="status">1 = Active, 2 = Inactive, 3 = Pending, 4 = Draft, 5 = Violation, 6 = Hidden</param>
+    [HttpGet("getAll")]
+    [Authorize(Policy = Policies.EndpointAccess)]
+    public async Task<Result> GetProductsAdmin(
+        int p,
+        ProductStatus status,
+        //Guid? categoryId = null,
+        //string? location = null,
+        //int? minPrice = null,
+        //int? maxPrice = null,
+        Guid? categoryId = null,
+        string? textSearch = null,
+        string? sortBy = null,
+        string? order = null,
+
+        CancellationToken cancellationToken = default)
+    {
+
+        int pageSize = 10;
+        if (p <= 0) p = 1;
+
+        // nếu sortBy truyền khác giá trị ctime, pop, sales thì gán về ctime
+        if (sortBy != null && sortBy != "ctime" && sortBy != "price")
+        {
+            sortBy = "ctime";
+        }
+
+        return (await _productService.GetAll(new GetListProductRequest(p, pageSize, textSearch,
+            categoryId.ToString(), //, location, minPrice, maxPrice,
+            sortBy, order, status))).ToResult();
+    }
+
+    [HttpGet("getDetail")]
+    [Authorize(Policy = Policies.EndpointAccess)]
+    public async Task<Result> GetDetailsAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        var result = await _productService.GetDetails(id);
+        return result.Match(
+            value =>
+            {
+                var response = value.Item1;
+                return new { Data = response }.ToResultOk();
+            },
+            errors => errors.ToResultError()
+
+            );
+
+    }
+
 
     /// <summary>
     /// Create product  
     /// </summary>
-
     [HttpPost("createProduct")]
 
     [Authorize(Policy = Policies.EndpointAccess)]
@@ -96,68 +142,7 @@ public class ProductController : ControllerBase
 
     }
 
-    /// <summary>
-    /// Lấy danh sách sản phẩm.
-    /// </summary>
-    /// <param name="p">Trang hiện tại</param>
-    /// <param name="textSearch">Tìm theo tên sản phẩm</param>
-    /// <param name="sortBy">
-    /// Các giá trị hợp lệ:
-    /// - ctime: ngày tạo  
-    /// - pop: độ phổ biến  
-    /// - sales: số lượng bán
-    /// </param>
-    /// <param name="order">asc hoặc desc</param>
-    ///<param name="status">1 = Active, 2 = Inactive, 3 = Pending, 4 = Draft, 5 = Violation, 6 = Hidden</param>
-
-    [HttpGet("getList")]
-
-    public async Task<Result> GetProductsAsync(
-        int p,
-        ProductStatus status,
-        //Guid? categoryId = null,
-        //string? location = null,
-        //int? minPrice = null,
-        //int? maxPrice = null,
-        string? textSearch = null,
-        string? sortBy = null,
-        string? order = null,
-        
-        CancellationToken cancellationToken = default)
-    {
-        int pageSize = 10;
-        if(p <= 0) p = 1;
-
-        // nếu sortBy truyền khác giá trị ctime, pop, sales thì gán về ctime
-        if (sortBy != null && sortBy != "ctime" && sortBy != "price")
-        {
-            sortBy = "ctime";
-        }
-
-        return (await _productService.GetAll(new GetListProductRequest(p, pageSize, textSearch,
-            //categoryId, location, minPrice, maxPrice,
-            sortBy, order, status))).ToResult();
-    }
-    /// <summary>
-    /// Dùng chung cho người bán và guest 
-    /// </summary>
-    [HttpGet("getDetail")]
-
-    public async Task<Result> GetDetailsAsync(Guid id, CancellationToken cancellationToken = default)
-    {
-       var result = await _productService.GetDetails(id);
-        return result.Match(
-            value =>
-            {
-                var response = value.Item1;
-                return new { Data = response }.ToResultOk();
-            },
-            errors => errors.ToResultError()
-
-            );
-
-    }
-
+    
 
     /// <summary>
     /// Save draft product
@@ -176,6 +161,94 @@ public class ProductController : ControllerBase
             errors => errors.ToResultError());
     }
 
+    /// <summary>
+    /// 
+    /// </summary>
+    /// <param name="productId"></param>
+    /// <param name="status">1 = duyệt , 2 = ngừng bán, 3 = pending, 4 = daft, 5 = vi phạm, 6 = ẩn đi</param>
+    /// <param name="text"> lí do vi phạm điền khi chọn 5 </param>
+    /// <returns></returns>
+    [HttpPut("changeStatus")]
+    [Authorize( Policy = Policies.EndpointAccess)]
+    public async Task<Result> ChangeStatus(Guid productId, ProductStatus status, string? text)
+    {
+        var msg = await _productService.ChangeStatus(productId, (int) status, text);
+
+        return msg.Match(
+            value => "Đã thay đổi trạng thái sản phẩm".ToResultOk(),
+            errors => errors.ToResultError()
+            );
+    }
+
+  
+
+
+
+
+
+    /// <summary>
+    /// Lấy danh sách sản phẩm 
+    /// </summary>
+    /// <param name="p">Trang hiện tại</param>
+    /// <param name="textSearch">Tìm theo tên sản phẩm</param>
+    /// <param name="sortBy">
+    /// Các giá trị hợp lệ:
+    /// - ctime: ngày tạo  
+    /// - pop: độ phổ biến  
+    /// - sales: số lượng bán
+    /// </param>
+    /// <param name="order">asc hoặc desc</param>
+
+
+    [HttpGet("getList")]
+
+    public async Task<Result> GetProductsAsync(
+        int p,
+
+        Guid? categoryId = null,
+        //string? location = null,
+        //int? minPrice = null,
+        //int? maxPrice = null,
+        string? textSearch = null,
+        string? sortBy = null,
+        string? order = null,
+
+        CancellationToken cancellationToken = default)
+    {
+        ProductStatus status = ProductStatus.Active; //mặc định chỉ lấy sản phẩm active
+        int pageSize = 10;
+        if (p <= 0) p = 1;
+
+        // nếu sortBy truyền khác giá trị ctime, pop, sales thì gán về ctime
+        if (sortBy != null && sortBy != "ctime" && sortBy != "price")
+        {
+            sortBy = "ctime";
+        }
+
+        return (await _productService.GetAll(new GetListProductRequest(p, pageSize, textSearch,
+            categoryId.ToString(), //location, minPrice, maxPrice,
+            sortBy, order, status))).ToResult();
+    }
+    /// <summary>
+    /// 
+    /// </summary>
+    [HttpGet("detail")]
+
+    public async Task<Result> GetDetail(Guid id, CancellationToken cancellationToken = default)
+    {
+        var result = await _productService.GetDetails(id);
+        if(result.Value.Item1 != null && result.Value.Item1.Status != ProductStatus.Active) return "Sản phảm không tồn tại hoặc đã bị ẩn".ToMessageForUser() .AsResultError();
+        return result.Match(
+            value =>
+            {
+                var response = value.Item1;
+                return new { Data = response }.ToResultOk();
+            },
+            errors => errors.ToResultError()
+
+            );
+
+    }
 
     
 

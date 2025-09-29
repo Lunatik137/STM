@@ -12,7 +12,7 @@ public sealed class Product : AuditableEntity<Guid>
     public long? Price { get; set; }
     public int? Stock { get; set; }
     public string Sku { get; set; } = null!;
-    public Guid? CategoryId { get; set; }
+    public Guid? Shop_Id { get; set; }
     public string Thumbnail { get; set; } = null!;
     public ProductStatus Status { get; set; } = ProductStatus.Active;
     public Guid? Category_Id { get; set; }
@@ -20,6 +20,7 @@ public sealed class Product : AuditableEntity<Guid>
     
     public string Created_By { get; set; }
     public string Last_Updated_By { get; set; }
+    public string? Violation_note { get; set; }
 }
 
 public enum ProductStatus

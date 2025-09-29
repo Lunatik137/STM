@@ -6,7 +6,7 @@ using STM.Domain.Entities;
 namespace STM.Application.Contracts.Product
 {
     public sealed record GetListProductRequest(int PageNumber = 1, int PageSize = 10, string? SearchText = null,
-        //Guid? categoryId = null,
+        string? categoryId = null,
         //string? location = null,
         //int? minPrice = null,
         //int? maxPrice = null,
@@ -36,6 +36,7 @@ namespace STM.Application.Contracts.Product
         int? Stock,
         string Sku,
         Guid? CategoryId,
+        string CategoryName,
         string Thumbnail,
         ProductStatus Status,
         IEnumerable<string> Images,

@@ -2,6 +2,8 @@
 using Azure;
 
 using ErrorOr;
+using Microsoft.VisualBasic;
+using MySqlConnector;
 using STM.Application.Common.Contracts;
 using STM.Application.Common.Extensions;
 using STM.Application.Common.Interfaces;
@@ -26,6 +28,7 @@ public interface IProductService
     Task<ErrorOr<PaginatedListWithPermissions<ProductVM>>> GetAll(GetListProductRequest getListProductRequest);
     Task<ErrorOr<(ProductDetailVM, Dictionary<string, bool>)>> GetDetails(Guid id);
     Task<ErrorOr<(Success, CreateProductResponse)>> SaveDraftAsync(CreateProductRequest request);
+    Task<ErrorOr<string>> ChangeStatus(Guid productId, int v, string? text);
 }
 
 public class ProductService : IProductService
@@ -35,6 +38,7 @@ public class ProductService : IProductService
     private readonly IFileManager _fileManager;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IRoleService _roleService;
+    private readonly IProductCategoryRepository _productCategoryRepository;
 
     public ProductService(
         IProductRepository productRepository,
@@ -42,7 +46,8 @@ public class ProductService : IProductService
         IFileManager fileManager,
         IUnitOfWork unitOfWorkAsync
 ,
-        IRoleService roleService
+        IRoleService roleService,
+        IProductCategoryRepository categoryRepository
         )
     {
         _productRepository = productRepository;
@@ -50,6 +55,8 @@ public class ProductService : IProductService
         _fileManager = fileManager;
         _unitOfWork = unitOfWorkAsync;
         _roleService = roleService;
+        _productCategoryRepository = categoryRepository;
+        
     }
 
     public Task CreateAsync(Product product, CancellationToken cancellationToken = default)
@@ -126,11 +133,11 @@ public class ProductService : IProductService
     public async Task<ErrorOr<PaginatedListWithPermissions<ProductVM>>> GetAll(GetListProductRequest request)
     {
         var productsResult = await _productRepository.GetAll(request.PageNumber, request.PageSize, request.SearchText,
-            //request.categoryId, request.location , request.minPrice, request.maxPrice,
+            request.categoryId, // request.location , request.minPrice, request.maxPrice,
             request.sortBy, request.order, (int)request.status!);
         if (productsResult.IsError) return productsResult.Errors;
 
-        var countResult = await _productRepository.CountAll(request.SearchText, (int)request.status!);
+        var countResult = await _productRepository.CountAll(request.SearchText, (int)request.status!, request.categoryId);
         if (countResult.IsError) return countResult.Errors;
 
 
@@ -325,6 +332,8 @@ public class ProductService : IProductService
     .Select(p => new { AttributeId = p.Attribute_Id, Val = p.Val })
     .ToList();
 
+        var result2 = await _productCategoryRepository.GetById((Guid)product.Category_Id!);
+        if (result2.IsError) return result2.Errors;
         var response = new ProductDetailVM(
             product.Id,
             product.Name,
@@ -333,6 +342,7 @@ public class ProductService : IProductService
             product.Stock,
             product.Sku,
             product.Category_Id,
+            result2.Value!.Name,
             product.Thumbnail,
             product.Status,
             images.Select(p => p.Url),
@@ -345,4 +355,33 @@ public class ProductService : IProductService
             );
         return (response, buttonShow);
     }
+
+    public async Task<ErrorOr<string>> ChangeStatus(Guid productId, int v, string? text)
+    {
+        var result = await _unitOfWork.Products.FindById(productId.ToString());
+        if (result.IsError) return result.Errors;
+        Product product = result.Value!;
+        if (product is null || product.IsDeleted) return Error.NotFound("Không tìm thấy sản phầm".ToUserError());
+        product.Violation_note = text;
+        product.Status = (ProductStatus) v;
+        product.Last_Updated_By = _user.Id!;
+        product.LastUpdatedAt = DateTime.UtcNow;
+        ErrorOr<string> msg = "";
+        try
+        {
+            await _unitOfWork.Begin();
+            msg = await _productRepository.Upsert(product);
+            if (msg.IsError) return msg.Errors;
+
+            await _unitOfWork.Commit();
+            return string.Empty;
+        }
+        finally
+        {
+            if(msg.IsError) await _unitOfWork.Rollback();
+        }
+
+        
+    }
+
 }
