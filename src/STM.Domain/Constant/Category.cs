@@ -10,4 +10,5 @@ public static class Category
     public const int ProductCategory = 12;
     public const int AttributeValue = 13;
     public const int Product = 14;
+    public const int Banner = 15;
 }

@@ -45,7 +45,7 @@ internal static class DependencyInjection
         services.AddScoped<IProductAttributeRepository, ProductAttributeRepository>();
 
         services.AddScoped<IProductCategoryRepository, ProductCategoryRepository>();
-
+        services.AddScoped<IBannerRepository, BannerRepository>();
         return services;
     }
 }
