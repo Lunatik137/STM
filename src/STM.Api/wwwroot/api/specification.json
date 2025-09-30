@@ -1996,17 +1996,6 @@
               "nullable": true
             },
             "x-position": 6
-          },
-          {
-            "name": "stockFilter",
-            "in": "query",
-            "description": "null or 0 tất cả 1 hết hàng 2 sắp hết hàng",
-            "schema": {
-              "type": "integer",
-              "format": "int32",
-              "nullable": true
-            },
-            "x-position": 7
           }
         ],
         "responses": {

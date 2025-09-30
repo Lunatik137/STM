@@ -13,7 +13,6 @@ namespace STM.Application.Contracts.Product
     ProductStatus Status,
     string[] Images,
     Guid? CategoryId,
-    
     List<ProductAttributeValueRequest> Attributes
     );
 

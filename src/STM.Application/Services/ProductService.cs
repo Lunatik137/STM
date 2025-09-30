@@ -26,7 +26,6 @@ public interface IProductService
     Task<ErrorOr<string>> DeleteProductAsync(Guid productId);
 
     Task<ErrorOr<PaginatedListWithPermissions<ProductVM>>> GetAll(GetListProductRequest getListProductRequest);
-    Task<ErrorOr<PaginatedListWithPermissions<ProductUserVM>>> GetAllForGuest(GetListProductRequest getListProductRequest);
     Task<ErrorOr<(ProductDetailVM, Dictionary<string, bool>)>> GetDetails(Guid id);
     Task<ErrorOr<(Success, CreateProductResponse)>> SaveDraftAsync(CreateProductRequest request);
     Task<ErrorOr<string>> ChangeStatus(Guid productId, int v, string? text);
@@ -135,10 +134,10 @@ public class ProductService : IProductService
     {
         var productsResult = await _productRepository.GetAll(request.PageNumber, request.PageSize, request.SearchText,
             request.categoryId, // request.location , request.minPrice, request.maxPrice,
-            request.sortBy, request.order, (int)request.status!, request.stockFilter);
+            request.sortBy, request.order, (int)request.status!);
         if (productsResult.IsError) return productsResult.Errors;
 
-        var countResult = await _productRepository.CountAll(request.SearchText, (int)request.status!, request.categoryId, request.stockFilter);
+        var countResult = await _productRepository.CountAll(request.SearchText, (int)request.status!, request.categoryId);
         if (countResult.IsError) return countResult.Errors;
 
 
@@ -173,60 +172,13 @@ public class ProductService : IProductService
         };
         var response = new PaginatedListWithPermissions<ProductVM>(
             countResult.Value,
-            productsResult.Value.Select(p => new ProductVM(p.Id, p.Name, p.Description, p.Price, p.Stock, p.Sku, p.Category_Id, p.Thumbnail, p.Status, p.Content_quality, p.Wrong_info, p.Image_issue, p.Missing_info, p.Other_issue, buttonShow)).ToList()
+            productsResult.Value.Select(p => new ProductVM(p.Id, p.Name, p.Description, p.Price, p.Stock, p.Sku, p.Category_Id, p.Thumbnail, p.Status, buttonShow)).ToList()
             , buttonShow
             );
         return response;
     }
 
-    public async Task<ErrorOr<PaginatedListWithPermissions<ProductUserVM>>> GetAllForGuest(GetListProductRequest request)
-    {
-        var productsResult = await _productRepository.GetAll(request.PageNumber, request.PageSize, request.SearchText,
-            request.categoryId, // request.location , request.minPrice, request.maxPrice,
-            request.sortBy, request.order, (int)request.status!, request.stockFilter);
-        if (productsResult.IsError) return productsResult.Errors;
-
-        var countResult = await _productRepository.CountAll(request.SearchText, (int)request.status!, request.categoryId, request.stockFilter);
-        if (countResult.IsError) return countResult.Errors;
-
-
-
-        var buttonShow = new Dictionary<string, bool>
-        {
-            {
-                ButtonShow.IsVisitTab,
-                _roleService.HasFunction(_user.Id!, Category.Product, ButtonShow.IsVisitTab, out var isVisitTab)
-                    .Length <= 0 && isVisitTab
-            },
-            {
-                ButtonShow.IsCreate,
-                _roleService.HasFunction(_user.Id!, Category.Product, ButtonShow.IsCreate, out var isCreate)
-                    .Length <= 0 && isCreate
-            },
-            {
-                ButtonShow.IsUpdate,
-                _roleService.HasFunction(_user.Id!, Category.Product, ButtonShow.IsUpdate, out var isUpdate)
-                    .Length <= 0 && isUpdate
-            },
-            {
-                ButtonShow.IsDelete,
-                _roleService.HasFunction(_user.Id!, Category.Product, ButtonShow.IsDelete, out var isDelete)
-                    .Length <= 0 && isDelete
-            },
-            {
-                ButtonShow.IsDetail,
-                _roleService.HasFunction(_user.Id!, Category.Product, ButtonShow.IsDetail, out var isDetail)
-                    .Length <= 0 && isDetail
-            }
-        };
-        var response = new PaginatedListWithPermissions<ProductUserVM>(
-            countResult.Value,
-            productsResult.Value.Select(p => new ProductUserVM(p.Id, p.Name, p.Description, p.Price, p.Stock, p.Sku, p.Category_Id, p.Thumbnail, p.Status, buttonShow)).ToList()
-            , buttonShow
-            );
-        return response;
-    }
-
+   
 
     public Task<List<Product>> GetProductsAsync(int pageSize, int currentPage, string textSearch)
     {

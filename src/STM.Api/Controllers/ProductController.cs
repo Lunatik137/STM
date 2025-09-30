@@ -39,8 +39,6 @@ public class ProductController : ControllerBase
     /// </param>
     /// <param name="order">asc hoặc desc</param>
     ///<param name="status">1 = Active, 2 = Inactive, 3 = Pending, 4 = Draft, 5 = Violation, 6 = Hidden</param>
-    ///<param name="stockFilter">null or 0 tất cả 1 hết hàng 2 sắp hết hàng</param>
-    
     [HttpGet("getAll")]
     [Authorize(Policy = Policies.EndpointAccess)]
     public async Task<Result> GetProductsAdmin(
@@ -54,7 +52,7 @@ public class ProductController : ControllerBase
         string? textSearch = null,
         string? sortBy = null,
         string? order = null,
-        int? stockFilter = null,
+
         CancellationToken cancellationToken = default)
     {
 
@@ -69,7 +67,7 @@ public class ProductController : ControllerBase
 
         return (await _productService.GetAll(new GetListProductRequest(p, pageSize, textSearch,
             categoryId.ToString(), //, location, minPrice, maxPrice,
-            sortBy, order, status, stockFilter))).ToResult();
+            sortBy, order, status))).ToResult();
     }
 
     [HttpGet("getDetail")]
@@ -182,7 +180,7 @@ public class ProductController : ControllerBase
             );
     }
 
-
+  
 
 
 
@@ -200,7 +198,7 @@ public class ProductController : ControllerBase
     /// - sales: số lượng bán
     /// </param>
     /// <param name="order">asc hoặc desc</param>
-    
+
 
     [HttpGet("getList")]
 
@@ -214,7 +212,7 @@ public class ProductController : ControllerBase
         string? textSearch = null,
         string? sortBy = null,
         string? order = null,
-        
+
         CancellationToken cancellationToken = default)
     {
         ProductStatus status = ProductStatus.Active; //mặc định chỉ lấy sản phẩm active
@@ -226,10 +224,10 @@ public class ProductController : ControllerBase
         {
             sortBy = "ctime";
         }
-       
-        return (await _productService.GetAllForGuest(new GetListProductRequest(p, pageSize, textSearch,
+
+        return (await _productService.GetAll(new GetListProductRequest(p, pageSize, textSearch,
             categoryId.ToString(), //location, minPrice, maxPrice,
-            sortBy, order, status, 0))).ToResult();
+            sortBy, order, status))).ToResult();
     }
     /// <summary>
     /// 

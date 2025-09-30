@@ -5,11 +5,11 @@ namespace STM.Application.Common.Repositories;
 
 public interface IProductRepository : IRepository<Product, Guid>
 {
-    Task<ErrorOr<int>> CountAll(string? searchText, int status, string? categoryId, int? stockFilter);
+    Task<ErrorOr<int>> CountAll(string? searchText, int status, string? categoryId);
     Task<ErrorOr<Product>> FindById(string v);
     Task<ErrorOr<List<Product>>> GetAll(int pageNumber, int pageSize, string? searchText,
         string? categoryId, //string? location, int? minPrice, int? maxPrice,
-        string? sortBy, string? order, int status, int? stockFilter);
+        string? sortBy, string? order, int status);
     Task<IEnumerable<Product>> GetProductsAsync(int pageSize, int currentPage, string textSearch);
     Task<ErrorOr<string>> Upsert(Product newProduct);
 
