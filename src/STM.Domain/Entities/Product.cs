@@ -27,6 +27,9 @@ public sealed class Product : AuditableEntity<Guid>
     public string? Image_issue { get; set; }
     public string? Missing_info { get; set; }
     public string? Other_issue { get; set; }
+
+    public int SalesCount { get; set; }
+    public int Stock_remain { get; set; }
 }
 
 public enum ProductStatus

@@ -31,6 +31,8 @@ namespace STM.Application.Contracts.Product
         string? Image_issue,
         string? Missing_info,
         string? Other_issue,
+        int SalesCount,
+        int Stock_remain,
         Dictionary<string, bool> ButtonShow
         );
     public sealed record ProductUserVM(
