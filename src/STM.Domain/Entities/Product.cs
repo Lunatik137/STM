@@ -21,6 +21,12 @@ public sealed class Product : AuditableEntity<Guid>
     public string Created_By { get; set; }
     public string Last_Updated_By { get; set; }
     public string? Violation_note { get; set; }
+
+    public string? Content_quality { get; set; }
+    public string? Wrong_info { get; set; }
+    public string? Image_issue { get; set; }
+    public string? Missing_info { get; set; }
+    public string? Other_issue { get; set; }
 }
 
 public enum ProductStatus

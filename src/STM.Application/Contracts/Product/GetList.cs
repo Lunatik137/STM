@@ -12,7 +12,8 @@ namespace STM.Application.Contracts.Product
         //int? maxPrice = null,
         string? sortBy = null,
         string? order = null,
-        ProductStatus? status = null
+        ProductStatus? status = null,
+        int? stockFilter = null
         );
    
     public sealed record ProductVM(
@@ -25,9 +26,25 @@ namespace STM.Application.Contracts.Product
         Guid? CategoryId,
         string Thumbnail,
         ProductStatus Status,
+        string? Content_quality,
+        string? Wrong_info,
+        string? Image_issue,
+        string? Missing_info,
+        string? Other_issue,
         Dictionary<string, bool> ButtonShow
         );
-
+    public sealed record ProductUserVM(
+        Guid Id,
+        string Name,
+        string Description,
+        long? Price,
+        int? Stock,
+        string Sku,
+        Guid? CategoryId,
+        string Thumbnail,
+        ProductStatus Status,
+        Dictionary<string, bool> ButtonShow
+        );
     public sealed record ProductDetailVM(
         Guid Id,
         string Name,

@@ -27,7 +27,7 @@ public static class ResultExtensions
 
     public static Result ToResultError(this List<Error> errors)
     {
-        var errMsgs = errors.Select(e => $"{e.Code}");
+        var errMsgs = errors.Select(e => $"{e.Code}: {e.Description}");
         foreach (var error in errMsgs)
         {
             Serilog.Log.Logger.Error(error);
