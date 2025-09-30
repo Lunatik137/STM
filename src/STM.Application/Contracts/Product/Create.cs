@@ -13,6 +13,7 @@ namespace STM.Application.Contracts.Product
     ProductStatus Status,
     string[] Images,
     Guid? CategoryId,
+
     List<ProductAttributeValueRequest> Attributes
     );
 
@@ -66,7 +67,7 @@ namespace STM.Application.Contracts.Product
     public sealed class ProductAttributeResponse
     {
         public Guid? AttributeId { get; set; }
-       
+
         public string Value { get; set; } = null!;
     }
 }
