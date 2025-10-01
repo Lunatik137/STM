@@ -10,7 +10,6 @@ public static class DependencyInjection
     public static IServiceCollection AddApplicationServices(this IServiceCollection services)
     {
         services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
-
         services.AddScoped<IAttributeService, AttributeService>();
         services.AddScoped<IDepartmentService, DepartmentService>();
         services.AddScoped<IIdentityService, IdentityService>();
@@ -25,6 +24,7 @@ public static class DependencyInjection
         services.AddScoped<IProductCategoryService, ProductCategoryService>();
         services.AddScoped<IAttributeValueService, AttributeValueService>();
         services.AddScoped<IBannerService, BannerService>();
+        services.AddScoped<INotificationService, NotificationService>();
         return services;
     }
 }

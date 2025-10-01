@@ -1,6 +1,7 @@
 using Scalar.AspNetCore;
 using Serilog;
 using STM.Api;
+using STM.Api.Hubs;
 using STM.Application;
 using STM.Application.Services;
 using STM.Infrastructure;
@@ -33,18 +34,18 @@ try
         settings.DocExpansion = "list";
     });
 
-    app.UseHttpsRedirection();
+
     app.UseStaticFiles();
     app.UseCors();
 
     app.UseSerilogRequestLogging();
-
     app.UseAuthentication();
     app.UseAuthorization();
 
     app.Map("/", () => Results.Redirect("/api"));
     app.MapControllers();
-    
+    app.MapHub<NotificationHub>("/hubs/notifications");
+
     await app.RunAsync();
 
     Log.Information("Stopped Cleanly");

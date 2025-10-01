@@ -1,0 +1,15 @@
+[
+  {
+    "Name": "New Profile",
+    "Projects": [
+      {
+        "Path": "src\\STM.Api\\STM.Api.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "NotifClient\\NotifClient.csproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]
