@@ -117,7 +117,9 @@ public class IdentityService : IIdentityService
         if (user is { Status: AccountStatus.Inactive } || user.IsDeleted)
             return "Tài khoản đã bị khóa".ToMessageForUser();
 
-        var accessToken = _tokenManager.GenerateToken(user);
+        msg = _unitOfWork.Roles.FindByUserId(user.Id.ToString(), out var userRoles);
+        var accessToken = _tokenManager.GenerateToken(user, userRoles.Select(x => x.Name));
+
         var refreshToken = _tokenManager.GenerateRefreshToken();
         response = new LoginResponse(accessToken, refreshToken);
 
@@ -167,8 +169,8 @@ public class IdentityService : IIdentityService
                 if (msg.Length > 0) _unitOfWork.Rollback();
             }
         }
-
-        var accessToken = _tokenManager.GenerateToken(user);
+        msg = _unitOfWork.Roles.FindByUserId(user.Id.ToString(), out var userRoles);
+        var accessToken = _tokenManager.GenerateToken(user, userRoles.Select(x => x.Name));
         var refreshToken = _tokenManager.GenerateRefreshToken();
 
         msg = _unitOfWork.Users.AddRefreshToken(new RefreshToken
@@ -193,8 +195,8 @@ public class IdentityService : IIdentityService
         msg = _unitOfWork.Users.FindById(token.UserId.ToString(), out var user);
         if (msg.Length > 0) return msg;
         if (user is null) return "Không tìm thấy người dùng".ToMessageForUser();
-
-        var accessToken = _tokenManager.GenerateToken(user);
+        msg = _unitOfWork.Roles.FindByUserId(user.Id.ToString(), out var userRoles);
+        var accessToken = _tokenManager.GenerateToken(user, userRoles.Select(x => x.Name));
         var refreshToken = _tokenManager.GenerateRefreshToken();
 
         token.Token = refreshToken;

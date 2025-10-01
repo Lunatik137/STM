@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using STM.Application.Common.Interfaces;
 using STM.Domain.Entities;
@@ -18,27 +18,36 @@ public class TokenManager : ITokenManager
         _jwtOptions = jwtOptions;
     }
 
-    public string GenerateToken(User user)
+    public string GenerateToken(User user, IEnumerable<string> roles)
     {
         var key = Encoding.UTF8.GetBytes(_jwtOptions.Value.Secret);
-        var credentials = new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256);
+        var creds = new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256);
+
+        var claims = new List<Claim>
+    {
+        new(JwtRegisteredClaimNames.Jti, Guid.CreateVersion7().ToString()),
+        new(ClaimTypes.NameIdentifier, user.Id.ToString()),
+        new(ClaimTypes.Name, user.Username ?? user.Email ?? user.Id.ToString()),
+    };
+
+        foreach (var r in roles)
+        {
+            if (!string.IsNullOrWhiteSpace(r))
+                claims.Add(new Claim(ClaimTypes.Role, r));
+        }
 
         var tokenDescriptor = new SecurityTokenDescriptor
         {
-            Subject = new ClaimsIdentity([
-                new Claim(JwtRegisteredClaimNames.Jti, Guid.CreateVersion7().ToString()),
-                new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
-                new Claim(JwtRegisteredClaimNames.Iss, _jwtOptions.Value.Issuer),
-                new Claim(JwtRegisteredClaimNames.Aud, _jwtOptions.Value.Audience)
-            ]),
+            Subject = new ClaimsIdentity(claims),
+            Issuer = _jwtOptions.Value.Issuer,       
+            Audience = _jwtOptions.Value.Audience,    
             Expires = DateTime.UtcNow.AddMinutes(_jwtOptions.Value.ExpireInMinutes),
-            SigningCredentials = credentials
+            SigningCredentials = creds
         };
 
-        var tokenHandler = new JwtSecurityTokenHandler();
-        var token = tokenHandler.CreateToken(tokenDescriptor);
-
-        return tokenHandler.WriteToken(token);
+        var handler = new JwtSecurityTokenHandler();
+        var token = handler.CreateToken(tokenDescriptor);
+        return handler.WriteToken(token);
     }
 
     public string GenerateRefreshToken()
