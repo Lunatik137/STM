@@ -173,7 +173,7 @@ public class ProductService : IProductService
         };
         var response = new PaginatedListWithPermissions<ProductVM>(
             countResult.Value,
-            productsResult.Value.Select(p => new ProductVM(p.Id, p.Name, p.Description, p.Price, p.Stock, p.Sku, p.Category_Id, p.Thumbnail, p.Status, p.Content_quality, p.Wrong_info, p.Image_issue, p.Missing_info, p.Other_issue, p.SalesCount, p.Stock_remain, buttonShow)).ToList()
+            productsResult.Value.Select(p => new ProductVM(p.Id, p.Name, p.Description, p.Price, p.Stock, p.Sku, p.Category_Id, p.Thumbnail, p.Status, p.Content_quality, p.Wrong_info, p.Image_issue, p.Missing_info, p.Other_issue, p.SalesCount, p.Stock_remain, p.Violation_note, p.Violation_type, p.Violation_time, p.LastUpdatedAt, buttonShow)).ToList()
             , buttonShow
             );
         return response;
