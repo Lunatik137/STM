@@ -39,6 +39,8 @@ public class ProductController : ControllerBase
     /// </param>
     /// <param name="order">asc hoặc desc</param>
     ///<param name="status">1 = Active, 2 = Inactive, 3 = Pending, 4 = Draft, 5 = Violation, 6 = Hidden</param>
+    ///<param name="stockFilter">null or 0 tất cả 1 hết hàng 2 sắp hết hàng</param>
+
     [HttpGet("getAll")]
     [Authorize(Policy = Policies.EndpointAccess)]
     public async Task<Result> GetProductsAdmin(
@@ -52,7 +54,7 @@ public class ProductController : ControllerBase
         string? textSearch = null,
         string? sortBy = null,
         string? order = null,
-
+        int? stockFilter = null,
         CancellationToken cancellationToken = default)
     {
 
@@ -67,7 +69,7 @@ public class ProductController : ControllerBase
 
         return (await _productService.GetAll(new GetListProductRequest(p, pageSize, textSearch,
             categoryId.ToString(), //, location, minPrice, maxPrice,
-            sortBy, order, status))).ToResult();
+            sortBy, order, status, stockFilter))).ToResult();
     }
 
     [HttpGet("getDetail")]
@@ -102,7 +104,7 @@ public class ProductController : ControllerBase
         if (!result.IsValid) return result.Errors.ToValidationErrorResult();
 
         var msg = await _productService.CreateProductAsync(request);
-        
+
         return msg.Match(
             value => "Thêm sản phẩm thành công".ToResultOk(),
             errors => errors.ToResultError());
@@ -142,7 +144,7 @@ public class ProductController : ControllerBase
 
     }
 
-    
+
 
     /// <summary>
     /// Save draft product
@@ -169,10 +171,10 @@ public class ProductController : ControllerBase
     /// <param name="text"> lí do vi phạm điền khi chọn 5 </param>
     /// <returns></returns>
     [HttpPut("changeStatus")]
-    [Authorize( Policy = Policies.EndpointAccess)]
+    [Authorize(Policy = Policies.EndpointAccess)]
     public async Task<Result> ChangeStatus(Guid productId, ProductStatus status, string? text)
     {
-        var msg = await _productService.ChangeStatus(productId, (int) status, text);
+        var msg = await _productService.ChangeStatus(productId, (int)status, text);
 
         return msg.Match(
             value => "Đã thay đổi trạng thái sản phẩm".ToResultOk(),
@@ -180,7 +182,7 @@ public class ProductController : ControllerBase
             );
     }
 
-  
+
 
 
 
@@ -225,9 +227,9 @@ public class ProductController : ControllerBase
             sortBy = "ctime";
         }
 
-        return (await _productService.GetAll(new GetListProductRequest(p, pageSize, textSearch,
+        return (await _productService.GetAllForGuest(new GetListProductRequest(p, pageSize, textSearch,
             categoryId.ToString(), //location, minPrice, maxPrice,
-            sortBy, order, status))).ToResult();
+            sortBy, order, status, 0))).ToResult();
     }
     /// <summary>
     /// 
@@ -237,7 +239,7 @@ public class ProductController : ControllerBase
     public async Task<Result> GetDetail(Guid id, CancellationToken cancellationToken = default)
     {
         var result = await _productService.GetDetails(id);
-        if(result.Value.Item1 != null && result.Value.Item1.Status != ProductStatus.Active) return "Sản phảm không tồn tại hoặc đã bị ẩn".ToMessageForUser() .AsResultError();
+        if (result.Value.Item1 != null && result.Value.Item1.Status != ProductStatus.Active) return "Sản phảm không tồn tại hoặc đã bị ẩn".ToMessageForUser().AsResultError();
         return result.Match(
             value =>
             {
@@ -250,6 +252,6 @@ public class ProductController : ControllerBase
 
     }
 
-    
+
 
 }

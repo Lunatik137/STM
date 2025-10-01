@@ -15,9 +15,9 @@ public class ProductRepository(DBMA dbm) :
     RepositoryBase<Product, Guid>(dbm, "products"),
     IProductRepository
 {
-    public Task<ErrorOr<int>> CountAll(string? searchText, int status, string? categoryId)
+    public Task<ErrorOr<int>> CountAll(string? searchText, int status, string? categoryId, int? stockFilter)
     {
-        return DBMA.ExecStoreScalarAsync<int>("usp_Product_CountAll", new { Name = searchText , Status = status, Category_Id = categoryId });
+        return DBMA.ExecStoreScalarAsync<int>("usp_Product_CountAll", new { Name = searchText, Status = status, Category_Id = categoryId, StockFilter = stockFilter });
     }
 
     public async Task<ErrorOr<Product>> FindById(string v)
@@ -26,7 +26,7 @@ public class ProductRepository(DBMA dbm) :
              "usp_Product_GetById",
              new
              {
-                Id = v,
+                 Id = v,
              }
          );
         if (result.IsError) return result.Errors;
@@ -35,11 +35,11 @@ public class ProductRepository(DBMA dbm) :
 
     public Task<ErrorOr<List<Product>>> GetAll(int pageNumber, int pageSize, string? searchText,
         string? categoryId, //string? location, int? minPrice, int? maxPrice,
-        string? sortBy, string? order, int status)
+        string? sortBy, string? order, int status, int? stockFilter)
     {
         if (order != null)
         {
-            if(order.ToLower() != "asc" && order.ToLower() != "desc")
+            if (order.ToLower() != "asc" && order.ToLower() != "desc")
             {
                 order = "asc";
             }
@@ -49,7 +49,7 @@ public class ProductRepository(DBMA dbm) :
                 sortBy = "price";
             }
         }
-            
+
 
         return DBMA.GetListAsync<Product>(
              "usp_Product_GetAll",
@@ -64,7 +64,9 @@ public class ProductRepository(DBMA dbm) :
                  //MaxPrice = maxPrice,
                  SortBy = sortBy,
                  Order = order,
-                 Status = status
+                 Status = status,
+                 StockFilter = stockFilter
+
              }
          );
     }
@@ -82,11 +84,11 @@ public class ProductRepository(DBMA dbm) :
     public async Task<ErrorOr<string>> Upsert(List<Product> products)
     {
 
-        var result = await dbm.BulkMergeAsync( products.ToDataTable(), "products");
+        var result = await dbm.BulkMergeAsync(products.ToDataTable(), "products");
         if (result.IsError) return result.Errors;
         return "";
     }
 
 
-    
+
 }
