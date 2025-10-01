@@ -33,6 +33,10 @@ namespace STM.Application.Contracts.Product
         string? Other_issue,
         int SalesCount,
         int Stock_remain,
+        string? Violation_note,
+        string? Violation_type,
+        DateTime? Violation_time,
+        DateTime LastUpdateAt,
         Dictionary<string, bool> ButtonShow
         );
     public sealed record ProductUserVM(
