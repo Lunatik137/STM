@@ -1,6 +1,7 @@
 
 
 using STM.Application.Contracts.File;
+using STM.Application.Contracts.Shop;
 using STM.Domain.Entities;
 
 namespace STM.Application.Contracts.Product
@@ -69,6 +70,7 @@ namespace STM.Application.Contracts.Product
         double Rating,
         int NumberComment,
         ProductStatus Status,
+        ShopDetailVm Shop,
         IEnumerable<string> Images,
         IEnumerable<ProductAttributeResponse> Attributes,
         Dictionary<string, bool> ButtonShow
