@@ -44,16 +44,14 @@ internal static class DependencyInjection
         services.AddScoped<IProductAttributeRepository, ProductAttributeRepository>();
 
         services.AddScoped<IProductCategoryRepository, ProductCategoryRepository>();
-<<<<<<< HEAD
+
         services.AddScoped<IBannerRepository, BannerRepository>();
         services.AddScoped<INotificationRepository, NotificationRepository>();
         services.AddScoped<IUserRepository, UserRepository>();
-=======
 
         services.AddScoped<IOrderRepository, OrderRepository>();
         services.AddScoped<ICartRepository, CartRepository>();
 
->>>>>>> datdt
         return services;
     }
 }

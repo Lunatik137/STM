@@ -721,7 +721,6 @@
         ]
       }
     },
-<<<<<<< HEAD
     "/api/banners/delete": {
       "delete": {
         "tags": [
@@ -732,7 +731,67 @@
         "parameters": [
           {
             "name": "id",
-=======
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/banners/active": {
+      "get": {
+        "tags": [
+          "Banner"
+        ],
+        "summary": "Lấy danh sách banner đang hoạt động cho client",
+        "operationId": "Banner_GetActive",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 10,
+              "nullable": true
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/cart": {
       "get": {
         "tags": [
@@ -830,7 +889,6 @@
         "parameters": [
           {
             "name": "cartItemId",
->>>>>>> datdt
             "in": "query",
             "schema": {
               "type": "string",
@@ -850,36 +908,6 @@
               }
             }
           }
-<<<<<<< HEAD
-        },
-        "security": [
-          {
-            "Bearer": []
-          }
-        ]
-      }
-    },
-    "/api/banners/active": {
-      "get": {
-        "tags": [
-          "Banner"
-        ],
-        "summary": "Lấy danh sách banner đang hoạt động cho client",
-        "operationId": "Banner_GetActive",
-        "parameters": [
-          {
-            "name": "limit",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32",
-              "default": 10,
-              "nullable": true
-            },
-            "x-position": 1
-          }
-        ],
-=======
         }
       }
     },
@@ -890,7 +918,6 @@
         ],
         "summary": "Xóa toàn bộ giỏ hàng",
         "operationId": "Cart_ClearCart",
->>>>>>> datdt
         "responses": {
           "200": {
             "description": "",
@@ -1527,7 +1554,6 @@
         }
       }
     },
-<<<<<<< HEAD
     "/api/notifications/test-all": {
       "post": {
         "tags": [
@@ -1647,101 +1673,18 @@
               "type": "integer",
               "format": "int32",
               "default": 1
-=======
-    "/api/orders/getList": {
-      "get": {
-        "tags": [
-          "Order"
-        ],
-        "summary": "Lấy danh sách đơn hàng",
-        "operationId": "Order_GetList",
-        "parameters": [
-          {
-            "name": "PageNumber",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
->>>>>>> datdt
             },
             "x-position": 1
           },
           {
-<<<<<<< HEAD
             "name": "pageSize",
-=======
-            "name": "PageSize",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            },
-            "x-position": 2
-          },
-          {
-            "name": "SearchText",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "nullable": true
-            },
-            "x-position": 3
-          },
-          {
-            "name": "ShopId",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "guid",
-              "nullable": true
-            },
-            "x-position": 4
-          },
-          {
-            "name": "OrderStatusId",
->>>>>>> datdt
             "in": "query",
             "schema": {
               "type": "integer",
               "format": "int32",
-<<<<<<< HEAD
               "default": 10
             },
             "x-position": 2
-=======
-              "nullable": true
-            },
-            "x-position": 5
-          },
-          {
-            "name": "PaymentStatus",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "nullable": true
-            },
-            "x-position": 6
-          },
-          {
-            "name": "FromDate",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "date-time",
-              "nullable": true
-            },
-            "x-position": 7
-          },
-          {
-            "name": "ToDate",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "date-time",
-              "nullable": true
-            },
-            "x-position": 8
->>>>>>> datdt
           }
         ],
         "responses": {
@@ -1755,7 +1698,6 @@
               }
             }
           }
-<<<<<<< HEAD
         },
         "security": [
           {
@@ -1800,21 +1742,6 @@
         "parameters": [
           {
             "name": "notificationUserId",
-=======
-        }
-      }
-    },
-    "/api/orders/getDetail": {
-      "get": {
-        "tags": [
-          "Order"
-        ],
-        "summary": "Lấy chi tiết đơn hàng",
-        "operationId": "Order_GetDetail",
-        "parameters": [
-          {
-            "name": "id",
->>>>>>> datdt
             "in": "query",
             "schema": {
               "type": "string",
@@ -1834,14 +1761,142 @@
               }
             }
           }
-<<<<<<< HEAD
         },
         "security": [
           {
             "Bearer": []
           }
         ]
-=======
+      }
+    },
+    "/api/orders/getList": {
+      "get": {
+        "tags": [
+          "Order"
+        ],
+        "summary": "Lấy danh sách đơn hàng",
+        "operationId": "Order_GetList",
+        "parameters": [
+          {
+            "name": "PageNumber",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "x-position": 1
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "x-position": 2
+          },
+          {
+            "name": "SearchText",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 3
+          },
+          {
+            "name": "ShopId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 4
+          },
+          {
+            "name": "OrderStatusId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "nullable": true
+            },
+            "x-position": 5
+          },
+          {
+            "name": "PaymentStatus",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 6
+          },
+          {
+            "name": "FromDate",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "nullable": true
+            },
+            "x-position": 7
+          },
+          {
+            "name": "ToDate",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "nullable": true
+            },
+            "x-position": 8
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/orders/getDetail": {
+      "get": {
+        "tags": [
+          "Order"
+        ],
+        "summary": "Lấy chi tiết đơn hàng",
+        "operationId": "Order_GetDetail",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -2008,7 +2063,6 @@
             }
           }
         }
->>>>>>> datdt
       }
     },
     "/api/positions/getList": {

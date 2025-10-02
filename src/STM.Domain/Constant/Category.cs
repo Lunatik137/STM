@@ -10,10 +10,8 @@ public static class Category
     public const int ProductCategory = 12;
     public const int AttributeValue = 13;
     public const int Product = 14;
-<<<<<<< HEAD
     public const int Banner = 15;
     public const int Notification = 16;
-=======
-    public const int Order = 16;
->>>>>>> datdt
+    public const int Order = 17;
+    public const int Cart = 18;
 }
