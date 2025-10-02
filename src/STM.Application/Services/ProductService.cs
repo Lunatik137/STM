@@ -28,6 +28,7 @@ public interface IProductService
     Task<ErrorOr<PaginatedListWithPermissions<ProductVM>>> GetAll(GetListProductRequest getListProductRequest);
     Task<ErrorOr<PaginatedListWithPermissions<ProductUserVM>>> GetAllForGuest(GetListProductRequest getListProductRequest);
     Task<ErrorOr<(ProductDetailVM, Dictionary<string, bool>)>> GetDetails(Guid id);
+    Task<ErrorOr<(ProductDetailVM, Dictionary<string, bool>)>> GetDetailsForGuest(Guid id);
     Task<ErrorOr<(Success, CreateProductResponse)>> SaveDraftAsync(CreateProductRequest request);
     Task<ErrorOr<string>> ChangeStatus(Guid productId, int v, string? text);
 }
@@ -397,6 +398,65 @@ public class ProductService : IProductService
            attributes.Value.Select(p => new ProductAttributeResponse
            {
                AttributeId = p.Attribute_Id,
+               Value = p.Val
+           }),
+            buttonShow
+            );
+        return (response, buttonShow);
+    }
+
+    async Task<ErrorOr<(ProductDetailVM, Dictionary<string, bool>)>> IProductService.GetDetailsForGuest(Guid id)
+    {
+        var result = await _productRepository.FindById(id.ToString());
+        if (result.IsError) return result.Errors;
+
+        Product product = result.Value!;
+        if (product is null || product.IsDeleted) return Error.NotFound("Không tìm thấy sản phẩm".ToUserError());
+
+
+        var buttonShow = new Dictionary<string, bool>
+        {
+            {
+                ButtonShow.IsDetail,
+                _roleService.HasFunction(_user.Id!, Category.Product, ButtonShow.IsDetail, out var isDetail)
+                    .Length <= 0 && isDetail
+            },
+            {
+                ButtonShow.IsUpdate,
+                _roleService.HasFunction(_user.Id!, Category.Product, ButtonShow.IsUpdate, out var isUpdate)
+                    .Length <= 0 && isUpdate
+            },
+            {
+                ButtonShow.IsDelete,
+                _roleService.HasFunction(_user.Id!, Category.Product, ButtonShow.IsDelete, out var isDelete)
+                    .Length <= 0 && isDelete
+            }
+        };
+        string msg = _fileManager.FindFiles([product.Id.ToString()], out var images);
+        if (!string.IsNullOrEmpty(msg)) return Error.Failure(description: msg).ToErrorOr<(ProductDetailVM, Dictionary<string, bool>)>();
+        var attributes = await _unitOfWork.ProductAttributes.GetByProductId(result.Value.Id);
+        var list = attributes.Value
+    .Select(p => new { AttributeId = p.Attribute_Id, Val = p.Val })
+    .ToList();
+
+        var result2 = await _productCategoryRepository.GetById((Guid)product.Category_Id!);
+        if (result2.IsError) return result2.Errors;
+        var response = new ProductDetailVM(
+            product.Id,
+            product.Name,
+            product.Description,
+            product.Price,
+            product.Stock,
+            product.Sku,
+            product.Category_Id,
+            result2.Value!.Name,
+            product.Thumbnail,
+            product.Status,
+            images.Select(p => p.Url),
+           attributes.Value.Select(p => new ProductAttributeResponse
+           {
+               AttributeId = p.Attribute_Id,
+               Name = p.Name,
                Value = p.Val
            }),
             buttonShow

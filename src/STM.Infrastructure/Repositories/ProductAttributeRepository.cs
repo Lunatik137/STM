@@ -33,11 +33,11 @@ public class ProductAttributeRepository(DBMA dbm) : BaseRepository(dbm), IProduc
         if (result.IsError) return result.Errors;
         var list = result.Value.Select(p => new ProductAttribute
         {
-            ProductId = p.ProductId,
-            AttributeId = p.AttributeId,
+          
             Val = p.Val,
             Product_Id = p.Product_Id,
-            Attribute_Id = p.Attribute_Id
+            Attribute_Id = p.Attribute_Id,
+            Name = p.Name
         }).ToList();
 
         return list;
