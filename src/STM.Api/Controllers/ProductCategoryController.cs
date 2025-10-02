@@ -1,5 +1,6 @@
 using BSS;
 using FluentValidation;
+using MailKit.Search;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -103,13 +104,9 @@ namespace STM.Api.Controllers
 
         [HttpGet("getTree")]
         [AllowAnonymous]
-        public async Task<Result> GetTreeAsync()
+        public async Task<Result> GetTreeAsync(int pageNumber = 1, int pageSize = 10)
         {
-            var result = await _service.GetTree();
-            return result.Match(
-                tree => tree.ToResultOk(),
-                errors => errors.ToResultError()
-            );
+            return (await _service.GetTree(new GetTreeProductCategoryRequest(pageNumber, pageSize))).ToResult();
         }
 
     }

@@ -14,9 +14,11 @@ namespace STM.Application.Contracts.ProductCategory
         string Description,
         string? Image,
         int? Level,
-        bool HasChild
+        bool HasChild,
+        bool Active
     );
 
+    public sealed record GetTreeProductCategoryRequest(int PageNumber = 1, int PageSize = 10);
     public sealed record ProductCategoryTreeVm(
         Guid Id,
         Guid? ParentId,
@@ -25,6 +27,7 @@ namespace STM.Application.Contracts.ProductCategory
         string? Image,
         int? Level,
         bool HasChild,
+        bool Active,
         List<ProductCategoryTreeVm>? Children = null
     );
 }
