@@ -10,6 +10,7 @@ using STM.Application.Common.Interfaces;
 using STM.Application.Common.Repositories;
 using STM.Application.Contracts.Position;
 using STM.Application.Contracts.Product;
+using STM.Application.Contracts.Shop;
 using STM.Domain.Constant;
 using STM.Domain.Entities;
 using System.Linq;
@@ -41,6 +42,7 @@ public class ProductService : IProductService
     private readonly IUnitOfWork _unitOfWork;
     private readonly IRoleService _roleService;
     private readonly IProductCategoryRepository _productCategoryRepository;
+    private readonly IShopService _shopService;
 
     public ProductService(
         IProductRepository productRepository,
@@ -49,7 +51,8 @@ public class ProductService : IProductService
         IUnitOfWork unitOfWorkAsync
 ,
         IRoleService roleService,
-        IProductCategoryRepository categoryRepository
+        IProductCategoryRepository categoryRepository,
+        IShopService shopService
         )
     {
         _productRepository = productRepository;
@@ -58,6 +61,7 @@ public class ProductService : IProductService
         _unitOfWork = unitOfWorkAsync;
         _roleService = roleService;
         _productCategoryRepository = categoryRepository;
+        _shopService = shopService;
 
     }
 
@@ -377,9 +381,8 @@ public class ProductService : IProductService
         string msg = _fileManager.FindFiles([product.Id.ToString()], out var images);
         if (!string.IsNullOrEmpty(msg)) return Error.Failure(description: msg).ToErrorOr<(ProductDetailVM, Dictionary<string, bool>)>();
         var attributes = await _unitOfWork.ProductAttributes.GetByProductId(result.Value.Id);
-        var list = attributes.Value
-    .Select(p => new { AttributeId = p.Attribute_Id, Val = p.Val })
-    .ToList();
+        GetShopDetailRequest request = new GetShopDetailRequest((Guid)product.Shop_Id!);
+        var shop = await _shopService.GetDetail(request);
 
         var result2 = await _productCategoryRepository.GetById((Guid)product.Category_Id!);
         if (result2.IsError) return result2.Errors;
@@ -397,6 +400,7 @@ public class ProductService : IProductService
             product.Rating,
             product.Number_comment,
             product.Status,
+            shop.Value,
             images.Select(p => p.Url),
            attributes.Value.Select(p => new ProductAttributeResponse
            {
@@ -438,9 +442,8 @@ public class ProductService : IProductService
         string msg = _fileManager.FindFiles([product.Id.ToString()], out var images);
         if (!string.IsNullOrEmpty(msg)) return Error.Failure(description: msg).ToErrorOr<(ProductDetailVM, Dictionary<string, bool>)>();
         var attributes = await _unitOfWork.ProductAttributes.GetByProductId(result.Value.Id);
-        var list = attributes.Value
-    .Select(p => new { AttributeId = p.Attribute_Id, Val = p.Val })
-    .ToList();
+        GetShopDetailRequest request = new GetShopDetailRequest((Guid)product.Shop_Id!);
+        var shop = await _shopService.GetDetail(request);
 
         var result2 = await _productCategoryRepository.GetById((Guid)product.Category_Id!);
         if (result2.IsError) return result2.Errors;
@@ -458,6 +461,7 @@ public class ProductService : IProductService
             product.Rating,
             product.Number_comment,
             product.Status,
+            shop.Value,
             images.Select(p => p.Url),
            attributes.Value.Select(p => new ProductAttributeResponse
            {
