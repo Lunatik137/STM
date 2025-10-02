@@ -1,5 +1,6 @@
 using ErrorOr;
 using Microsoft.AspNetCore.Http;
+using Microsoft.IdentityModel.Tokens;
 using STM.Application.Common.Extensions;
 using STM.Application.Common.Interfaces;
 using STM.Application.Common.Repositories;
@@ -74,7 +75,7 @@ public class CartService : ICartService
     public async Task<ErrorOr<Success>> AddToCartAsync(AddToCartRequest request)
     {
         // Validate product exists and get price
-        var productResult = await _productRepository.GetByIdAsync(request.ProductId);
+        var productResult = await _productRepository.FindById(request.ProductId.ToString());
         if (productResult.IsError)
             return productResult.Errors;
 
@@ -101,6 +102,7 @@ public class CartService : ICartService
             var existingItem = existingItemResult.Value;
             existingItem.Quantity += request.Quantity;
             existingItem.LastUpdatedAt = DateTime.UtcNow;
+            existingItem.LastUpdatedBy = _user.Id;
             return await _cartRepository.UpdateCartItemAsync(existingItem);
         }
         else
@@ -111,7 +113,9 @@ public class CartService : ICartService
                 CartId = cart.Id,
                 ProductId = request.ProductId,
                 Quantity = request.Quantity,
-                UnitPrice = product.Price ?? 0
+                UnitPrice = product.Price ?? 0,
+                CreatedBy = _user.Id,        
+                LastUpdatedBy = _user.Id     
             };
             return await _cartRepository.AddCartItemAsync(newItem);
         }
@@ -136,7 +140,7 @@ public class CartService : ICartService
 
         item.Quantity = request.Quantity;
         item.LastUpdatedAt = DateTime.UtcNow;
-
+        item.LastUpdatedBy = _user.Id;
         return await _cartRepository.UpdateCartItemAsync(item);
     }
 
@@ -182,7 +186,9 @@ public class CartService : ICartService
             cart = new Cart
             {
                 UserId = string.IsNullOrEmpty(_user.Id) ? null : Guid.Parse(_user.Id),
-                SessionId = string.IsNullOrEmpty(_user.Id) ? GetOrCreateSessionId() : null
+                SessionId = string.IsNullOrEmpty(_user.Id) ? GetOrCreateSessionId() : null,
+                CreatedBy = _user.Id,        
+                LastUpdatedBy = _user.Id     
             };
 
             var createResult = await _cartRepository.CreateAsync(cart);
