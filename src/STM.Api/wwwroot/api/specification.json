@@ -2768,6 +2768,28 @@
           "ProductCategory"
         ],
         "operationId": "ProductCategory_GetTree",
+        "parameters": [
+          {
+            "name": "pageNumber",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            },
+            "x-position": 1
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 10
+            },
+            "x-position": 2
+          }
+        ],
         "responses": {
           "200": {
             "description": "",
@@ -4408,6 +4430,9 @@
             "type": "integer",
             "format": "int32",
             "nullable": true
+          },
+          "active": {
+            "type": "boolean"
           }
         }
       },

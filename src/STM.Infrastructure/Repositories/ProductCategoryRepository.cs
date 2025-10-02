@@ -1,6 +1,8 @@
 using BSS;
 using BSSA.Common.Data;
 using ErrorOr;
+using MailKit.Search;
+using NPOI.POIFS.Properties;
 using STM.Application.Common.Contracts;
 using STM.Application.Common.Repositories;
 using STM.Domain.Entities;
@@ -93,10 +95,14 @@ public class ProductCategoryRepository(DBMA dbm) :
             new { Name = name }
         );
     }
-    public Task<ErrorOr<List<ProductCategory>>> GetTree()
+    public Task<ErrorOr<List<ProductCategory>>> GetTree(int pageNumber, int pageSize)
     {
         return DBMA.GetListAsync<ProductCategory>(
-            "usp_ProductCategory_GetTree"
+            "usp_ProductCategory_GetTree", new
+            {
+                PageNumber = pageNumber,
+                PageSize = pageSize
+            }
         );
     }
 

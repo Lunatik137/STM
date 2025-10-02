@@ -23,7 +23,7 @@ namespace STM.Application.Services
         Task<ErrorOr<Success>> Delete(Guid id);
         Task<ErrorOr<List<LookupVm>>> GetCombobox();
         Task<ErrorOr<List<ProductCategoryVm>>> GetListParent(string? name);
-        Task<ErrorOr<List<ProductCategoryTreeVm>>> GetTree();
+        Task<ErrorOr<List<ProductCategoryTreeVm>>> GetTree(GetTreeProductCategoryRequest request);
     }
 
     public class ProductCategoryService : IProductCategoryService
@@ -78,7 +78,7 @@ namespace STM.Application.Services
 
             var response = new PaginatedListWithPermissions<ProductCategoryVm>(
                 count.Value,
-                result.Value.Select(x => new ProductCategoryVm(x.Id, x.Name, x.Description, x.Image, x.Level, x.HasChild)).ToList(),
+                result.Value.Select(x => new ProductCategoryVm(x.Id, x.Name, x.Description, x.Image, x.Level, x.HasChild, x.Active)).ToList(),
                 buttonShow
             );
             return response;
@@ -118,8 +118,9 @@ namespace STM.Application.Services
                 result.Value.Image,
                 result.Value.ParentId,
                 result.Value.Level,
-                result.Value.HasChild
- );
+                result.Value.HasChild,
+                result.Value.Active
+            );
 
             return (response, buttonShow);
         }
@@ -132,7 +133,7 @@ namespace STM.Application.Services
                 return result.Errors;
 
             var list = result.Value
-                .Select(x => new ProductCategoryVm(x.Id, x.Name, x.Description, x.Image, x.Level, x.HasChild))
+                .Select(x => new ProductCategoryVm(x.Id, x.Name, x.Description, x.Image, x.Level, x.HasChild, x.Active))
                 .ToList();
 
             return list;
@@ -167,7 +168,8 @@ namespace STM.Application.Services
                 Description = request.Description,
                 Image = request.Image,
                 Level = request.Level,
-                LastUpdatedBy = _user.Id
+                LastUpdatedBy = _user.Id,
+                Active = request.Active
             };
             await _repository.Update(category);
             return Result.Success;
@@ -184,9 +186,9 @@ namespace STM.Application.Services
             return _repository.GetCombobox();
         }
 
-        public async Task<ErrorOr<List<ProductCategoryTreeVm>>> GetTree()
+        public async Task<ErrorOr<List<ProductCategoryTreeVm>>> GetTree(GetTreeProductCategoryRequest request)
         {
-            var result = await _repository.GetTree();
+            var result = await _repository.GetTree(request.PageNumber, request.PageSize);
             if (result.IsError)
                 return result.Errors;
 
@@ -200,6 +202,7 @@ namespace STM.Application.Services
                     x.Image,
                     x.Level,
                     x.HasChild,
+                    x.Active,
                     new List<ProductCategoryTreeVm>()
                 ))
                 .ToList();
