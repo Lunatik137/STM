@@ -16,6 +16,16 @@ try
     builder.Services.AddInfrastructureServices(builder.Configuration);
     builder.Services.AddWebServices(builder.Configuration);
 
+    builder.Services.AddDistributedMemoryCache();
+    builder.Services.AddSession(options =>
+    {
+        options.IdleTimeout = TimeSpan.FromDays(30);
+        options.Cookie.HttpOnly = true;
+        options.Cookie.IsEssential = true;
+        options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+    });
+
+
     var app = builder.Build();
 
     app.UseExceptionHandler(_ => { });
@@ -38,7 +48,7 @@ try
     app.UseCors();
 
     app.UseSerilogRequestLogging();
-
+    app.UseSession();
     app.UseAuthentication();
     app.UseAuthorization();
 
