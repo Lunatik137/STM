@@ -12,6 +12,6 @@ public static class Category
     public const int Product = 14;
     public const int Banner = 15;
     public const int Notification = 16;
-    public const int Order = 17;
-    public const int Cart = 18;
+    public const int Cart = 17;
+    public const int Order = 18;
 }

@@ -1,6 +1,8 @@
 using BSS;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using STM.Api.Extensions;
+using STM.Application.Common.Constant;
 using STM.Application.Contracts.Cart;
 using STM.Application.Services;
 
@@ -8,10 +10,10 @@ namespace STM.Api.Controllers;
 
 [ApiController]
 [Route("api/cart")]
+[Authorize(Policy = Policies.EndpointAccess)]
 public class CartController : ControllerBase
 {
     private readonly ICartService _cartService;
-
     public CartController(ICartService cartService)
     {
         _cartService = cartService;
@@ -22,7 +24,7 @@ public class CartController : ControllerBase
     /// </summary>
     [HttpGet]
     public async Task<Result> GetCartAsync()
-    {
+    {   
         return (await _cartService.GetCartAsync()).ToResult();
     }
 
