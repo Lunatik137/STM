@@ -3286,6 +3286,38 @@
         ]
       }
     },
+    "/api/shops/getDetail": {
+      "get": {
+        "tags": [
+          "Shop"
+        ],
+        "summary": "Lấy chi tiết shop theo Id",
+        "operationId": "Shop_GetDetail",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/systemKey/getAll": {
       "get": {
         "tags": [
