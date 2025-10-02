@@ -2608,6 +2608,32 @@
             "x-position": 2
           },
           {
+            "name": "content_quality",
+            "in": "query",
+            "description": "null or 0 tất cả 1 cần cải thiện, 2 là đạt chuẩn",
+            "schema": {
+              "$ref": "#/components/schemas/ContentQualityType"
+            },
+            "x-position": 3
+          },
+          {
+            "name": "issue",
+            "in": "query",
+            "description": "null or 0 tất cả 1 sai thông tin sản phẩm, 2 hình ảnh, 3 thiếu thông tin quan trọng, 4 thông tin khác",
+            "schema": {
+              "$ref": "#/components/schemas/IssueType"
+            },
+            "x-position": 4
+          },
+          {
+            "name": "isDeleted",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/IsDeleted"
+            },
+            "x-position": 5
+          },
+          {
             "name": "categoryId",
             "in": "query",
             "schema": {
@@ -2615,17 +2641,17 @@
               "format": "guid",
               "nullable": true
             },
-            "x-position": 3
+            "x-position": 6
           },
           {
             "name": "textSearch",
             "in": "query",
-            "description": "Tìm theo tên sản phẩm",
+            "description": "Tìm theo tên sản phẩm, SKU sản phẩm, Mã Sản phẩm",
             "schema": {
               "type": "string",
               "nullable": true
             },
-            "x-position": 4
+            "x-position": 7
           },
           {
             "name": "sortBy",
@@ -2635,7 +2661,7 @@
               "type": "string",
               "nullable": true
             },
-            "x-position": 5
+            "x-position": 8
           },
           {
             "name": "order",
@@ -2645,7 +2671,7 @@
               "type": "string",
               "nullable": true
             },
-            "x-position": 6
+            "x-position": 9
           },
           {
             "name": "stockFilter",
@@ -2656,7 +2682,7 @@
               "format": "int32",
               "nullable": true
             },
-            "x-position": 7
+            "x-position": 10
           }
         ],
         "responses": {
@@ -4119,6 +4145,44 @@
           4,
           5,
           6
+        ]
+      },
+      "ContentQualityType": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "Needs_improvement",
+          "Meets_standards"
+        ],
+        "enum": [
+          1,
+          2
+        ]
+      },
+      "IssueType": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "Incorrect_product_information",
+          "Images",
+          "Missing_important_information",
+          "Other_information"
+        ],
+        "enum": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "IsDeleted": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "IsDeleted"
+        ],
+        "enum": [
+          1
         ]
       },
       "CreateProductRequest": {
