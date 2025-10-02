@@ -40,6 +40,7 @@ namespace STM.Application.Contracts.Product
         string? Violation_type,
         DateTime? Violation_time,
         DateTime LastUpdateAt,
+        string? Recomment,
         Dictionary<string, bool> ButtonShow
         );
     public sealed record ProductUserVM(
