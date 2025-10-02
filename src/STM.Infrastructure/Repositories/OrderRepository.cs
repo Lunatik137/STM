@@ -1,0 +1,167 @@
+using BSSA.Common.Data;
+using ErrorOr;
+using STM.Application.Common.Repositories;
+using STM.Infrastructure.Repositories.Common;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+public class OrderRepository(DBMA dbm) : BaseRepository(dbm),  IOrderRepository
+{
+    public Task<ErrorOr<List<Order>>> GetAllAsync(
+        int pageNumber,
+        int pageSize,
+        string? searchText = null,
+        Guid? shopId = null,
+        int? orderStatusId = null,
+        string? paymentStatus = null,
+        DateTime? fromDate = null,
+        DateTime? toDate = null)
+    {
+        return DBMA.GetListAsync<Order>("usp_Order_GetAll", new
+        {
+            _PageNumber = pageNumber,
+            _PageSize = pageSize,
+            _SearchText = searchText,
+            _ShopId = shopId?.ToString(),
+            _OrderStatusId = orderStatusId,
+            _PaymentStatus = paymentStatus,
+            _FromDate = fromDate,
+            _ToDate = toDate
+        });
+    }
+
+    public Task<ErrorOr<int>> CountAllAsync(
+        string? searchText = null,
+        Guid? shopId = null,
+        int? orderStatusId = null,
+        string? paymentStatus = null,
+        DateTime? fromDate = null,
+        DateTime? toDate = null)
+    {
+        return DBMA.ExecStoreScalarAsync<int>("usp_Order_CountAll", new
+        {
+            _SearchText = searchText,
+            _ShopId = shopId?.ToString(),
+            _OrderStatusId = orderStatusId,
+            _PaymentStatus = paymentStatus,
+            _FromDate = fromDate,
+            _ToDate = toDate
+        });
+    }
+
+    public Task<ErrorOr<Order?>> GetByIdAsync(Guid id)
+    {
+        return DBMA.GetOneAsync<Order>("usp_Order_GetById", new { _Id = id.ToString() });
+    }
+
+    public Task<ErrorOr<Order?>> GetByOrderCodeAsync(string orderCode)
+    {
+        return DBMA.GetOneAsync<Order>("usp_Order_GetByOrderCode", new { OrderCode = orderCode });
+    }
+
+    public Task<ErrorOr<Success>> CreateAsync(Order order)
+    {
+        return DBMA.ExecStoreAsync("usp_Order_Create", new
+        {
+            _Id = order.Id.ToString(),
+            _OrderCode = order.OrderCode,
+            _ShopId = order.ShopId.ToString(),
+            _CustomerId = order.CustomerId?.ToString(),
+            _BuyerName = order.BuyerName,
+            _BuyerPhone = order.BuyerPhone,
+            _BuyerEmail = order.BuyerEmail,
+            _BuyerNote = order.BuyerNote,
+            _ShippingName = order.ShippingName,
+            _ShippingPhone = order.ShippingPhone,
+            _ShippingAddress = order.ShippingAddress,
+            _ShippingWard = order.ShippingWard,
+            _ShippingDistrict = order.ShippingDistrict,
+            _ShippingProvince = order.ShippingProvince,
+            _OrderStatusId = order.OrderStatusId,
+            _PaymentMethodId = order.PaymentMethodId,
+            _PaymentStatus = order.PaymentStatus,
+            _ShippingCarrier = order.ShippingCarrier,
+            _ShippingServiceName = order.ShippingServiceName,
+            _ShippingFee = order.ShippingFee,
+            _MerchandiseSubtotal = order.MerchandiseSubtotal,
+            _ShippingSubtotal = order.ShippingSubtotal,
+            _VoucherDiscount = order.VoucherDiscount,
+            _PlatformVoucherDiscount = order.PlatformVoucherDiscount,
+            _TotalAmount = order.TotalAmount,
+            _OrderCreatedAt = order.OrderCreatedAt,
+            _CreatedBy = order.CreatedBy
+        });
+    }
+
+    public Task<ErrorOr<Success>> UpdateStatusAsync(Guid orderId, int newStatusId)
+    {
+        return DBMA.ExecStoreAsync("usp_Order_UpdateStatus", new
+        {
+            _OrderId = orderId.ToString(),
+            _NewStatus = newStatusId
+        });
+    }
+
+    public Task<ErrorOr<Success>> UpdatePaymentStatusAsync(Guid orderId, string newStatus)
+    {
+        return DBMA.ExecStoreAsync("usp_Order_UpdatePaymentStatus", new
+        {
+            _OrderId = orderId.ToString(),
+            _NewStatus = newStatus
+        });
+    }
+
+    public Task<ErrorOr<Success>> CancelAsync(Guid orderId, string cancelReason)
+    {
+        return DBMA.ExecStoreAsync("usp_Order_Cancel", new
+        {
+            _OrderId = orderId.ToString(),
+            _CancelReason = cancelReason
+        });
+    }
+
+    public Task<ErrorOr<List<OrderItem>>> GetOrderItemsAsync(Guid orderId)
+    {
+        return DBMA.GetListAsync<OrderItem>("usp_OrderItem_GetByOrderId", new { _OrderId = orderId.ToString() });
+    }
+
+    public Task<ErrorOr<Success>> AddOrderItemsAsync(List<OrderItem> items)
+    {
+        return DBMA.ExecStoreAsync("usp_OrderItem_BulkInsert", new
+        {
+            _Items = System.Text.Json.JsonSerializer.Serialize(items.Select(i => new
+            {
+                Id = i.Id.ToString(),
+                OrderId = i.OrderId.ToString(),
+                ProductId = i.ProductId.ToString(),
+                UnitPrice = i.UnitPrice,
+                Quantity = i.Quantity,
+                TotalPrice = i.TotalPrice,
+                DiscountAmount = i.DiscountAmount
+            }))
+        });
+    }
+
+    public Task<ErrorOr<Success>> UpdateAsync(Order order)
+    {
+        return DBMA.ExecStoreAsync("usp_Order_Update", new
+        {
+            _Id = order.Id.ToString(),
+            _OrderStatusId = order.OrderStatusId,
+            _PaymentStatus = order.PaymentStatus,
+            _ShippingCarrier = order.ShippingCarrier,
+            _ShippingServiceName = order.ShippingServiceName,
+            _TrackingNumber = order.TrackingNumber,
+            _ShippedAt = order.ShippedAt,
+            _DeliveredAt = order.DeliveredAt,
+            _CancelledAt = order.CancelledAt,
+            _CancelReason = order.CancelReason,
+            _SellerNote = order.SellerNote,
+            _LastUpdatedBy = order.LastUpdatedBy
+        });
+    }
+}
+

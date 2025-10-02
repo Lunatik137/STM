@@ -20,6 +20,16 @@ public class ProductRepository(DBMA dbm) :
         return DBMA.ExecStoreScalarAsync<int>("usp_Product_CountAll", new { Name = searchText, Status = status, Category_Id = categoryId, StockFilter = stockFilter });
     }
 
+    public Task<ErrorOr<Product?>> GetByIdAsync(Guid id)
+    {
+        return DBMA.GetOneAsync<Product>("usp_Product_GetById", new { Id = id.ToString() });
+    }
+
+    public Task<IEnumerable<Product>> GetProductsAsync(int pageSize, int currentPage, string textSearch)
+    {
+        throw new NotImplementedException();
+    }
+
     public async Task<ErrorOr<Product>> FindById(string v)
     {
         var result = await DBMA.GetOneAsync<Product>(
@@ -71,10 +81,6 @@ public class ProductRepository(DBMA dbm) :
          );
     }
 
-    public Task<IEnumerable<Product>> GetProductsAsync(int pageSize, int currentPage, string textSearch)
-    {
-        throw new NotImplementedException();
-    }
 
     public async Task<ErrorOr<string>> Upsert(Product product)
     {
