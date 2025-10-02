@@ -13,7 +13,10 @@ namespace STM.Application.Contracts.Product
         string? sortBy = null,
         string? order = null,
         ProductStatus? status = null,
-        int? stockFilter = null
+        int? stockFilter = null,
+        int? content_quantity = null,
+        int? issue = null,
+        int? isDeleted = null
         );
 
     public sealed record ProductVM(

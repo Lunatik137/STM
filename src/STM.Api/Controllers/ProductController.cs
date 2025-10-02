@@ -30,7 +30,7 @@ public class ProductController : ControllerBase
     /// admin sử dụng
     /// </summary>
     /// /// <param name="p">Trang hiện tại</param>
-    /// <param name="textSearch">Tìm theo tên sản phẩm</param>
+    /// <param name="textSearch">Tìm theo tên sản phẩm, SKU sản phẩm, Mã Sản phẩm</param>
     /// <param name="sortBy">
     /// Các giá trị hợp lệ:
     /// - ctime: ngày tạo  
@@ -40,12 +40,17 @@ public class ProductController : ControllerBase
     /// <param name="order">asc hoặc desc</param>
     ///<param name="status">1 = Active, 2 = Inactive, 3 = Pending, 4 = Draft, 5 = Violation, 6 = Hidden</param>
     ///<param name="stockFilter">null or 0 tất cả 1 hết hàng 2 sắp hết hàng</param>
+    ///<param name="content_quality"> null or 0 tất cả 1 cần cải thiện, 2 là đạt chuẩn</param>
+    ///<param name="issue"> null or 0 tất cả 1 sai thông tin sản phẩm, 2 hình ảnh, 3 thiếu thông tin quan trọng, 4 thông tin khác</param>
 
     [HttpGet("getAll")]
     [Authorize(Policy = Policies.EndpointAccess)]
     public async Task<Result> GetProductsAdmin(
         int p,
         ProductStatus status,
+        ContentQualityType content_quality,
+        IssueType issue,
+        IsDeleted isDeleted,
         //Guid? categoryId = null,
         //string? location = null,
         //int? minPrice = null,
@@ -54,8 +59,7 @@ public class ProductController : ControllerBase
         string? textSearch = null,
         string? sortBy = null,
         string? order = null,
-        int? stockFilter = null,
-        CancellationToken cancellationToken = default)
+        int? stockFilter = null)
     {
 
         int pageSize = 10;
@@ -67,9 +71,14 @@ public class ProductController : ControllerBase
             sortBy = "ctime";
         }
 
+        if (stockFilter != null && (stockFilter < 0 || stockFilter > 2))
+        {
+            stockFilter = 0;
+        }
+
         return (await _productService.GetAll(new GetListProductRequest(p, pageSize, textSearch,
             categoryId.ToString(), //, location, minPrice, maxPrice,
-            sortBy, order, status, stockFilter))).ToResult();
+            sortBy, order, status, stockFilter, (int?)content_quality, (int?)issue, (int?)isDeleted))).ToResult();
     }
 
     [HttpGet("getDetail")]

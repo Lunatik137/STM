@@ -26,6 +26,8 @@ public static class DependencyInjection
         services.AddScoped<IBannerService, BannerService>();
         services.AddScoped<INotificationService, NotificationService>();
         services.AddScoped<IAddressService, AddressService>();
+        services.AddScoped<IOrderService, OrderService>();
+        services.AddScoped<ICartService, CartService>();
         return services;
     }
 }

@@ -37,18 +37,20 @@ internal static class DependencyInjection
 
         services.AddKeyedScoped<IFunctionRepository, FunctionRepository>("original");
         services.AddScoped<IFunctionRepository, CachedFunctionRepository>();
-
-        
+      
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         
         services.AddScoped<IProductRepository, ProductRepository>();
         services.AddScoped<IProductAttributeRepository, ProductAttributeRepository>();
 
         services.AddScoped<IProductCategoryRepository, ProductCategoryRepository>();
+
         services.AddScoped<IBannerRepository, BannerRepository>();
         services.AddScoped<INotificationRepository, NotificationRepository>();
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IAddressRepository, AddressRepository>();
+        services.AddScoped<IOrderRepository, OrderRepository>();
+        services.AddScoped<ICartRepository, CartRepository>();
         return services;
     }
 }

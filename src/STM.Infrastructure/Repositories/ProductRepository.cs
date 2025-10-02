@@ -15,9 +15,9 @@ public class ProductRepository(DBMA dbm) :
     RepositoryBase<Product, Guid>(dbm, "products"),
     IProductRepository
 {
-    public Task<ErrorOr<int>> CountAll(string? searchText, int status, string? categoryId, int? stockFilter)
+    public Task<ErrorOr<int>> CountAll(string? searchText, int status, string? categoryId, int? stockFilter, int? content_quanlity, int? issue, int? isDeleted)
     {
-        return DBMA.ExecStoreScalarAsync<int>("usp_Product_CountAll", new { Name = searchText, Status = status, Category_Id = categoryId, StockFilter = stockFilter });
+        return DBMA.ExecStoreScalarAsync<int>("usp_Product_CountAll", new { Name = searchText, Status = status, Category_Id = categoryId, StockFilter = stockFilter, Content_quanlity = content_quanlity, Issue = issue, IsDeleted = isDeleted });
     }
 
     public async Task<ErrorOr<Product>> FindById(string v)
@@ -35,7 +35,7 @@ public class ProductRepository(DBMA dbm) :
 
     public Task<ErrorOr<List<Product>>> GetAll(int pageNumber, int pageSize, string? searchText,
         string? categoryId, //string? location, int? minPrice, int? maxPrice,
-        string? sortBy, string? order, int status, int? stockFilter)
+        string? sortBy, string? order, int status, int? stockFilter, int? content_quanlity, int? issue, int? isDeleted)
     {
         if (order != null)
         {
@@ -65,10 +65,18 @@ public class ProductRepository(DBMA dbm) :
                  SortBy = sortBy,
                  Order = order,
                  Status = status,
-                 StockFilter = stockFilter
+                 StockFilter = stockFilter,
+                 Content_quanlity = content_quanlity,
+                 Issue = issue,
+                 IsDeleted = isDeleted
 
              }
          );
+    }
+
+    public Task<ErrorOr<Product?>> GetByIdAsync(Guid id)
+    {
+        throw new NotImplementedException();
     }
 
     public Task<IEnumerable<Product>> GetProductsAsync(int pageSize, int currentPage, string textSearch)

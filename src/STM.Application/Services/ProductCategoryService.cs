@@ -22,8 +22,8 @@ namespace STM.Application.Services
         Task<ErrorOr<Success>> Update(UpdateProductCategoryRequest request);
         Task<ErrorOr<Success>> Delete(Guid id);
         Task<ErrorOr<List<LookupVm>>> GetCombobox();
-        Task<ErrorOr<List<ProductCategoryVm>>> GetByParentId(Guid parentId);
         Task<ErrorOr<List<ProductCategoryVm>>> GetListParent(string? name);
+        Task<ErrorOr<List<ProductCategoryTreeVm>>> GetTree();
     }
 
     public class ProductCategoryService : IProductCategoryService
@@ -41,10 +41,10 @@ namespace STM.Application.Services
 
         public async Task<ErrorOr<PaginatedListWithPermissions<ProductCategoryVm>>> GetAll(GetAllProductCategoryRequest request)
         {
-            var result = await _repository.GetAll(request.PageNumber, request.PageSize, request.SearchText, request.Level);
+            var result = await _repository.GetAll(request.PageNumber, request.PageSize, request.SearchText, request.Level, request.ParentId);
             if (result.IsError) return result.Errors;
 
-            var count = await _repository.CountAll(request.SearchText, request.Level);
+            var count = await _repository.CountAll(request.SearchText, request.Level, request.ParentId);
             if (count.IsError) return count.Errors;
 
             var buttonShow = new Dictionary<string, bool>
@@ -124,18 +124,6 @@ namespace STM.Application.Services
             return (response, buttonShow);
         }
 
-        public async Task<ErrorOr<List<ProductCategoryVm>>> GetByParentId(Guid parentId)
-        {
-            var result = await _repository.GetByParentId(parentId);
-            if (result.IsError)
-                return result.Errors;
-
-            var list = result.Value
-                .Select(x => new ProductCategoryVm(x.Id, x.Name, x.Description, x.Image, x.Level, x.HasChild))
-                .ToList();
-
-            return list;
-        }
 
         public async Task<ErrorOr<List<ProductCategoryVm>>> GetListParent(string? name)
         {
@@ -195,5 +183,46 @@ namespace STM.Application.Services
         {
             return _repository.GetCombobox();
         }
+
+        public async Task<ErrorOr<List<ProductCategoryTreeVm>>> GetTree()
+        {
+            var result = await _repository.GetTree();
+            if (result.IsError)
+                return result.Errors;
+
+            // Map từ entity sang VM
+            var list = result.Value
+                .Select(x => new ProductCategoryTreeVm(
+                    x.Id,
+                    x.ParentId,
+                    x.Name,
+                    x.Description,
+                    x.Image,
+                    x.Level,
+                    x.HasChild,
+                    new List<ProductCategoryTreeVm>()
+                ))
+                .ToList();
+
+            // Build tree từ list
+            var lookup = list.ToDictionary(c => c.Id, c => c);
+            var tree = new List<ProductCategoryTreeVm>();
+
+
+            foreach (var category in list)
+            {
+                if (category.ParentId == null)
+                {
+                    tree.Add(category);
+                }
+                else if (lookup.TryGetValue(category.ParentId.Value, out var parent))
+                {
+                    parent.Children.Add(category);
+                }
+            }
+
+            return tree;
+        }
+
     }
 }

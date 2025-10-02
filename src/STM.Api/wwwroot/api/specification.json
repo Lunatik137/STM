@@ -994,6 +994,146 @@
         }
       }
     },
+    "/api/cart": {
+      "get": {
+        "tags": [
+          "Cart"
+        ],
+        "summary": "Lấy giỏ hàng hiện tại",
+        "operationId": "Cart_GetCart",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cart/add": {
+      "post": {
+        "tags": [
+          "Cart"
+        ],
+        "summary": "Thêm sản phẩm vào giỏ hàng",
+        "operationId": "Cart_AddToCart",
+        "requestBody": {
+          "x-name": "request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddToCartRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cart/update": {
+      "put": {
+        "tags": [
+          "Cart"
+        ],
+        "summary": "Cập nhật số lượng sản phẩm trong giỏ",
+        "operationId": "Cart_UpdateCartItem",
+        "requestBody": {
+          "x-name": "request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCartItemRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cart/remove": {
+      "delete": {
+        "tags": [
+          "Cart"
+        ],
+        "summary": "Xóa sản phẩm khỏi giỏ hàng",
+        "operationId": "Cart_RemoveFromCart",
+        "parameters": [
+          {
+            "name": "cartItemId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cart/clear": {
+      "delete": {
+        "tags": [
+          "Cart"
+        ],
+        "summary": "Xóa toàn bộ giỏ hàng",
+        "operationId": "Cart_ClearCart",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/departments/getList": {
       "get": {
         "tags": [
@@ -1831,6 +1971,302 @@
         ]
       }
     },
+    "/api/orders/getList": {
+      "get": {
+        "tags": [
+          "Order"
+        ],
+        "summary": "Lấy danh sách đơn hàng",
+        "operationId": "Order_GetList",
+        "parameters": [
+          {
+            "name": "PageNumber",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "x-position": 1
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "x-position": 2
+          },
+          {
+            "name": "SearchText",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 3
+          },
+          {
+            "name": "ShopId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 4
+          },
+          {
+            "name": "OrderStatusId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "nullable": true
+            },
+            "x-position": 5
+          },
+          {
+            "name": "PaymentStatus",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 6
+          },
+          {
+            "name": "FromDate",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "nullable": true
+            },
+            "x-position": 7
+          },
+          {
+            "name": "ToDate",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "nullable": true
+            },
+            "x-position": 8
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/orders/getDetail": {
+      "get": {
+        "tags": [
+          "Order"
+        ],
+        "summary": "Lấy chi tiết đơn hàng",
+        "operationId": "Order_GetDetail",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/orders/create": {
+      "post": {
+        "tags": [
+          "Order"
+        ],
+        "summary": "Tạo đơn hàng mới",
+        "operationId": "Order_Create",
+        "requestBody": {
+          "x-name": "request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOrderRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/orders/updateStatus": {
+      "put": {
+        "tags": [
+          "Order"
+        ],
+        "summary": "Cập nhật trạng thái đơn hàng",
+        "operationId": "Order_UpdateStatus",
+        "requestBody": {
+          "x-name": "request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateOrderStatusRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/orders/updatePaymentStatus": {
+      "put": {
+        "tags": [
+          "Order"
+        ],
+        "summary": "Cập nhật trạng thái thanh toán",
+        "operationId": "Order_UpdatePaymentStatus",
+        "requestBody": {
+          "x-name": "request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePaymentStatusRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/orders/updateShipping": {
+      "put": {
+        "tags": [
+          "Order"
+        ],
+        "summary": "Cập nhật thông tin vận chuyển",
+        "operationId": "Order_UpdateShipping",
+        "requestBody": {
+          "x-name": "request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateShippingInfoRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/orders/cancel": {
+      "post": {
+        "tags": [
+          "Order"
+        ],
+        "summary": "Hủy đơn hàng",
+        "operationId": "Order_Cancel",
+        "requestBody": {
+          "x-name": "request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelOrderRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/positions/getList": {
       "get": {
         "tags": [
@@ -2098,6 +2534,16 @@
               "nullable": true
             },
             "x-position": 4
+          },
+          {
+            "name": "parentId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 5
           }
         ],
         "responses": {
@@ -2161,37 +2607,6 @@
           "ProductCategory"
         ],
         "operationId": "ProductCategory_GetComboBox",
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Result"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/productcategories/getByParentId": {
-      "get": {
-        "tags": [
-          "ProductCategory"
-        ],
-        "operationId": "ProductCategory_GetByParentId",
-        "parameters": [
-          {
-            "name": "parentId",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "guid"
-            },
-            "x-position": 1
-          }
-        ],
         "responses": {
           "200": {
             "description": "",
@@ -2347,6 +2762,26 @@
         ]
       }
     },
+    "/api/productcategories/getTree": {
+      "get": {
+        "tags": [
+          "ProductCategory"
+        ],
+        "operationId": "ProductCategory_GetTree",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/products/getAll": {
       "get": {
         "tags": [
@@ -2375,6 +2810,32 @@
             "x-position": 2
           },
           {
+            "name": "content_quality",
+            "in": "query",
+            "description": "null or 0 tất cả 1 cần cải thiện, 2 là đạt chuẩn",
+            "schema": {
+              "$ref": "#/components/schemas/ContentQualityType"
+            },
+            "x-position": 3
+          },
+          {
+            "name": "issue",
+            "in": "query",
+            "description": "null or 0 tất cả 1 sai thông tin sản phẩm, 2 hình ảnh, 3 thiếu thông tin quan trọng, 4 thông tin khác",
+            "schema": {
+              "$ref": "#/components/schemas/IssueType"
+            },
+            "x-position": 4
+          },
+          {
+            "name": "isDeleted",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/IsDeleted"
+            },
+            "x-position": 5
+          },
+          {
             "name": "categoryId",
             "in": "query",
             "schema": {
@@ -2382,17 +2843,17 @@
               "format": "guid",
               "nullable": true
             },
-            "x-position": 3
+            "x-position": 6
           },
           {
             "name": "textSearch",
             "in": "query",
-            "description": "Tìm theo tên sản phẩm",
+            "description": "Tìm theo tên sản phẩm, SKU sản phẩm, Mã Sản phẩm",
             "schema": {
               "type": "string",
               "nullable": true
             },
-            "x-position": 4
+            "x-position": 7
           },
           {
             "name": "sortBy",
@@ -2402,7 +2863,7 @@
               "type": "string",
               "nullable": true
             },
-            "x-position": 5
+            "x-position": 8
           },
           {
             "name": "order",
@@ -2412,7 +2873,7 @@
               "type": "string",
               "nullable": true
             },
-            "x-position": 6
+            "x-position": 9
           },
           {
             "name": "stockFilter",
@@ -2423,7 +2884,7 @@
               "format": "int32",
               "nullable": true
             },
-            "x-position": 7
+            "x-position": 10
           }
         ],
         "responses": {
@@ -3523,6 +3984,34 @@
           }
         }
       },
+      "AddToCartRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "productId": {
+            "type": "string",
+            "format": "guid"
+          },
+          "quantity": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "UpdateCartItemRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "cartItemId": {
+            "type": "string",
+            "format": "guid"
+          },
+          "quantity": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "UpsertDepartmentRequest": {
         "type": "object",
         "additionalProperties": false,
@@ -3650,6 +4139,174 @@
           }
         }
       },
+      "CreateOrderRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "shopId": {
+            "type": "string",
+            "format": "guid"
+          },
+          "customerId": {
+            "type": "string",
+            "format": "guid",
+            "nullable": true
+          },
+          "buyerName": {
+            "type": "string"
+          },
+          "buyerPhone": {
+            "type": "string"
+          },
+          "buyerEmail": {
+            "type": "string",
+            "nullable": true
+          },
+          "buyerNote": {
+            "type": "string",
+            "nullable": true
+          },
+          "shippingName": {
+            "type": "string"
+          },
+          "shippingPhone": {
+            "type": "string"
+          },
+          "shippingAddress": {
+            "type": "string"
+          },
+          "shippingWard": {
+            "type": "string",
+            "nullable": true
+          },
+          "shippingDistrict": {
+            "type": "string",
+            "nullable": true
+          },
+          "shippingProvince": {
+            "type": "string",
+            "nullable": true
+          },
+          "paymentMethodId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "shippingCarrier": {
+            "type": "string",
+            "nullable": true
+          },
+          "shippingServiceName": {
+            "type": "string",
+            "nullable": true
+          },
+          "shippingFee": {
+            "type": "number",
+            "format": "decimal"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreateOrderItemRequest"
+            }
+          },
+          "voucherDiscount": {
+            "type": "number",
+            "format": "decimal"
+          },
+          "platformVoucherDiscount": {
+            "type": "number",
+            "format": "decimal"
+          }
+        }
+      },
+      "CreateOrderItemRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "productId": {
+            "type": "string",
+            "format": "guid"
+          },
+          "quantity": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "unitPrice": {
+            "type": "number",
+            "format": "decimal"
+          },
+          "discountAmount": {
+            "type": "number",
+            "format": "decimal"
+          }
+        }
+      },
+      "UpdateOrderStatusRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "format": "guid"
+          },
+          "newStatusId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "UpdatePaymentStatusRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "format": "guid"
+          },
+          "newStatus": {
+            "type": "string"
+          }
+        }
+      },
+      "UpdateShippingInfoRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "format": "guid"
+          },
+          "trackingNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "shippingCarrier": {
+            "type": "string",
+            "nullable": true
+          },
+          "shippingServiceName": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "CancelOrderRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "format": "guid"
+          },
+          "cancelReason": {
+            "type": "string"
+          }
+        }
+      },
       "CreatePositionRequest": {
         "type": "object",
         "additionalProperties": false,
@@ -3772,6 +4429,44 @@
           4,
           5,
           6
+        ]
+      },
+      "ContentQualityType": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "Needs_improvement",
+          "Meets_standards"
+        ],
+        "enum": [
+          1,
+          2
+        ]
+      },
+      "IssueType": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "Incorrect_product_information",
+          "Images",
+          "Missing_important_information",
+          "Other_information"
+        ],
+        "enum": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "IsDeleted": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "IsDeleted"
+        ],
+        "enum": [
+          1
         ]
       },
       "CreateProductRequest": {

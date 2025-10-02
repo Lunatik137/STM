@@ -135,10 +135,10 @@ public class ProductService : IProductService
     {
         var productsResult = await _productRepository.GetAll(request.PageNumber, request.PageSize, request.SearchText,
             request.categoryId, // request.location , request.minPrice, request.maxPrice,
-            request.sortBy, request.order, (int)request.status!, request.stockFilter);
+            request.sortBy, request.order, (int)request.status!, request.stockFilter, request.content_quantity, request.issue, request.isDeleted);
         if (productsResult.IsError) return productsResult.Errors;
 
-        var countResult = await _productRepository.CountAll(request.SearchText, (int)request.status!, request.categoryId, request.stockFilter);
+        var countResult = await _productRepository.CountAll(request.SearchText, (int)request.status!, request.categoryId, request.stockFilter, request.content_quantity, request.issue, request.isDeleted);
         if (countResult.IsError) return countResult.Errors;
 
 
@@ -183,10 +183,10 @@ public class ProductService : IProductService
     {
         var productsResult = await _productRepository.GetAll(request.PageNumber, request.PageSize, request.SearchText,
             request.categoryId, // request.location , request.minPrice, request.maxPrice,
-            request.sortBy, request.order, (int)request.status!, request.stockFilter);
+            request.sortBy, request.order, (int)request.status!, request.stockFilter, request.content_quantity, request.issue, request.isDeleted);
         if (productsResult.IsError) return productsResult.Errors;
 
-        var countResult = await _productRepository.CountAll(request.SearchText, (int)request.status!, request.categoryId, request.stockFilter);
+        var countResult = await _productRepository.CountAll(request.SearchText, (int)request.status!, request.categoryId, request.stockFilter, request.content_quantity, request.issue, request.isDeleted);
         if (countResult.IsError) return countResult.Errors;
 
 
