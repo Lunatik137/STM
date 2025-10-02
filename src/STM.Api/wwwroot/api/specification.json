@@ -1896,6 +1896,16 @@
               "nullable": true
             },
             "x-position": 4
+          },
+          {
+            "name": "parentId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 5
           }
         ],
         "responses": {
@@ -1959,37 +1969,6 @@
           "ProductCategory"
         ],
         "operationId": "ProductCategory_GetComboBox",
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Result"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/productcategories/getByParentId": {
-      "get": {
-        "tags": [
-          "ProductCategory"
-        ],
-        "operationId": "ProductCategory_GetByParentId",
-        "parameters": [
-          {
-            "name": "parentId",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "guid"
-            },
-            "x-position": 1
-          }
-        ],
         "responses": {
           "200": {
             "description": "",
@@ -2143,6 +2122,26 @@
             "Bearer": []
           }
         ]
+      }
+    },
+    "/api/productcategories/getTree": {
+      "get": {
+        "tags": [
+          "ProductCategory"
+        ],
+        "operationId": "ProductCategory_GetTree",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/products/getAll": {

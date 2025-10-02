@@ -24,9 +24,9 @@ namespace STM.Api.Controllers
 
         [HttpGet("getList")]
         [Authorize(Policy = Policies.EndpointAccess)]
-        public async Task<Result> GetListAsync(int pageNumber = 1, int pageSize = 10, string? searchText = null, int? level = null)
+        public async Task<Result> GetListAsync(int pageNumber = 1, int pageSize = 10, string? searchText = null, int? level = null, Guid? parentId = null)
         {
-            return (await _service.GetAll(new GetAllProductCategoryRequest(pageNumber, pageSize, searchText, level))).ToResult();
+            return (await _service.GetAll(new GetAllProductCategoryRequest(pageNumber, pageSize, searchText, level, parentId))).ToResult();
         }
 
         [HttpGet("getDetail")]
@@ -50,15 +50,6 @@ namespace STM.Api.Controllers
             return (await _service.GetCombobox()).ToResult();
         }
 
-        [HttpGet("getByParentId")]
-        [AllowAnonymous]
-        public async Task<Result> GetByParentIdAsync(Guid parentId)
-        {
-            var result = await _service.GetByParentId(parentId);
-            return result.Match(
-                value => value.ToResultOk(),
-                errors => errors.ToResultError());
-        }
 
         [HttpGet("getListParent")]
         [AllowAnonymous]
@@ -109,5 +100,17 @@ namespace STM.Api.Controllers
                 _ => "Xoá danh mục thành công".ToResultOk(),
                 errors => errors.ToResultError());
         }
+
+        [HttpGet("getTree")]
+        [AllowAnonymous]
+        public async Task<Result> GetTreeAsync()
+        {
+            var result = await _service.GetTree();
+            return result.Match(
+                tree => tree.ToResultOk(),
+                errors => errors.ToResultError()
+            );
+        }
+
     }
 }
