@@ -40,6 +40,7 @@ namespace STM.Application.Contracts.Product
         string? Violation_type,
         DateTime? Violation_time,
         DateTime LastUpdateAt,
+        string? Recomment,
         Dictionary<string, bool> ButtonShow
         );
     public sealed record ProductUserVM(
@@ -64,6 +65,9 @@ namespace STM.Application.Contracts.Product
         Guid? CategoryId,
         string CategoryName,
         string Thumbnail,
+        int SalesCount,
+        double Rating,
+        int NumberComment,
         ProductStatus Status,
         IEnumerable<string> Images,
         IEnumerable<ProductAttributeResponse> Attributes,

@@ -13,4 +13,5 @@ public sealed class ProductCategory : AuditableEntity<Guid>
     public int? Level { get; set; }
     public bool HasChild { get; set; }
     public bool IsDeleted { get; set; }
+    public bool Active { get; set; }
 }

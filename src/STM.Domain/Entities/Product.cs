@@ -33,6 +33,11 @@ public sealed class Product : AuditableEntity<Guid>
 
     public int SalesCount { get; set; }
     public int Stock_remain { get; set; }
+    public string? Recomment { get; set; }
+
+    public Double  Rating { get; set; }
+
+    public int  Number_comment { get; set; }
 }
 
 public enum ProductStatus

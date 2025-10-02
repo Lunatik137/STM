@@ -69,5 +69,7 @@ namespace STM.Application.Contracts.Product
         public Guid? AttributeId { get; set; }
 
         public string Value { get; set; } = null!;
+
+        public string Name { get; set; } = null!;
     }
 }
