@@ -22,7 +22,7 @@ public class ProductCategoryRepository(DBMA dbm) :
         return DBM.BulkMerge( productCategories.ToDataTable(), "product_categories");
     }
 
-    public Task<ErrorOr<List<ProductCategory>>> GetAll(int pageNumber, int pageSize, string? searchText, int? level)
+    public Task<ErrorOr<List<ProductCategory>>> GetAll(int pageNumber, int pageSize, string? searchText, int? level, Guid? parentId)
     {
         return DBMA.GetListAsync<ProductCategory>(
             "usp_ProductCategory_GetAll",
@@ -31,16 +31,17 @@ public class ProductCategoryRepository(DBMA dbm) :
                 PageNumber = pageNumber,
                 PageSize = pageSize,
                 Name = searchText,
-                Level = level
+                Level = level,
+                ParentId = parentId
             }
         );
     }
 
-    public Task<ErrorOr<int>> CountAll(string? searchText, int? level)
+    public Task<ErrorOr<int>> CountAll(string? searchText, int? level, Guid? parentId)
     {
         return DBMA.ExecStoreScalarAsync<int>(
             "usp_ProductCategory_CountAll",
-            new { Name = searchText, Level = level }
+            new { Name = searchText, Level = level, ParentId = parentId }
         );
     }
 
@@ -85,14 +86,6 @@ public class ProductCategoryRepository(DBMA dbm) :
     }
 
 
-    public Task<ErrorOr<List<ProductCategory>>> GetByParentId(Guid parentId)
-    {
-        return DBMA.GetListAsync<ProductCategory>(
-            "usp_ProductCategory_GetByParentId",
-            new { ParentId = parentId }
-        );
-    }
-
     public Task<ErrorOr<List<ProductCategory>>> GetListParent(string? name)
     {
         return DBMA.GetListAsync<ProductCategory>(
@@ -100,4 +93,11 @@ public class ProductCategoryRepository(DBMA dbm) :
             new { Name = name }
         );
     }
+    public Task<ErrorOr<List<ProductCategory>>> GetTree()
+    {
+        return DBMA.GetListAsync<ProductCategory>(
+            "usp_ProductCategory_GetTree"
+        );
+    }
+
 }
