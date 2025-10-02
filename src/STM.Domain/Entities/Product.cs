@@ -24,7 +24,7 @@ public sealed class Product : AuditableEntity<Guid>
 
     public string? Violation_type { get; set; }
 
-  
+
     public string? Content_quality { get; set; }
     public string? Wrong_info { get; set; }
     public string? Image_issue { get; set; }
@@ -44,3 +44,23 @@ public enum ProductStatus
     Violation = 5,
     Hidden = 6
 }
+
+public enum ContentQualityType
+{
+    Needs_improvement = 1,
+    Meets_standards = 2
+}
+public enum IssueType
+{
+    Incorrect_product_information = 1,
+    Images = 2,
+    Missing_important_information = 3,
+    Other_information = 4
+}
+
+public enum IsDeleted
+{
+    IsDeleted = 1
+}
+
+
