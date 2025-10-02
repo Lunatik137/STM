@@ -247,7 +247,7 @@ public class ProductController : ControllerBase
 
     public async Task<Result> GetDetail(Guid id, CancellationToken cancellationToken = default)
     {
-        var result = await _productService.GetDetails(id);
+        var result = await _productService.GetDetailsForGuest(id);
         if (result.Value.Item1 != null && result.Value.Item1.Status != ProductStatus.Active) return "Sản phảm không tồn tại hoặc đã bị ẩn".ToMessageForUser().AsResultError();
         return result.Match(
             value =>
