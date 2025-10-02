@@ -393,6 +393,9 @@ public class ProductService : IProductService
             product.Category_Id,
             result2.Value!.Name,
             product.Thumbnail,
+            product.SalesCount,
+            product.Rating,
+            product.Number_comment,
             product.Status,
             images.Select(p => p.Url),
            attributes.Value.Select(p => new ProductAttributeResponse
@@ -451,6 +454,9 @@ public class ProductService : IProductService
             product.Category_Id,
             result2.Value!.Name,
             product.Thumbnail,
+            product.SalesCount,
+            product.Rating,
+            product.Number_comment,
             product.Status,
             images.Select(p => p.Url),
            attributes.Value.Select(p => new ProductAttributeResponse
