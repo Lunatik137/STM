@@ -25,6 +25,7 @@ public static class DependencyInjection
         services.AddScoped<IAttributeValueService, AttributeValueService>();
         services.AddScoped<IBannerService, BannerService>();
         services.AddScoped<INotificationService, NotificationService>();
+        services.AddScoped<IAddressService, AddressService>();
         return services;
     }
 }
