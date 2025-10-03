@@ -4,7 +4,7 @@ namespace STM.Application.Contracts.ProductComment
 {
     public sealed record ProductCommentVm(
         Guid Id,
-        Guid Product_Id,
+        Guid ProductId,
         string Content,
         int Rating,
         DateTime LastUpdatedAt,
