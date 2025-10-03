@@ -10,6 +10,7 @@ using STM.Application.Common.Interfaces;
 using STM.Application.Common.Repositories;
 using STM.Application.Contracts.Position;
 using STM.Application.Contracts.Product;
+using STM.Application.Contracts.ProductComment;
 using STM.Application.Contracts.Shop;
 using STM.Domain.Constant;
 using STM.Domain.Entities;
@@ -32,6 +33,7 @@ public interface IProductService
     Task<ErrorOr<(ProductDetailVM, Dictionary<string, bool>)>> GetDetailsForGuest(Guid id);
     Task<ErrorOr<(Success, CreateProductResponse)>> SaveDraftAsync(CreateProductRequest request);
     Task<ErrorOr<string>> ChangeStatus(Guid productId, int v, string? text);
+    Task<ErrorOr<List<ProductCommentVm>>> GetAllCommentOfProduct(Guid id, int p, int pageSize, int? ratingstar, int? commentType);
 }
 
 public class ProductService : IProductService
@@ -43,6 +45,7 @@ public class ProductService : IProductService
     private readonly IRoleService _roleService;
     private readonly IProductCategoryRepository _productCategoryRepository;
     private readonly IShopService _shopService;
+    private readonly IUserService _userService;
 
     public ProductService(
         IProductRepository productRepository,
@@ -52,7 +55,8 @@ public class ProductService : IProductService
 ,
         IRoleService roleService,
         IProductCategoryRepository categoryRepository,
-        IShopService shopService
+        IShopService shopService,
+        IUserService userService
         )
     {
         _productRepository = productRepository;
@@ -62,7 +66,7 @@ public class ProductService : IProductService
         _roleService = roleService;
         _productCategoryRepository = categoryRepository;
         _shopService = shopService;
-
+        _userService = userService;
     }
 
     public Task CreateAsync(Product product, CancellationToken cancellationToken = default)
@@ -502,4 +506,41 @@ public class ProductService : IProductService
 
     }
 
+    public async Task<ErrorOr<List<ProductCommentVm>>> GetAllCommentOfProduct(Guid productId, int p, int pageSize, int? ratingstar, int? commentType)
+    {
+        var result = await _productRepository.FindById(productId.ToString());
+        if (result.IsError) return result.Errors;
+        Product product = result.Value!;
+        if (product is null || product.IsDeleted) return Error.NotFound("Không tìm thấy sản phầm".ToUserError());
+
+        var commentsResult = await _productRepository.GetAllCommentOfProduct(productId.ToString(), p, pageSize, ratingstar, commentType);
+        if (commentsResult.IsError) return commentsResult.Errors;
+        List<ProductCommentVm> response = new List<ProductCommentVm>();
+
+        for (int i = 0; i < commentsResult.Value.Count; i++)
+        {
+            var comment = commentsResult.Value[i];
+            string msg = _fileManager.FindFiles([comment.Id.ToString()], out var images);
+            if (!string.IsNullOrEmpty(msg)) return Error.Failure(description: msg).ToErrorOr<List<ProductCommentVm>>();
+
+            string msg2 = _userService.GetDetail(comment.User_Id, out var user);
+            if (!string.IsNullOrEmpty(msg2)) return Error.Failure(description: msg2).ToErrorOr<List<ProductCommentVm>>();
+
+            response.Add(new ProductCommentVm(
+                    comment.Id,
+                    comment.Product_Id,
+                    comment.Content,
+                    comment.Rating,
+                    comment.LastUpdatedAt,
+                    new UserCommentVM(user.Id, user.FullName!, user.Avatar),
+                    images.Select(p => p.Url).ToList()
+                    ));
+
+
+        }
+
+        return response;
+
+
+    }
 }

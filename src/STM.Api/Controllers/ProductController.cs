@@ -262,5 +262,23 @@ public class ProductController : ControllerBase
     }
 
 
+    /// <summary>
+    /// getall comment of product
+    /// <param name="ratingstar">so sao</param>
+    /// <param name="commentType">1 co binh luan hay 2 co hinh anh</param>
+    /// </summary>
+
+    [HttpGet("{id}/comments")]
+    public async Task<Result> GetAllCommentOfProductAsync(Guid id, int p, int? ratingstar, int? commentType)
+    {
+        if (p <= 0) p = 1;
+        int pageSize = 10;
+        var result = await _productService.GetAllCommentOfProduct(id, p, pageSize, ratingstar, commentType);
+        return result.Match(
+           value => value.ToResultOk(),
+           errors => errors.ToResultError()
+           );
+    }
+
 
 }
