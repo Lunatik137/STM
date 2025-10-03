@@ -17,6 +17,7 @@ public interface IUnitOfWork : IDisposable
     IProductRepository Products { get; }
     IProductAttributeRepository ProductAttributes { get; }
     IAttributeValueRepository AttributeValues { get; }
+    IProductCategoryRepository ProductCategories { get; }
     Task Begin();
     Task Commit();
     Task Rollback();
