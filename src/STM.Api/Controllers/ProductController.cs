@@ -247,7 +247,7 @@ public class ProductController : ControllerBase
 
     public async Task<Result> GetDetail(Guid id, CancellationToken cancellationToken = default)
     {
-        var result = await _productService.GetDetails(id);
+        var result = await _productService.GetDetailsForGuest(id);
         if (result.Value.Item1 != null && result.Value.Item1.Status != ProductStatus.Active) return "Sản phảm không tồn tại hoặc đã bị ẩn".ToMessageForUser().AsResultError();
         return result.Match(
             value =>
@@ -261,6 +261,24 @@ public class ProductController : ControllerBase
 
     }
 
+
+    /// <summary>
+    /// getall comment of product
+    /// <param name="ratingstar">so sao</param>
+    /// <param name="commentType">1 co binh luan hay 2 co hinh anh</param>
+    /// </summary>
+
+    [HttpGet("{id}/comments")]
+    public async Task<Result> GetAllCommentOfProductAsync(Guid id, int p, int? ratingstar, int? commentType)
+    {
+        if (p <= 0) p = 1;
+        int pageSize = 10;
+        var result = await _productService.GetAllCommentOfProduct(id, p, pageSize, ratingstar, commentType);
+        return result.Match(
+           value => value.ToResultOk(),
+           errors => errors.ToResultError()
+           );
+    }
 
 
 }

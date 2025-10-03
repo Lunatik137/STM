@@ -1,6 +1,8 @@
 using BSS;
 using BSSA.Common.Data;
 using ErrorOr;
+using MailKit.Search;
+using NPOI.POIFS.Properties;
 using STM.Application.Common.Contracts;
 using STM.Application.Common.Repositories;
 using STM.Domain.Entities;
@@ -12,14 +14,17 @@ public class ProductCategoryRepository(DBMA dbm) :
     RepositoryBase<ProductCategory, Guid>(dbm, "product_categories"),
     IProductCategoryRepository
 {
-    public string Upsert(ProductCategory productCategory)
+    public async Task<ErrorOr<string>> Upsert(ProductCategory productCategory)
     {
-        return UpsertRange([productCategory]);
+        return await Upsert([productCategory]);
     }
 
-    public string UpsertRange(List<ProductCategory> productCategories)
+    public async Task<ErrorOr<string>> Upsert(List<ProductCategory> productCategories)
     {
-        return DBM.BulkMerge( productCategories.ToDataTable(), "product_categories");
+
+        var result = await dbm.BulkMergeAsync(productCategories.ToDataTable(), "product_categories");
+        if (result.IsError) return result.Errors;
+        return "";
     }
 
     public Task<ErrorOr<List<ProductCategory>>> GetAll(int pageNumber, int pageSize, string? searchText, int? level, Guid? parentId)
@@ -45,12 +50,14 @@ public class ProductCategoryRepository(DBMA dbm) :
         );
     }
 
-    public Task<ErrorOr<ProductCategory?>> GetById(Guid id)
+    public async Task<ErrorOr<ProductCategory?>> GetById(Guid id)
     {
-        return DBMA.GetOneAsync<ProductCategory>(
+        var result = await DBMA.GetOneAsync<ProductCategory>(
             "usp_ProductCategory_GetById",
             new { Id = id }
         );
+        if (result.IsError) return result.Errors;
+        return result.Value;
     }
 
     public Task Create(ProductCategory category)
@@ -93,10 +100,14 @@ public class ProductCategoryRepository(DBMA dbm) :
             new { Name = name }
         );
     }
-    public Task<ErrorOr<List<ProductCategory>>> GetTree()
+    public Task<ErrorOr<List<ProductCategory>>> GetTree(int pageNumber, int pageSize)
     {
         return DBMA.GetListAsync<ProductCategory>(
-            "usp_ProductCategory_GetTree"
+            "usp_ProductCategory_GetTree", new
+            {
+                PageNumber = pageNumber,
+                PageSize = pageSize
+            }
         );
     }
 

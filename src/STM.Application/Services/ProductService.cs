@@ -10,6 +10,8 @@ using STM.Application.Common.Interfaces;
 using STM.Application.Common.Repositories;
 using STM.Application.Contracts.Position;
 using STM.Application.Contracts.Product;
+using STM.Application.Contracts.ProductComment;
+using STM.Application.Contracts.Shop;
 using STM.Domain.Constant;
 using STM.Domain.Entities;
 using System.Linq;
@@ -28,8 +30,10 @@ public interface IProductService
     Task<ErrorOr<PaginatedListWithPermissions<ProductVM>>> GetAll(GetListProductRequest getListProductRequest);
     Task<ErrorOr<PaginatedListWithPermissions<ProductUserVM>>> GetAllForGuest(GetListProductRequest getListProductRequest);
     Task<ErrorOr<(ProductDetailVM, Dictionary<string, bool>)>> GetDetails(Guid id);
+    Task<ErrorOr<(ProductDetailVM, Dictionary<string, bool>)>> GetDetailsForGuest(Guid id);
     Task<ErrorOr<(Success, CreateProductResponse)>> SaveDraftAsync(CreateProductRequest request);
     Task<ErrorOr<string>> ChangeStatus(Guid productId, int v, string? text);
+    Task<ErrorOr<List<ProductCommentVm>>> GetAllCommentOfProduct(Guid id, int p, int pageSize, int? ratingstar, int? commentType);
 }
 
 public class ProductService : IProductService
@@ -40,6 +44,8 @@ public class ProductService : IProductService
     private readonly IUnitOfWork _unitOfWork;
     private readonly IRoleService _roleService;
     private readonly IProductCategoryRepository _productCategoryRepository;
+    private readonly IShopService _shopService;
+    private readonly IUserService _userService;
 
     public ProductService(
         IProductRepository productRepository,
@@ -48,7 +54,9 @@ public class ProductService : IProductService
         IUnitOfWork unitOfWorkAsync
 ,
         IRoleService roleService,
-        IProductCategoryRepository categoryRepository
+        IProductCategoryRepository categoryRepository,
+        IShopService shopService,
+        IUserService userService
         )
     {
         _productRepository = productRepository;
@@ -57,7 +65,8 @@ public class ProductService : IProductService
         _unitOfWork = unitOfWorkAsync;
         _roleService = roleService;
         _productCategoryRepository = categoryRepository;
-
+        _shopService = shopService;
+        _userService = userService;
     }
 
     public Task CreateAsync(Product product, CancellationToken cancellationToken = default)
@@ -173,7 +182,7 @@ public class ProductService : IProductService
         };
         var response = new PaginatedListWithPermissions<ProductVM>(
             countResult.Value,
-            productsResult.Value.Select(p => new ProductVM(p.Id, p.Name, p.Description, p.Price, p.Stock, p.Sku, p.Category_Id, p.Thumbnail, p.Status, p.Content_quality, p.Wrong_info, p.Image_issue, p.Missing_info, p.Other_issue, p.SalesCount, p.Stock_remain, p.Violation_note, p.Violation_type, p.Violation_time, p.LastUpdatedAt, buttonShow)).ToList()
+            productsResult.Value.Select(p => new ProductVM(p.Id, p.Name, p.Description, p.Price, p.Stock, p.Sku, p.Category_Id, p.Thumbnail, p.Status, p.Content_quality, p.Wrong_info, p.Image_issue, p.Missing_info, p.Other_issue, p.SalesCount, p.Stock_remain, p.Violation_note, p.Violation_type, p.Violation_time, p.LastUpdatedAt, p.Recomment, buttonShow)).ToList()
             , buttonShow
             );
         return response;
@@ -376,9 +385,8 @@ public class ProductService : IProductService
         string msg = _fileManager.FindFiles([product.Id.ToString()], out var images);
         if (!string.IsNullOrEmpty(msg)) return Error.Failure(description: msg).ToErrorOr<(ProductDetailVM, Dictionary<string, bool>)>();
         var attributes = await _unitOfWork.ProductAttributes.GetByProductId(result.Value.Id);
-        var list = attributes.Value
-    .Select(p => new { AttributeId = p.Attribute_Id, Val = p.Val })
-    .ToList();
+        GetShopDetailRequest request = new GetShopDetailRequest((Guid)product.Shop_Id!);
+        var shop = await _shopService.GetDetail(request);
 
         var result2 = await _productCategoryRepository.GetById((Guid)product.Category_Id!);
         if (result2.IsError) return result2.Errors;
@@ -392,11 +400,77 @@ public class ProductService : IProductService
             product.Category_Id,
             result2.Value!.Name,
             product.Thumbnail,
+            product.SalesCount,
+            product.Rating,
+            product.Number_comment,
             product.Status,
+            shop.Value,
             images.Select(p => p.Url),
            attributes.Value.Select(p => new ProductAttributeResponse
            {
                AttributeId = p.Attribute_Id,
+               Value = p.Val
+           }),
+            buttonShow
+            );
+        return (response, buttonShow);
+    }
+
+    async Task<ErrorOr<(ProductDetailVM, Dictionary<string, bool>)>> IProductService.GetDetailsForGuest(Guid id)
+    {
+        var result = await _productRepository.FindById(id.ToString());
+        if (result.IsError) return result.Errors;
+
+        Product product = result.Value!;
+        if (product is null || product.IsDeleted) return Error.NotFound("Không tìm thấy sản phẩm".ToUserError());
+
+
+        var buttonShow = new Dictionary<string, bool>
+        {
+            {
+                ButtonShow.IsDetail,
+                _roleService.HasFunction(_user.Id!, Category.Product, ButtonShow.IsDetail, out var isDetail)
+                    .Length <= 0 && isDetail
+            },
+            {
+                ButtonShow.IsUpdate,
+                _roleService.HasFunction(_user.Id!, Category.Product, ButtonShow.IsUpdate, out var isUpdate)
+                    .Length <= 0 && isUpdate
+            },
+            {
+                ButtonShow.IsDelete,
+                _roleService.HasFunction(_user.Id!, Category.Product, ButtonShow.IsDelete, out var isDelete)
+                    .Length <= 0 && isDelete
+            }
+        };
+        string msg = _fileManager.FindFiles([product.Id.ToString()], out var images);
+        if (!string.IsNullOrEmpty(msg)) return Error.Failure(description: msg).ToErrorOr<(ProductDetailVM, Dictionary<string, bool>)>();
+        var attributes = await _unitOfWork.ProductAttributes.GetByProductId(result.Value.Id);
+        GetShopDetailRequest request = new GetShopDetailRequest((Guid)product.Shop_Id!);
+        var shop = await _shopService.GetDetail(request);
+
+        var result2 = await _productCategoryRepository.GetById((Guid)product.Category_Id!);
+        if (result2.IsError) return result2.Errors;
+        var response = new ProductDetailVM(
+            product.Id,
+            product.Name,
+            product.Description,
+            product.Price,
+            product.Stock,
+            product.Sku,
+            product.Category_Id,
+            result2.Value!.Name,
+            product.Thumbnail,
+            product.SalesCount,
+            product.Rating,
+            product.Number_comment,
+            product.Status,
+            shop.Value,
+            images.Select(p => p.Url),
+           attributes.Value.Select(p => new ProductAttributeResponse
+           {
+               AttributeId = p.Attribute_Id,
+               Name = p.Name,
                Value = p.Val
            }),
             buttonShow
@@ -432,4 +506,41 @@ public class ProductService : IProductService
 
     }
 
+    public async Task<ErrorOr<List<ProductCommentVm>>> GetAllCommentOfProduct(Guid productId, int p, int pageSize, int? ratingstar, int? commentType)
+    {
+        var result = await _productRepository.FindById(productId.ToString());
+        if (result.IsError) return result.Errors;
+        Product product = result.Value!;
+        if (product is null || product.IsDeleted) return Error.NotFound("Không tìm thấy sản phầm".ToUserError());
+
+        var commentsResult = await _productRepository.GetAllCommentOfProduct(productId.ToString(), p, pageSize, ratingstar, commentType);
+        if (commentsResult.IsError) return commentsResult.Errors;
+        List<ProductCommentVm> response = new List<ProductCommentVm>();
+
+        for (int i = 0; i < commentsResult.Value.Count; i++)
+        {
+            var comment = commentsResult.Value[i];
+            string msg = _fileManager.FindFiles([comment.Id.ToString()], out var images);
+            if (!string.IsNullOrEmpty(msg)) return Error.Failure(description: msg).ToErrorOr<List<ProductCommentVm>>();
+
+            string msg2 = _userService.GetDetail(comment.User_Id, out var user);
+            if (!string.IsNullOrEmpty(msg2)) return Error.Failure(description: msg2).ToErrorOr<List<ProductCommentVm>>();
+
+            response.Add(new ProductCommentVm(
+                    comment.Id,
+                    comment.Product_Id,
+                    comment.Content,
+                    comment.Rating,
+                    comment.LastUpdatedAt,
+                    new UserCommentVM(user.Id, user.FullName!, user.Avatar),
+                    images.Select(p => p.Url).ToList()
+                    ));
+
+
+        }
+
+        return response;
+
+
+    }
 }

@@ -17,6 +17,7 @@ namespace STM.Application.Contracts.ProductCategory
      string? Image,
      Guid? ParentId,
      int? Level,
-        bool HasChild
+        bool HasChild,
+        bool Active
     );
 }

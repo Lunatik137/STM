@@ -1,6 +1,7 @@
 
 
 using STM.Application.Contracts.File;
+using STM.Application.Contracts.Shop;
 using STM.Domain.Entities;
 
 namespace STM.Application.Contracts.Product
@@ -40,6 +41,7 @@ namespace STM.Application.Contracts.Product
         string? Violation_type,
         DateTime? Violation_time,
         DateTime LastUpdateAt,
+        string? Recomment,
         Dictionary<string, bool> ButtonShow
         );
     public sealed record ProductUserVM(
@@ -64,7 +66,11 @@ namespace STM.Application.Contracts.Product
         Guid? CategoryId,
         string CategoryName,
         string Thumbnail,
+        int SalesCount,
+        double Rating,
+        int NumberComment,
         ProductStatus Status,
+        ShopDetailVm Shop,
         IEnumerable<string> Images,
         IEnumerable<ProductAttributeResponse> Attributes,
         Dictionary<string, bool> ButtonShow

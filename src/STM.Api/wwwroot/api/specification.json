@@ -1012,7 +1012,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/cart/add": {
@@ -1045,7 +1050,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/cart/update": {
@@ -1078,7 +1088,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/cart/remove": {
@@ -1110,7 +1125,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/cart/clear": {
@@ -1131,7 +1151,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/departments/getList": {
@@ -2067,7 +2092,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/orders/getDetail": {
@@ -2099,7 +2129,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/orders/create": {
@@ -2132,7 +2167,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/orders/updateStatus": {
@@ -2165,7 +2205,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/orders/updatePaymentStatus": {
@@ -2198,7 +2243,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/orders/updateShipping": {
@@ -2231,7 +2281,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/orders/cancel": {
@@ -2264,7 +2319,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/positions/getList": {
@@ -2768,6 +2828,28 @@
           "ProductCategory"
         ],
         "operationId": "ProductCategory_GetTree",
+        "parameters": [
+          {
+            "name": "pageNumber",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            },
+            "x-position": 1
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 10
+            },
+            "x-position": 2
+          }
+        ],
         "responses": {
           "200": {
             "description": "",
@@ -3252,6 +3334,68 @@
         }
       }
     },
+    "/api/products/{id}/comments": {
+      "get": {
+        "tags": [
+          "Product"
+        ],
+        "summary": "getall comment of product\nso sao\n1 co binh luan hay 2 co hinh anh",
+        "operationId": "Product_GetAllCommentOfProduct",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          },
+          {
+            "name": "p",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "x-position": 2
+          },
+          {
+            "name": "ratingstar",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "nullable": true
+            },
+            "x-position": 3
+          },
+          {
+            "name": "commentType",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "nullable": true
+            },
+            "x-position": 4
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/roles/create": {
       "post": {
         "tags": [
@@ -3486,6 +3630,38 @@
             "Bearer": []
           }
         ]
+      }
+    },
+    "/api/shops/getDetail": {
+      "get": {
+        "tags": [
+          "Shop"
+        ],
+        "summary": "Lấy chi tiết shop theo Id",
+        "operationId": "Shop_GetDetail",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/systemKey/getAll": {
@@ -4408,6 +4584,9 @@
             "type": "integer",
             "format": "int32",
             "nullable": true
+          },
+          "active": {
+            "type": "boolean"
           }
         }
       },

@@ -15,5 +15,9 @@ public interface IProductCategoryRepository : IRepository<ProductCategory, Guid>
     Task<ErrorOr<List<LookupVm>>> GetCombobox();
 
     Task<ErrorOr<List<ProductCategory>>> GetListParent(string? name);
-    Task<ErrorOr<List<ProductCategory>>> GetTree();
+    Task<ErrorOr<List<ProductCategory>>> GetTree(int pageNumber, int pageSize);
+
+    Task<ErrorOr<string>> Upsert(ProductCategory newProductCategory);
+
+    Task<ErrorOr<string>> Upsert(List<ProductCategory> productCategories);
 }

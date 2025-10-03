@@ -13,7 +13,8 @@ namespace STM.Application.Contracts.ProductCategory
      string Description,
      string? Image,
      Guid? ParentId,
-     int? Level
+     int? Level,
+        bool Active
     );
 
     public class UpdateProductCategoryRequestValidator : AbstractValidator<UpdateProductCategoryRequest>

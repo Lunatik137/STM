@@ -26,6 +26,7 @@ public class TokenManager : ITokenManager
         var claims = new List<Claim>
     {
         new(JwtRegisteredClaimNames.Jti, Guid.CreateVersion7().ToString()),
+        new(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
         new(ClaimTypes.NameIdentifier, user.Id.ToString()),
         new(ClaimTypes.Name, user.Username ?? user.Email ?? user.Id.ToString()),
     };
