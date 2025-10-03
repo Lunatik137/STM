@@ -1,17 +1,20 @@
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.IdentityModel.Tokens;
 using NSwag;
 using NSwag.Generation.Processors.Security;
 using OpenTelemetry;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
-using STM.Api.Infrastructure;
-using STM.Application.Common.Constant;
-using STM.Application.Common.Interfaces;
 using Serilog;
 using Serilog.Templates;
 using Serilog.Templates.Themes;
+using STM.Api.Infrastructure;
+using STM.Application.Common.Constant;
+using STM.Application.Common.Interfaces;
+using System.Text;
 
 namespace STM.Api;
 
@@ -20,7 +23,8 @@ public static class DependencyInjection
     public static IServiceCollection AddWebServices(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddControllers();
-        services.AddSignalR();
+
+        services.AddAuthorization();
 
         services.AddHttpContextAccessor();
 

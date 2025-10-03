@@ -1803,7 +1803,7 @@
         "tags": [
           "Notification"
         ],
-        "summary": "Gửi thông báo (Promo/System) tới toàn bộ Customer",
+        "summary": "Tạo notification (promo/system) và broadcast tới toàn bộ Customer.\nAdmin (HTTP) thấy payload trong response; Customer (WS) nhận realtime.",
         "operationId": "Notification_BroadcastWithImage",
         "requestBody": {
           "content": {

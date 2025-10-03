@@ -1,7 +1,7 @@
 using Scalar.AspNetCore;
 using Serilog;
 using STM.Api;
-using STM.Api.Hubs;
+using STM.Api.Notifications;
 using STM.Application;
 using STM.Application.Services;
 using STM.Infrastructure;
@@ -16,6 +16,8 @@ try
     builder.Services.AddApplicationServices();
     builder.Services.AddInfrastructureServices(builder.Configuration);
     builder.Services.AddWebServices(builder.Configuration);
+
+    builder.Services.AddNotificationWebSockets();
 
     builder.Services.AddDistributedMemoryCache();
     builder.Services.AddSession(options =>
@@ -44,7 +46,7 @@ try
         settings.DocExpansion = "list";
     });
 
-
+    app.UseRouting();
     app.UseStaticFiles();
     app.UseCors();
 
@@ -53,9 +55,14 @@ try
     app.UseAuthentication();
     app.UseAuthorization();
 
+    app.UseWebSockets(new WebSocketOptions
+    {
+        KeepAliveInterval = TimeSpan.FromSeconds(30)
+    });
+    app.MapNotificationWebSocket();
+
     app.Map("/", () => Results.Redirect("/api"));
     app.MapControllers();
-    app.MapHub<NotificationHub>("/hubs/notifications");
 
     await app.RunAsync();
 
