@@ -17,14 +17,6 @@ namespace STM.Application.Services
 {
     public interface IShopService
     {
-        //Task<ErrorOr<PaginatedListWithPermissions<ProductCategoryVm>>> GetAll(GetAllProductCategoryRequest request);
-        //Task<ErrorOr<(ProductCategoryDetailVm, Dictionary<string, bool> ButtonShow)>> GetDetail(GetProductCategoryDetailRequest request);
-        //Task<ErrorOr<Success>> Create(CreateProductCategoryRequest request);
-        //Task<ErrorOr<Success>> Update(UpdateProductCategoryRequest request);
-        //Task<ErrorOr<Success>> Delete(Guid id);
-        //Task<ErrorOr<List<LookupVm>>> GetCombobox();
-        //Task<ErrorOr<List<ProductCategoryVm>>> GetListParent(string? name);
-        //Task<ErrorOr<List<ProductCategoryTreeVm>>> GetTree();
 
         //Task<ErrorOr<PaginatedListWithPermissions<ShopVm>>> GetAll(GetAllShopRequest req);
         Task<ErrorOr<ShopDetailVm>> GetDetail(GetShopDetailRequest request);
