@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
 using STM.Api.Extensions;
-using STM.Api.Hubs;
+using STM.Api.Notifications;
 using STM.Application.Common.Constant; 
 using STM.Application.Contracts.Notification;
 using STM.Application.Services;
@@ -15,48 +15,43 @@ namespace STM.Api.Controllers;
 public class NotificationController : ControllerBase
 {
     private readonly INotificationService _svc;
-    private readonly IHubContext<NotificationHub> _hub;
+    private readonly INotificationPusher _pusher;
 
-    public NotificationController(INotificationService svc, IHubContext<NotificationHub> hub)
+    public NotificationController(
+        INotificationService svc,
+        INotificationPusher pusher)
     {
         _svc = svc;
-        _hub = hub;
+        _pusher = pusher;
     }
 
     [HttpPost("test-all")]
-    public async Task<IActionResult> TestAll([FromServices] IHubContext<NotificationHub> hub)
+    public async Task<IActionResult> TestAll()
     {
-        await hub.Clients.All.SendAsync("notification:new", new
-        {
-            Title = "Ping ALL",
-            At = DateTime.UtcNow
-        });
+        await _pusher.PushAllAsync(new { title = "Ping ALL", at = DateTime.UtcNow });
         return Ok();
     }
 
     [HttpPost("test-customer")]
     public async Task<IActionResult> TestCustomer()
     {
-        await _hub.Clients.Group("role:customer")
-            .SendAsync("notification:new", new
-            {
-                Title = "Ưu đãi dành cho Customer",
-                Message = "Giảm 20% hôm nay",
-                At = DateTime.UtcNow
-            });
-
-        return Ok(new { ok = true });
+        await _pusher.PushRoleAsync("Customer", new
+        {
+            title = "Ưu đãi dành cho Customer",
+            message = "Giảm 20% hôm nay",
+            at = DateTime.UtcNow
+        });
+        return Ok();
     }
 
     /// <summary>
-    /// Gửi thông báo (Promo/System) tới toàn bộ Customer
+    /// Tạo notification (promo/system) và broadcast tới toàn bộ Customer.
+    /// Admin (HTTP) thấy payload trong response; Customer (WS) nhận realtime.
     /// </summary>
     [HttpPost("broadcast")]
     [Authorize(Policy = Policies.EndpointAccess)]
     [RequestSizeLimit(20_000_000)]
-    public async Task<Result> BroadcastWithImageAsync(
-    [FromForm] CreateAndBroadcastForm form,
-    CancellationToken ct)
+    public async Task<Result> BroadcastWithImageAsync([FromForm] CreateAndBroadcastForm form, CancellationToken ct)
     {
         Stream? stream = null; string? fileName = null;
         if (form.Image is not null && form.Image.Length > 0)
@@ -68,22 +63,29 @@ public class NotificationController : ControllerBase
         var req = new CreateAndBroadcastRequest(
             Title: form.Title,
             Message: form.Message,
-            ImageUrl: null,          
+            ImageUrl: null,             
             LinkUrl: form.LinkUrl,
             TypeId: form.TypeId,
             Priority: form.Priority
         );
 
         var res = await _svc.CreateForBroadcastToCustomersAsync(req, stream, fileName, ct);
+
         return await res.MatchAsync(
             async payload =>
             {
-                await _hub.Clients.Group("role:customer").SendAsync("notification:new", payload, ct);
-                return "Đã tạo & gửi thông báo tới toàn bộ khách hàng".ToResultOk();
+                await _pusher.PushRoleAsync("Customer", payload, ct);
+
+                return new
+                {
+                    message = "Đã tạo & gửi thông báo tới toàn bộ khách hàng",
+                    payload
+                }.ToResultOk();
             },
             errors => Task.FromResult(errors.ToResultError())
         );
     }
+
 
     /// <summary>
     /// Lấy hộp thư đến (inbox) của user hiện tại
