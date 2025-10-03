@@ -74,6 +74,8 @@ public class ProductRepository(DBMA dbm) :
          );
     }
 
+    
+
     public Task<ErrorOr<Product?>> GetByIdAsync(Guid id)
     {
         throw new NotImplementedException();
@@ -97,6 +99,19 @@ public class ProductRepository(DBMA dbm) :
         return "";
     }
 
-
+    public Task<ErrorOr<List<ProductComment>>> GetAllCommentOfProduct(string productId, int p, int pageSize, int? ratingStar, int? commentType)
+    {
+       return DBMA.GetListAsync<ProductComment>(
+             "usp_ProductComment_GetAll",
+             new
+             {
+                 ProductId = productId,
+                 PageNumber = p,
+                 PageSize = pageSize,
+                 RatingStar = ratingStar,
+                 CommentType = commentType
+             }
+         );
+    }
 
 }
