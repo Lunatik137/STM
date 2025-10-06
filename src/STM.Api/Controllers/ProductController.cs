@@ -264,9 +264,10 @@ public class ProductController : ControllerBase
 
     /// <summary>
     /// getall comment of product
-    /// <param name="ratingstar">so sao</param>
-    /// <param name="commentType">1 co binh luan hay 2 co hinh anh</param>
     /// </summary>
+    /// <param name="ratingstar">lọc theo số sao</param>
+    /// <param name="commentType">1 là bl có hình ảnh 2 là bl có bình luận</param>
+
 
     [HttpGet("{id}/comments")]
     public async Task<Result> GetAllCommentOfProductAsync(Guid id, int p, int? ratingstar, int? commentType)
