@@ -15,6 +15,7 @@ using STM.Application.Contracts.Shop;
 using STM.Domain.Constant;
 using STM.Domain.Entities;
 using System.Linq;
+using System.Xml.Linq;
 
 namespace STM.Application.Services;
 
@@ -33,7 +34,7 @@ public interface IProductService
     Task<ErrorOr<(ProductDetailVM, Dictionary<string, bool>)>> GetDetailsForGuest(Guid id);
     Task<ErrorOr<(Success, CreateProductResponse)>> SaveDraftAsync(CreateProductRequest request);
     Task<ErrorOr<string>> ChangeStatus(Guid productId, int v, string? text);
-    Task<ErrorOr<List<ProductCommentVm>>> GetAllCommentOfProduct(Guid id, int p, int pageSize, int? ratingstar, int? commentType);
+    Task<ErrorOr<ProductCommentVM>> GetAllCommentOfProduct(Guid id, int p, int pageSize, int? ratingstar, int? commentType);
 }
 
 public class ProductService : IProductService
@@ -506,7 +507,7 @@ public class ProductService : IProductService
 
     }
 
-    public async Task<ErrorOr<List<ProductCommentVm>>> GetAllCommentOfProduct(Guid productId, int p, int pageSize, int? ratingstar, int? commentType)
+    public async Task<ErrorOr<ProductCommentVM>> GetAllCommentOfProduct(Guid productId, int p, int pageSize, int? ratingstar, int? commentType)
     {
         var result = await _productRepository.FindById(productId.ToString());
         if (result.IsError) return result.Errors;
@@ -515,23 +516,24 @@ public class ProductService : IProductService
 
         var commentsResult = await _productRepository.GetAllCommentOfProduct(productId.ToString(), p, pageSize, ratingstar, commentType);
         if (commentsResult.IsError) return commentsResult.Errors;
-        List<ProductCommentVm> response = new List<ProductCommentVm>();
+        List<ProductCommentDetailVm> response = new List<ProductCommentDetailVm>();
 
+        
         for (int i = 0; i < commentsResult.Value.Count; i++)
         {
             var comment = commentsResult.Value[i];
             string msg = _fileManager.FindFiles([comment.Id.ToString()], out var images);
-            if (!string.IsNullOrEmpty(msg)) return Error.Failure(description: msg).ToErrorOr<List<ProductCommentVm>>();
+            if (!string.IsNullOrEmpty(msg)) return Error.Failure(description: msg).ToErrorOr<ProductCommentVM>();
 
             string msg2 = _userService.GetDetail(comment.User_Id, out var user);
-            if (!string.IsNullOrEmpty(msg2)) return Error.Failure(description: msg2).ToErrorOr<List<ProductCommentVm>>();
+            if (!string.IsNullOrEmpty(msg2)) return Error.Failure(description: msg2).ToErrorOr<ProductCommentVM>();
 
-            response.Add(new ProductCommentVm(
+            response.Add(new ProductCommentDetailVm(
                     comment.Id,
                     comment.Product_Id,
                     comment.Content,
                     comment.Rating,
-                    comment.LastUpdatedAt,
+                    comment.LastUpdatedAt,                    
                     new UserCommentVM(user.Id, user.FullName!, user.Avatar),
                     images.Select(p => p.Url).ToList()
                     ));
@@ -540,8 +542,14 @@ public class ProductService : IProductService
         }
         if (commentType == 1) response  = response.Where(x => x.Images != null && x.Images.Any()).ToList();
         else if(commentType == 2) response = response.Where(x => !string.IsNullOrEmpty(x.Content)).ToList();
-
-            return response;
+        var numberOf5Star = commentsResult.Value.Count(c => c.Rating == 5);
+        var numberOf4Star = commentsResult.Value.Count(c => c.Rating == 4);
+        var numberOf3Star = commentsResult.Value.Count(c => c.Rating == 3);
+        var numberOf2Star = commentsResult.Value.Count(c => c.Rating == 2);
+        var numberOf1Star = commentsResult.Value.Count(c => c.Rating == 1);
+        var numberHasImages = response.Count(x => x.Images != null && x.Images.Any());
+        var numberHasContent = commentsResult.Value.Count(c => !string.IsNullOrWhiteSpace(c.Content));
+        return new ProductCommentVM(numberOf5Star, numberOf4Star, numberOf3Star, numberOf2Star, numberOf1Star, numberHasImages, numberHasContent, response);
 
 
     }
