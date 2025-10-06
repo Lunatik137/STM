@@ -5,13 +5,13 @@ using Antlr4.Runtime.Tree;
 namespace STM.Application.Contracts.ProductComment
 {
     public sealed record ProductCommentVM(
-        int  numberOf5Star,
-        int            numberOf4Star,
-        int            numberOf3Star,
-        int            numberOf2Star,
-        int            numberOf1Star,
-        int            numberHasImages,
-        int            numberHasContent,
+        int  TotalStar5,
+        int  TotalStar4,
+        int  TotalStar3,
+        int  TotalStar2,
+        int  TotalStar1,
+        int  TotalHasImage,
+        int  TotalHasContent,
         IEnumerable<ProductCommentDetailVm> list
         );
     public sealed record ProductCommentDetailVm(
