@@ -10,7 +10,6 @@ namespace STM.Application.Contracts.ProductComment
         DateTime LastUpdatedAt,
         UserCommentVM User,
         IEnumerable<string> Images
-
     );
 
     public sealed record UserCommentVM(
