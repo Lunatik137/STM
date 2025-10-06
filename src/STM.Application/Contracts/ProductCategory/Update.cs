@@ -21,9 +21,9 @@ namespace STM.Application.Contracts.ProductCategory
     {
         public UpdateProductCategoryRequestValidator()
         {
-            RuleFor(x => x.Id).NotEmpty().WithMessage("Id không được để trống");
-            RuleFor(x => x.Name).NotEmpty().WithMessage("Tên danh mục không được để trống");
-            RuleFor(x => x.Description).NotEmpty().WithMessage("Mô tả không được để trống");
+            //RuleFor(x => x.Id).NotEmpty().WithMessage("Id không được để trống");
+            //RuleFor(x => x.Name).NotEmpty().WithMessage("Tên danh mục không được để trống");
+            //RuleFor(x => x.Description).NotEmpty().WithMessage("Mô tả không được để trống");
             RuleFor(x => x.Level).GreaterThanOrEqualTo(1).When(x => x.Level.HasValue);
         }
     }

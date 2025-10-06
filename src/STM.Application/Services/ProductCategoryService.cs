@@ -35,8 +35,7 @@ namespace STM.Application.Services
         private readonly IUser _user;
         private readonly IUnitOfWork _unitOfWork;
 
-        public ProductCategoryService(IProductCategoryRepository repository, IRoleService roleService, IUser user, IUnitOfWork unitOfWorkAsync
-            )
+        public ProductCategoryService(IProductCategoryRepository repository, IRoleService roleService, IUser user, IUnitOfWork unitOfWorkAsync)
         {
             _repository = repository;
             _roleService = roleService;
