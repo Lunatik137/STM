@@ -12,6 +12,7 @@ public interface IOrderRepository
         int pageNumber,
         int pageSize,
         string? searchText = null,
+        Guid? customerId = null,
         Guid? shopId = null,
         int? orderStatusId = null,
         string? paymentStatus = null,
@@ -21,6 +22,7 @@ public interface IOrderRepository
 
     Task<ErrorOr<int>> CountAllAsync(
         string? searchText = null,
+        Guid? customerId = null,
         Guid? shopId = null,
         int? orderStatusId = null,
         string? paymentStatus = null,

@@ -999,7 +999,7 @@
         "tags": [
           "Cart"
         ],
-        "summary": "Lấy giỏ hàng hiện tại",
+        "summary": "Lấy giỏ hàng hiện tại - Dùng postman nếu test cả guest và user",
         "operationId": "Cart_GetCart",
         "responses": {
           "200": {
@@ -1012,12 +1012,7 @@
               }
             }
           }
-        },
-        "security": [
-          {
-            "Bearer": []
-          }
-        ]
+        }
       }
     },
     "/api/cart/add": {
@@ -1025,7 +1020,7 @@
         "tags": [
           "Cart"
         ],
-        "summary": "Thêm sản phẩm vào giỏ hàng",
+        "summary": "Thêm sản phẩm vào giỏ hàng - Dùng postman nếu test cả guest và user",
         "operationId": "Cart_AddToCart",
         "requestBody": {
           "x-name": "request",
@@ -1050,12 +1045,7 @@
               }
             }
           }
-        },
-        "security": [
-          {
-            "Bearer": []
-          }
-        ]
+        }
       }
     },
     "/api/cart/update": {
@@ -1063,7 +1053,7 @@
         "tags": [
           "Cart"
         ],
-        "summary": "Cập nhật số lượng sản phẩm trong giỏ",
+        "summary": "Cập nhật số lượng sản phẩm trong giỏ - Dùng postman nếu test cả guest và user",
         "operationId": "Cart_UpdateCartItem",
         "requestBody": {
           "x-name": "request",
@@ -1088,12 +1078,7 @@
               }
             }
           }
-        },
-        "security": [
-          {
-            "Bearer": []
-          }
-        ]
+        }
       }
     },
     "/api/cart/remove": {
@@ -1101,7 +1086,7 @@
         "tags": [
           "Cart"
         ],
-        "summary": "Xóa sản phẩm khỏi giỏ hàng",
+        "summary": "Xóa sản phẩm khỏi giỏ hàng - Dùng postman nếu test cả guest và user",
         "operationId": "Cart_RemoveFromCart",
         "parameters": [
           {
@@ -1125,12 +1110,7 @@
               }
             }
           }
-        },
-        "security": [
-          {
-            "Bearer": []
-          }
-        ]
+        }
       }
     },
     "/api/cart/clear": {
@@ -1138,7 +1118,7 @@
         "tags": [
           "Cart"
         ],
-        "summary": "Xóa toàn bộ giỏ hàng",
+        "summary": "Xóa toàn bộ giỏ hàng - Dùng postman nếu test cả guest và user",
         "operationId": "Cart_ClearCart",
         "responses": {
           "200": {
@@ -1151,12 +1131,7 @@
               }
             }
           }
-        },
-        "security": [
-          {
-            "Bearer": []
-          }
-        ]
+        }
       }
     },
     "/api/departments/getList": {
@@ -2032,7 +2007,7 @@
             "x-position": 3
           },
           {
-            "name": "ShopId",
+            "name": "CustomerId",
             "in": "query",
             "schema": {
               "type": "string",
@@ -2042,6 +2017,16 @@
             "x-position": 4
           },
           {
+            "name": "ShopId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 5
+          },
+          {
             "name": "OrderStatusId",
             "in": "query",
             "schema": {
@@ -2049,7 +2034,7 @@
               "format": "int32",
               "nullable": true
             },
-            "x-position": 5
+            "x-position": 6
           },
           {
             "name": "PaymentStatus",
@@ -2058,7 +2043,7 @@
               "type": "string",
               "nullable": true
             },
-            "x-position": 6
+            "x-position": 7
           },
           {
             "name": "FromDate",
@@ -2068,7 +2053,7 @@
               "format": "date-time",
               "nullable": true
             },
-            "x-position": 7
+            "x-position": 8
           },
           {
             "name": "ToDate",
@@ -2078,7 +2063,7 @@
               "format": "date-time",
               "nullable": true
             },
-            "x-position": 8
+            "x-position": 9
           }
         ],
         "responses": {

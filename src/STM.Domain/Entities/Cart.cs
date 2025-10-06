@@ -30,6 +30,22 @@ namespace STM.Domain.Entities
         }
         public Guid CartId { get; set; }
         public Guid ProductId { get; set; }
+
+        public int Quantity { get; set; } = 1;
+        public decimal UnitPrice { get; set; }
+    }
+    public class CartItemRespone : AuditableEntity<Guid>
+    {
+        public CartItemRespone()
+        {
+            Id = Guid.CreateVersion7();
+        }
+        public Guid CartId { get; set; }
+        public Guid ProductId { get; set; }
+
+        public string Name { get; set; } = string.Empty;
+        public string? Thumbnail { get; set; }
+
         public int Quantity { get; set; } = 1;
         public decimal UnitPrice { get; set; }
     }
