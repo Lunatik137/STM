@@ -538,8 +538,10 @@ public class ProductService : IProductService
 
 
         }
+        if (commentType == 1) response  = response.Where(x => x.Images != null && x.Images.Any()).ToList();
+        else if(commentType == 2) response = response.Where(x => !string.IsNullOrEmpty(x.Content)).ToList();
 
-        return response;
+            return response;
 
 
     }
