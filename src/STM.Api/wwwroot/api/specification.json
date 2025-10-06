@@ -3343,7 +3343,7 @@
         "tags": [
           "Product"
         ],
-        "summary": "getall comment of product\nso sao\n1 co binh luan hay 2 co hinh anh",
+        "summary": "getall comment of product",
         "operationId": "Product_GetAllCommentOfProduct",
         "parameters": [
           {
@@ -3368,6 +3368,7 @@
           {
             "name": "ratingstar",
             "in": "query",
+            "description": "lọc theo số sao",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -3378,6 +3379,7 @@
           {
             "name": "commentType",
             "in": "query",
+            "description": "1 là bl có hình ảnh 2 là bl có bình luận",
             "schema": {
               "type": "integer",
               "format": "int32",
