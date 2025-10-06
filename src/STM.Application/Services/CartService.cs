@@ -55,8 +55,8 @@ public class CartService : ICartService
         var cartItemVms = cartItems.Select(i => new CartItemVm(
             i.Id,
             i.ProductId,
-            "Product Name", // TODO: Get from product
-            null,
+            i.Name,
+            i.Thumbnail,
             i.UnitPrice,
             i.Quantity,
             i.UnitPrice * i.Quantity

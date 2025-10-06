@@ -14,6 +14,7 @@ public class OrderRepository(DBMA dbm) : BaseRepository(dbm),  IOrderRepository
         int pageNumber,
         int pageSize,
         string? searchText = null,
+        Guid? customerId = null,
         Guid? shopId = null,
         int? orderStatusId = null,
         string? paymentStatus = null,
@@ -25,6 +26,7 @@ public class OrderRepository(DBMA dbm) : BaseRepository(dbm),  IOrderRepository
             _PageNumber = pageNumber,
             _PageSize = pageSize,
             _SearchText = searchText,
+            _CustomerId  = customerId?.ToString(),
             _ShopId = shopId?.ToString(),
             _OrderStatusId = orderStatusId,
             _PaymentStatus = paymentStatus,
@@ -35,6 +37,7 @@ public class OrderRepository(DBMA dbm) : BaseRepository(dbm),  IOrderRepository
 
     public Task<ErrorOr<int>> CountAllAsync(
         string? searchText = null,
+        Guid? customerId = null,
         Guid? shopId = null,
         int? orderStatusId = null,
         string? paymentStatus = null,
@@ -44,6 +47,7 @@ public class OrderRepository(DBMA dbm) : BaseRepository(dbm),  IOrderRepository
         return DBMA.ExecStoreScalarAsync<int>("usp_Order_CountAll", new
         {
             _SearchText = searchText,
+            _CustomerId = customerId?.ToString(),
             _ShopId = shopId?.ToString(),
             _OrderStatusId = orderStatusId,
             _PaymentStatus = paymentStatus,
@@ -70,9 +74,6 @@ public class OrderRepository(DBMA dbm) : BaseRepository(dbm),  IOrderRepository
             _OrderCode = order.OrderCode,
             _ShopId = order.ShopId.ToString(),
             _CustomerId = order.CustomerId?.ToString(),
-            _BuyerName = order.BuyerName,
-            _BuyerPhone = order.BuyerPhone,
-            _BuyerEmail = order.BuyerEmail,
             _BuyerNote = order.BuyerNote,
             _ShippingName = order.ShippingName,
             _ShippingPhone = order.ShippingPhone,
