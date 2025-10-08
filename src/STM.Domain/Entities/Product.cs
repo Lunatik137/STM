@@ -38,6 +38,7 @@ public sealed class Product : AuditableEntity<Guid>
     public Double  Rating { get; set; }
 
     public int  Number_comment { get; set; }
+    public DateTime? Violation_time { get; set; } = null;
 }
 
 public enum ProductStatus
