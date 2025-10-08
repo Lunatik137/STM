@@ -94,13 +94,24 @@ namespace STM.Api.Controllers
 
         [HttpDelete("delete")]
         [Authorize(Policy = Policies.EndpointAccess)]
-        public async Task<Result> DeleteAsync(Guid id)
+        public async Task<Result> DeleteAsync([FromBody] List<string> idStrings)
         {
-            var result = await _service.Delete(id);
+            if (idStrings == null || !idStrings.Any())
+                return "Danh sách Id không được rỗng".ToResultError();
+
+            var ids = new List<Guid>();
+            foreach (var s in idStrings)
+            {
+                if (!Guid.TryParse(s, out var parsed))
+                    return $"Id không hợp lệ: {s}".ToResultError();
+                ids.Add(parsed);
+            }
+            var result = await _service.DeleteMany(ids);
             return result.Match(
-                _ => "Xoá danh mục thành công".ToResultOk(),
+                _ => "Xoá nhiều danh mục thành công".ToResultOk(),
                 errors => errors.ToResultError());
         }
+
 
         [HttpGet("getTree")]
         [AllowAnonymous]

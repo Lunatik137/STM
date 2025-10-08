@@ -17,38 +17,18 @@ namespace STM.Infrastructure.Repositories
         RepositoryBase<Shop, Guid>(dbm, "shops"),
     IShopRepository
     {
-        public Task<ErrorOr<int>> CountAll(string? searchText)
-        {
-            return DBMA.ExecStoreScalarAsync<int>(
-            "usp_Shop_CountAll",
-            new { Name = searchText }
-        );
-        }
-
-        public Task<ErrorOr<Success>> Create(Shop shop)
-        {
-            return DBMA.ExecStoreAsync("usp_Shop_Create", shop);
-        }
-
-        public Task<ErrorOr<Success>> Delete(Guid shopId)
-        {
-            return DBMA.ExecStoreAsync("usp_Shop_Delete", new
-            {
-                Id = shopId
-            });
-        }
-
         public Task<ErrorOr<List<Shop>>> GetAll(int pageNumber, int pageSize, string? searchText)
+         => DBMA.GetListAsync<Shop>("usp_Shop_GetAll", new
+         {
+             p_Name = searchText,
+             p_PageNumber = pageNumber,
+             p_PageSize = pageSize
+         });
+
+        public async Task<ErrorOr<int>> CountAll(string? searchText)
         {
-            return DBMA.GetListAsync<Shop>(
-            "usp_Shop_GetAll",
-            new
-            {
-                PageNumber = pageNumber,
-                PageSize = pageSize,
-                Name = searchText
-            }
-        );
+            var rs = await DBMA.ExecStoreScalarAsync<int>("usp_Shop_CountAll", new { p_Name = searchText });
+            return rs;
         }
 
         public Task<ErrorOr<Shop?>> GetById(Guid id)
@@ -59,26 +39,57 @@ namespace STM.Infrastructure.Repositories
         );
         }
         public Task<ErrorOr<Shop?>> GetByUserId(Guid userId)
-        {
-            return DBMA.GetOneAsync<Shop>(
-            "usp_Shop_GetById",
-            new { UserId = userId }
-        );
-        }
+       => DBMA.GetOneAsync<Shop>("usp_Shop_GetByUserId",
+           new { p_UserId = userId.ToString() });
 
-        public Task<ErrorOr<Success>> UpdateBasic(Shop shop)
-        {
-            throw new NotImplementedException();
-        }
+        public Task<ErrorOr<Success>> Create(Shop shop)
+        => DBMA.ExecStoreAsync("usp_Shop_Create", new {
+            p_ShopId = shop.Id.ToString(),
+            p_UserId = shop.UserId.ToString(),
+            p_ShopName = shop.ShopName,
+            p_LogoUrl = shop.LogoUrl,
+            p_Description = shop.Description,
+            p_AddressId = shop.AddressId?.ToString(),
+            
+        });
 
-        public Task<ErrorOr<Success>> UpdateIdentity(Shop shop)
-        {
-            throw new NotImplementedException();
-        }
+    public Task<ErrorOr<Success>> UpdateBasic(Shop shop)
+        => DBMA.ExecStoreAsync("usp_Shop_UpdateBasic", new {
+            p_ShopId = shop.Id.ToString(),
+            p_ShopName = shop.ShopName,
+            p_LogoUrl = shop.LogoUrl,
+            p_Description = shop.Description,
+            p_AddressId = shop.AddressId?.ToString(),
+          
+        });
 
-        public Task<ErrorOr<Success>> UpdateTax(Shop shop)
-        {
-            throw new NotImplementedException();
-        }
+    public Task<ErrorOr<Success>> UpdateTax(Shop shop)
+        => DBMA.ExecStoreAsync("usp_Shop_UpdateTax", new {
+            p_ShopId = shop.Id.ToString(),
+            p_BusinessType = shop.BusinessType,
+            p_BusinessName = shop.BusinessName,
+            p_BusinessAddress = shop.BusinessAddress,
+            p_EmailForInvoice = shop.EmailForInvoice,
+            p_TaxCode = shop.TaxCode,
+            p_LicenseFileUrl = shop.LicenseFileUrl,
+            
+        });
+
+    public Task<ErrorOr<Success>> UpdateIdentity(Shop shop)
+        => DBMA.ExecStoreAsync("usp_Shop_UpdateIdentity", new {
+            p_ShopId = shop.Id.ToString(),
+            p_Nationality = shop.Nationality,
+            p_IdentityType = shop.IdentityType,
+            p_IdentityNumber = shop.IdentityNumber,
+            p_FullName = shop.FullName,
+            p_IdentityImageUrl = shop.IdentityImageUrl,
+            p_FaceRecognitionUrl = shop.FaceRecognitionUrl,
+           
+        });
+
+    public Task<ErrorOr<Success>> Delete(Guid shopId)
+        => DBMA.ExecStoreAsync("usp_Shop_Delete", new {
+            p_ShopId = shopId.ToString(),
+        });
     }
 }

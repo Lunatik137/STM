@@ -1,8 +1,20 @@
 
 
+using Antlr4.Runtime.Tree;
+
 namespace STM.Application.Contracts.ProductComment
 {
-    public sealed record ProductCommentVm(
+    public sealed record ProductCommentVM(
+        int  TotalStar5,
+        int  TotalStar4,
+        int  TotalStar3,
+        int  TotalStar2,
+        int  TotalStar1,
+        int  TotalHasImage,
+        int  TotalHasContent,
+        IEnumerable<ProductCommentDetailVm> list
+        );
+    public sealed record ProductCommentDetailVm(
         Guid Id,
         Guid ProductId,
         string Content,
@@ -10,7 +22,6 @@ namespace STM.Application.Contracts.ProductComment
         DateTime LastUpdatedAt,
         UserCommentVM User,
         IEnumerable<string> Images
-
     );
 
     public sealed record UserCommentVM(

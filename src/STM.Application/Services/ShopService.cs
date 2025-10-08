@@ -17,24 +17,16 @@ namespace STM.Application.Services
 {
     public interface IShopService
     {
-        //Task<ErrorOr<PaginatedListWithPermissions<ProductCategoryVm>>> GetAll(GetAllProductCategoryRequest request);
-        //Task<ErrorOr<(ProductCategoryDetailVm, Dictionary<string, bool> ButtonShow)>> GetDetail(GetProductCategoryDetailRequest request);
-        //Task<ErrorOr<Success>> Create(CreateProductCategoryRequest request);
-        //Task<ErrorOr<Success>> Update(UpdateProductCategoryRequest request);
-        //Task<ErrorOr<Success>> Delete(Guid id);
-        //Task<ErrorOr<List<LookupVm>>> GetCombobox();
-        //Task<ErrorOr<List<ProductCategoryVm>>> GetListParent(string? name);
-        //Task<ErrorOr<List<ProductCategoryTreeVm>>> GetTree();
 
         //Task<ErrorOr<PaginatedListWithPermissions<ShopVm>>> GetAll(GetAllShopRequest req);
         Task<ErrorOr<ShopDetailVm>> GetDetail(GetShopDetailRequest request);
-        //Task<ErrorOr<Shop>> GetByUserId(Guid userId);
+        Task<ErrorOr<Shop>> GetByUserId(Guid userId);
 
-        //Task<ErrorOr<Success>> Create(Shop input);
-        //Task<ErrorOr<Success>> UpdateBasic(Shop input);
-        //Task<ErrorOr<Success>> UpdateTax(Shop input);
-        //Task<ErrorOr<Success>> UpdateIdentity(Shop input);
-        //Task<ErrorOr<Success>> Delete(Guid shopId);
+        Task<ErrorOr<Success>> Create(Shop input);
+        Task<ErrorOr<Success>> UpdateBasic(Shop input);
+        Task<ErrorOr<Success>> UpdateTax(Shop input);
+        Task<ErrorOr<Success>> UpdateIdentity(Shop input);
+        Task<ErrorOr<Success>> Delete(Guid shopId);
     }
 
     public class ShopService : IShopService
@@ -67,6 +59,22 @@ namespace STM.Application.Services
 
             return response;
         }
+
+        public async Task<ErrorOr<Shop>> GetByUserId(Guid userId)
+        {
+            var result = await _repository.GetByUserId(userId);
+            if (result.Value == null)
+            {
+                return Error.NotFound("Không tìm thấy shop".ToUserError());
+            }
+            return result.Value;
+        }
+
+        public Task<ErrorOr<Success>> Create(Shop input) => _repository.Create(input);
+        public Task<ErrorOr<Success>> UpdateBasic(Shop input) => _repository.UpdateBasic(input);
+        public Task<ErrorOr<Success>> UpdateTax(Shop input) => _repository.UpdateTax(input);
+        public Task<ErrorOr<Success>> UpdateIdentity(Shop input) => _repository.UpdateIdentity(input);
+        public Task<ErrorOr<Success>> Delete(Guid shopId) => _repository.Delete(shopId);
 
     }
 }

@@ -10,6 +10,7 @@ namespace STM.Application.Contracts.Order
      int PageNumber = 1,
      int PageSize = 10,
      string? SearchText = null,
+     Guid? CustomerId = null,
      Guid? ShopId = null,
      int? OrderStatusId = null,
      string? PaymentStatus = null,

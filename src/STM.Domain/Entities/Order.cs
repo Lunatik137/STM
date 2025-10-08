@@ -17,11 +17,9 @@ public  class Order :AuditableEntity<Guid>
     public Guid ShopId { get; set; }
     // Customer info
     public Guid? CustomerId { get; set; }
-    public string BuyerName { get; set; } = null!;
-    public string BuyerPhone { get; set; } = null!;
-    public string? BuyerEmail { get; set; }
     public string? BuyerNote { get; set; }
     // Shipping address
+    public Guid AddressId { get; set; }
     public string ShippingName { get; set; } = null!;
     public string ShippingPhone { get; set; } = null!;
     public string ShippingAddress { get; set; } = null!;

@@ -16,10 +16,10 @@ namespace STM.Application.Common.Repositories;
     Task<ErrorOr<Success>> DeleteAsync(Guid cartId);
 
     // Cart Items
-    Task<ErrorOr<List<CartItem>>> GetCartItemsAsync(Guid cartId);
-    Task<ErrorOr<CartItem?>> GetCartItemAsync(Guid cartId, Guid productId);
+    Task<ErrorOr<List<CartItemRespone>>> GetCartItemsAsync(Guid cartId);
+    Task<ErrorOr<CartItemRespone?>> GetCartItemAsync(Guid cartId, Guid productId);
     Task<ErrorOr<Success>> AddCartItemAsync(CartItem item);
-    Task<ErrorOr<Success>> UpdateCartItemAsync(CartItem item);
+    Task<ErrorOr<Success>> UpdateCartItemAsync(CartItemRespone item);
     Task<ErrorOr<Success>> DeleteCartItemAsync(Guid cartItemId, string? deletedBy);
     Task<ErrorOr<Success>> ClearCartAsync(Guid cartId, string? deletedBy);
     }

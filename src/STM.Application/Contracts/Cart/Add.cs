@@ -11,7 +11,7 @@ namespace STM.Application.Contracts.Cart
      int Quantity = 1
      );
 
-    public record GetCartRequest();
+
 
     public record CartVm(
     Guid Id,

@@ -1,6 +1,7 @@
 using BSSA.Common.Data;
 using ErrorOr;
 using STM.Application.Common.Repositories;
+using STM.Application.Contracts.Cart;
 using STM.Domain.Entities;
 using STM.Infrastructure.Repositories.Common;
 using System;
@@ -48,14 +49,14 @@ public class CartRepository(DBMA dbm) : BaseRepository(dbm), ICartRepository
         return DBMA.ExecStoreAsync("usp_Cart_Delete", new { _Id = cartId.ToString() });
     }
 
-    public Task<ErrorOr<List<CartItem>>> GetCartItemsAsync(Guid cartId)
+    public Task<ErrorOr<List<CartItemRespone>>> GetCartItemsAsync(Guid cartId)
     {
-        return DBMA.GetListAsync<CartItem>("usp_CartItem_GetByCartId", new { _CartId = cartId.ToString() });
+        return DBMA.GetListAsync<CartItemRespone>("usp_CartItem_GetByCartId", new { _CartId = cartId.ToString() });
     }
 
-    public Task<ErrorOr<CartItem?>> GetCartItemAsync(Guid cartId, Guid productId)
+    public Task<ErrorOr<CartItemRespone?>> GetCartItemAsync(Guid cartId, Guid productId)
     {
-        return DBMA.GetOneAsync<CartItem>("usp_CartItem_GetByCartAndProduct", new
+        return DBMA.GetOneAsync<CartItemRespone>("usp_CartItem_GetByCartAndProduct", new
         {
             _CartId = cartId.ToString(),
             _ProductId = productId.ToString()
@@ -76,7 +77,7 @@ public class CartRepository(DBMA dbm) : BaseRepository(dbm), ICartRepository
         });
     }
 
-    public Task<ErrorOr<Success>> UpdateCartItemAsync(CartItem item)
+    public Task<ErrorOr<Success>> UpdateCartItemAsync(CartItemRespone item)
     {
         return DBMA.ExecStoreAsync("usp_CartItem_Update", new
         {
