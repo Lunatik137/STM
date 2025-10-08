@@ -1,3 +1,4 @@
+using BSS;
 using BSSA.Common.Data;
 using ErrorOr;
 using NPOI.POIFS.Properties;
@@ -42,54 +43,88 @@ namespace STM.Infrastructure.Repositories
        => DBMA.GetOneAsync<Shop>("usp_Shop_GetByUserId",
            new { p_UserId = userId.ToString() });
 
+        // 🟢 Tạo Shop cơ bản (Step 1)
         public Task<ErrorOr<Success>> Create(Shop shop)
-        => DBMA.ExecStoreAsync("usp_Shop_Create", new {
-            p_ShopId = shop.Id.ToString(),
-            p_UserId = shop.UserId.ToString(),
-            p_ShopName = shop.ShopName,
-            p_LogoUrl = shop.LogoUrl,
-            p_Description = shop.Description,
-            p_AddressId = shop.AddressId?.ToString(),
-            
-        });
+            => DBMA.ExecStoreAsync("usp_Shop_Create", new
+            {
+                p_ShopId = shop.Id.ToString(),
+                p_UserId = shop.UserId.ToString(),
+                p_ShopName = shop.ShopName,
+                p_LogoUrl = shop.LogoUrl,
+                p_Description = shop.Description,
+                p_AddressId = shop.AddressId?.ToString(),
+                p_CreatedBy = shop.CreatedBy
+            });
 
-    public Task<ErrorOr<Success>> UpdateBasic(Shop shop)
-        => DBMA.ExecStoreAsync("usp_Shop_UpdateBasic", new {
-            p_ShopId = shop.Id.ToString(),
-            p_ShopName = shop.ShopName,
-            p_LogoUrl = shop.LogoUrl,
-            p_Description = shop.Description,
-            p_AddressId = shop.AddressId?.ToString(),
-          
-        });
+        // 🟢 Cập nhật thông tin cơ bản (Step 1)
+        public Task<ErrorOr<Success>> UpdateBasic(Shop shop)
+            => DBMA.ExecStoreAsync("usp_Shop_UpdateBasic", new
+            {
+                p_ShopId = shop.Id.ToString(),
+                p_ShopName = shop.ShopName,
+                p_LogoUrl = shop.LogoUrl,
+                p_Description = shop.Description,
+                p_AddressId = shop.AddressId?.ToString(),
+                p_LastUpdatedBy = shop.LastUpdatedBy
+            });
 
-    public Task<ErrorOr<Success>> UpdateTax(Shop shop)
-        => DBMA.ExecStoreAsync("usp_Shop_UpdateTax", new {
-            p_ShopId = shop.Id.ToString(),
-            p_BusinessType = shop.BusinessType,
-            p_BusinessName = shop.BusinessName,
-            p_BusinessAddress = shop.BusinessAddress,
-            p_EmailForInvoice = shop.EmailForInvoice,
-            p_TaxCode = shop.TaxCode,
-            p_LicenseFileUrl = shop.LicenseFileUrl,
-            
-        });
+        // 🟢 Cập nhật thông tin thuế (Step 2)
+        public Task<ErrorOr<Success>> UpdateTax(Shop shop)
+            => DBMA.ExecStoreAsync("usp_Shop_UpdateTax", new
+            {
+                p_ShopId = shop.Id.ToString(),
+                p_BusinessType = shop.BusinessType,
+                p_BusinessName = shop.BusinessName,
+                p_BusinessAddress = shop.BusinessAddress,
+                p_EmailForInvoice = shop.EmailForInvoice,
+                p_TaxCode = shop.TaxCode,
+                p_LicenseFileUrl = shop.LicenseFileUrl,
+                p_LastUpdatedBy = shop.LastUpdatedBy
+            });
 
-    public Task<ErrorOr<Success>> UpdateIdentity(Shop shop)
-        => DBMA.ExecStoreAsync("usp_Shop_UpdateIdentity", new {
-            p_ShopId = shop.Id.ToString(),
-            p_Nationality = shop.Nationality,
-            p_IdentityType = shop.IdentityType,
-            p_IdentityNumber = shop.IdentityNumber,
-            p_FullName = shop.FullName,
-            p_IdentityImageUrl = shop.IdentityImageUrl,
-            p_FaceRecognitionUrl = shop.FaceRecognitionUrl,
-           
-        });
+        // 🟢 Cập nhật thông tin định danh (Step 3)
+        public Task<ErrorOr<Success>> UpdateIdentity(Shop shop)
+            => DBMA.ExecStoreAsync("usp_Shop_UpdateIdentity", new
+            {
+                p_ShopId = shop.Id.ToString(),
+                p_Nationality = shop.Nationality,
+                p_IdentityType = shop.IdentityType,
+                p_IdentityNumber = shop.IdentityNumber,
+                p_FullName = shop.FullName,
+                p_IdentityImageUrl = shop.IdentityImageUrl,
+                p_FaceRecognitionUrl = shop.FaceRecognitionUrl,
+                p_LastUpdatedBy = shop.LastUpdatedBy
+            });
 
-    public Task<ErrorOr<Success>> Delete(Guid shopId)
-        => DBMA.ExecStoreAsync("usp_Shop_Delete", new {
-            p_ShopId = shopId.ToString(),
-        });
+        // 🟢 Cập nhật bước hoàn tất (Step Completed)
+        public Task<ErrorOr<Success>> UpdateStepCompleted(Shop shop)
+            => DBMA.ExecStoreAsync("usp_Shop_UpdateStepCompleted", new
+            {
+                p_ShopId = shop.Id.ToString(),
+                p_StepCompleted = shop.StepCompleted,
+                p_LastUpdatedBy = shop.LastUpdatedBy
+            });
+
+        public Task<ErrorOr<Success>> Delete(Guid shopId)
+            => DBMA.ExecStoreAsync("usp_Shop_Delete", new {
+                p_ShopId = shopId.ToString(),
+            });
+
+        public Task<ErrorOr<Success>> DeleteMany(List<Guid> ids, string lastUpdatedBy)
+            => DBMA.ExecStoreAsync("usp_Shop_DeleteMany", new
+            {
+                Ids = string.Join(",", ids),
+                LastUpdatedBy = lastUpdatedBy
+            });
+
+     
+        public async Task<ErrorOr<string>> Upsert(List<Shop> shops)
+        {
+            var result = await dbm.BulkMergeAsync(shops.ToDataTable(), "shops");
+            if (result.IsError) return result.Errors;
+            return "";
+        }
+
+        public async Task<ErrorOr<string>> Upsert(Shop shop) => await Upsert([shop]);
     }
 }

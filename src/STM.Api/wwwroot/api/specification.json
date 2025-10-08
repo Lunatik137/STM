@@ -2686,6 +2686,7 @@
         "tags": [
           "ProductCategory"
         ],
+        "summary": "Lấy danh sách danh mục cha",
         "operationId": "ProductCategory_GetListParent",
         "parameters": [
           {
@@ -2717,6 +2718,7 @@
         "tags": [
           "ProductCategory"
         ],
+        "summary": "tạo mới danh mục",
         "operationId": "ProductCategory_Create",
         "requestBody": {
           "x-name": "request",
@@ -2754,6 +2756,7 @@
         "tags": [
           "ProductCategory"
         ],
+        "summary": "cập nhật danh mục",
         "operationId": "ProductCategory_Update",
         "requestBody": {
           "x-name": "request",
@@ -2791,6 +2794,7 @@
         "tags": [
           "ProductCategory"
         ],
+        "summary": "xóa nhiều danh mục",
         "operationId": "ProductCategory_Delete",
         "requestBody": {
           "x-name": "idStrings",
@@ -2831,6 +2835,7 @@
         "tags": [
           "ProductCategory"
         ],
+        "summary": "Lấy danh sách danh mục sản phẩm theo cấu trúc cây",
         "operationId": "ProductCategory_GetTree",
         "parameters": [
           {

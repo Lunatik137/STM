@@ -51,7 +51,9 @@ namespace STM.Api.Controllers
             return (await _service.GetCombobox()).ToResult();
         }
 
-
+        /// <summary>
+        /// Lấy danh sách danh mục cha
+        /// </summary>
         [HttpGet("getListParent")]
         [AllowAnonymous]
         public async Task<Result> GetListParentAsync(string? name)
@@ -61,7 +63,9 @@ namespace STM.Api.Controllers
                 value => value.ToResultOk(),
                 errors => errors.ToResultError());
         }
-
+        /// <summary>
+        /// tạo mới danh mục
+        /// </summary>
         [HttpPost("create")]
         [Authorize(Policy = Policies.EndpointAccess)]
         public async Task<Result> CreateAsync(
@@ -76,7 +80,9 @@ namespace STM.Api.Controllers
                 _ => "Tạo danh mục thành công".ToResultOk(),
                 errors => errors.ToResultError());
         }
-
+        /// <summary>
+        /// cập nhật danh mục
+        /// </summary>
         [HttpPut("update")]
         [Authorize(Policy = Policies.EndpointAccess)]
         public async Task<Result> UpdateAsync(
@@ -91,7 +97,9 @@ namespace STM.Api.Controllers
                 _ => "Cập nhật danh mục thành công".ToResultOk(),
                 errors => errors.ToResultError());
         }
-
+        /// <summary>
+        /// xóa nhiều danh mục
+        /// </summary>
         [HttpDelete("delete")]
         [Authorize(Policy = Policies.EndpointAccess)]
         public async Task<Result> DeleteAsync([FromBody] List<string> idStrings)
@@ -112,7 +120,9 @@ namespace STM.Api.Controllers
                 errors => errors.ToResultError());
         }
 
-
+        /// <summary>
+        /// Lấy danh sách danh mục sản phẩm theo cấu trúc cây
+        /// </summary>
         [HttpGet("getTree")]
         [AllowAnonymous]
         public async Task<Result> GetTreeAsync(int pageNumber = 1, int pageSize = 10)
