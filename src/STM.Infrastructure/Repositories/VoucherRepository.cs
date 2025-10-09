@@ -24,7 +24,7 @@ public class VoucherRepository() : IVoucherRepository
          "usp_Voucher_List",
          new
          {
-             Role = ownerType == "PLATFORM" ? "ADMIN" : "SELLER",
+             OwnerType = ownerType,
              ShopId = shopId,
              Status = status ?? "ALL",
              TextSearch = searchText,
@@ -37,7 +37,7 @@ public class VoucherRepository() : IVoucherRepository
         => DBMA.ExecStoreScalarAsync<int>("usp_Voucher_CountAll",
              new
              {
-                 Role = ownerType == "PLATFORM" ? "ADMIN" : "SELLER",
+                 OwnerType = ownerType,
                  ShopId = shopId,
                  Status = status ?? "ALL",
                  TextSearch = searchText,
