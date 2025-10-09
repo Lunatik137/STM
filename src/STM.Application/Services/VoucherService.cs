@@ -108,7 +108,7 @@ public class VoucherService : IVoucherService
             Visibility = r.Visibility,
             StartAt = r.StartAt,
             EndAt = r.EndAt,
-            Status = "ACTIVE",
+            Status = null,
             CreatedBy = _user.Id,
             CreatedAt = DateTime.UtcNow,
             LastUpdatedBy = _user.Id,

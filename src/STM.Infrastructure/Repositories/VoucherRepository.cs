@@ -109,6 +109,7 @@ public class VoucherRepository() : IVoucherRepository
             Visibility = req.Visibility,
             StartAt = req.StartAt,
             EndAt = req.EndAt,
+            Status = req.Status,
             IsDeleted = req.IsDeleted ? 1 : 0,
             LastUpdatedBy = updatedBy
         }).ContinueWith(_ => (ErrorOr<Success>)ErrorOr.Result.Success);

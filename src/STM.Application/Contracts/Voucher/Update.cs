@@ -14,10 +14,11 @@ public sealed record UpdateVoucherRequest(
     decimal? MaxDiscount,
     decimal MinOrderAmount,
     int? TotalQuota,
-    int PerUserQuota,
+    int? PerUserQuota,
     string Visibility,
     DateTime StartAt,
     DateTime EndAt,
+    string? Status,
     bool IsDeleted
 );
 
@@ -51,7 +52,21 @@ public sealed class UpdateVoucherRequestValidator : AbstractValidator<UpdateVouc
         RuleFor(x => x.DiscountType).Must(v => v is "PERCENT" or "AMOUNT");
         RuleFor(x => x.DiscountValue).GreaterThan(0);
         RuleFor(x => x.MinOrderAmount).GreaterThanOrEqualTo(0);
-        RuleFor(x => x.PerUserQuota).GreaterThanOrEqualTo(1);
+        RuleFor(x => x.PerUserQuota)
+        .Must(v => v == null || v >= 1)
+        .WithMessage("PerUserQuota phải null (không giới hạn) hoặc >= 1.");
         RuleFor(x => x.StartAt).LessThan(x => x.EndAt);
+        RuleFor(x => x.Status)
+            .Must(s => s is null or "DRAFT" or "ACTIVE" or "PAUSED" or "EXPIRED")
+            .WithMessage("Status không hợp lệ");
+        RuleFor(x => x).Custom((r, ctx) =>
+        {
+            if (string.IsNullOrWhiteSpace(r.Status)) return;
+            var now = DateTime.UtcNow;
+            var st = r.Status!.ToUpperInvariant();
+            if (st == "DRAFT" && !(r.StartAt > now)) ctx.AddFailure("Status", "Status=DRAFT yêu cầu StartAt > hiện tại.");
+            if (st == "ACTIVE" && !(r.StartAt <= now && now < r.EndAt)) ctx.AddFailure("Status", "Status=ACTIVE yêu cầu đang trong khoảng hiệu lực.");
+            if (st == "EXPIRED" && !(r.EndAt <= now)) ctx.AddFailure("Status", "Status=EXPIRED yêu cầu EndAt đã qua.");
+        });
     }
 }

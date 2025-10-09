@@ -13,7 +13,7 @@ public sealed record CreateVoucherRequest(
     decimal? MaxDiscount,
     decimal MinOrderAmount,
     int? TotalQuota,
-    int PerUserQuota,
+    int? PerUserQuota,
     string Visibility,
     DateTime StartAt,
     DateTime EndAt
@@ -39,7 +39,9 @@ public sealed class CreateVoucherRequestValidator : AbstractValidator<CreateVouc
         RuleFor(x => x.DiscountType).Must(v => v is "PERCENT" or "AMOUNT");
         RuleFor(x => x.DiscountValue).GreaterThan(0);
         RuleFor(x => x.MinOrderAmount).GreaterThanOrEqualTo(0);
-        RuleFor(x => x.PerUserQuota).GreaterThanOrEqualTo(1);
+        RuleFor(x => x.PerUserQuota)
+        .Must(v => v == null || v >= 1)
+        .WithMessage("PerUserQuota phải null (không giới hạn) hoặc >= 1.");
         RuleFor(x => x.StartAt).LessThan(x => x.EndAt);
     }
 }
