@@ -1,6 +1,6 @@
 
 using Azure;
-
+using BSS;
 using ErrorOr;
 using Microsoft.VisualBasic;
 using MySqlConnector;
@@ -16,6 +16,7 @@ using STM.Domain.Constant;
 using STM.Domain.Entities;
 using System.Linq;
 using System.Xml.Linq;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace STM.Application.Services;
 
@@ -120,7 +121,7 @@ public class ProductService : IProductService
             await _unitOfWork.Commit();
 
             CreateProductResponse response = new CreateProductResponse(newProduct.Id);
-            return (Result.Success, response);
+            return (ErrorOr.Result.Success, response);
         }
         finally
         {
@@ -133,7 +134,7 @@ public class ProductService : IProductService
         var result = await _unitOfWork.Products.FindById(productId.ToString());
         if (result.IsError) return result.Errors;
         Product product = result.Value!;
-        if (product is null || product.IsDeleted) return Error.NotFound("Không tìm thấy sản phầm".ToUserError());
+        if (product is null || product.IsDeleted) return ErrorOr.Error.NotFound("Không tìm thấy sản phầm".ToUserError());
         product.IsDeleted = true;
         product.Last_Updated_By = _user.Id!;
         return await _unitOfWork.Products.Upsert(product);
@@ -288,7 +289,7 @@ public class ProductService : IProductService
             await _unitOfWork.Commit();
 
             CreateProductResponse response = new CreateProductResponse(newProduct.Id);
-            return (Result.Success, response);
+            return (ErrorOr.Result.Success, response);
         }
         finally
         {
@@ -301,7 +302,7 @@ public class ProductService : IProductService
         var result = await _unitOfWork.Products.FindById(request.Id.ToString());
         if (result.IsError) return result.Errors;
         Product product = result.Value!;
-        if (product is null || product.IsDeleted) return Error.NotFound("Không tìm thấy sản phầm".ToUserError());
+        if (product is null || product.IsDeleted) return ErrorOr.Error.NotFound("Không tìm thấy sản phầm".ToUserError());
 
         product.Name = request.Name;
         product.Description = request.Description;
@@ -362,7 +363,7 @@ public class ProductService : IProductService
         if (result.IsError) return result.Errors;
 
         Product product = result.Value!;
-        if (product is null || product.IsDeleted) return Error.NotFound("Không tìm thấy sản phẩm".ToUserError());
+        if (product is null || product.IsDeleted) return ErrorOr.Error.NotFound("Không tìm thấy sản phẩm".ToUserError());
 
 
         var buttonShow = new Dictionary<string, bool>
@@ -384,7 +385,7 @@ public class ProductService : IProductService
             }
         };
         string msg = _fileManager.FindFiles([product.Id.ToString()], out var images);
-        if (!string.IsNullOrEmpty(msg)) return Error.Failure(description: msg).ToErrorOr<(ProductDetailVM, Dictionary<string, bool>)>();
+        if (!string.IsNullOrEmpty(msg)) return ErrorOr.Error.Failure(description: msg).ToErrorOr<(ProductDetailVM, Dictionary<string, bool>)>();
         var attributes = await _unitOfWork.ProductAttributes.GetByProductId(result.Value.Id);
         GetShopDetailRequest request = new GetShopDetailRequest((Guid)product.Shop_Id!);
         var shop = await _shopService.GetDetail(request);
@@ -423,7 +424,7 @@ public class ProductService : IProductService
         if (result.IsError) return result.Errors;
 
         Product product = result.Value!;
-        if (product is null || product.IsDeleted) return Error.NotFound("Không tìm thấy sản phẩm".ToUserError());
+        if (product is null || product.IsDeleted) return ErrorOr.Error.NotFound("Không tìm thấy sản phẩm".ToUserError());
 
 
         var buttonShow = new Dictionary<string, bool>
@@ -445,7 +446,7 @@ public class ProductService : IProductService
             }
         };
         string msg = _fileManager.FindFiles([product.Id.ToString()], out var images);
-        if (!string.IsNullOrEmpty(msg)) return Error.Failure(description: msg).ToErrorOr<(ProductDetailVM, Dictionary<string, bool>)>();
+        if (!string.IsNullOrEmpty(msg)) return ErrorOr.Error.Failure(description: msg).ToErrorOr<(ProductDetailVM, Dictionary<string, bool>)>();
         var attributes = await _unitOfWork.ProductAttributes.GetByProductId(result.Value.Id);
         GetShopDetailRequest request = new GetShopDetailRequest((Guid)product.Shop_Id!);
         var shop = await _shopService.GetDetail(request);
@@ -484,7 +485,7 @@ public class ProductService : IProductService
         var result = await _unitOfWork.Products.FindById(productId.ToString());
         if (result.IsError) return result.Errors;
         Product product = result.Value!;
-        if (product is null || product.IsDeleted) return Error.NotFound("Không tìm thấy sản phầm".ToUserError());
+        if (product is null || product.IsDeleted) return ErrorOr.Error.NotFound("Không tìm thấy sản phầm".ToUserError());
         product.Violation_note = text;
         product.Status = (ProductStatus)v;
         product.Last_Updated_By = _user.Id!;
@@ -509,10 +510,11 @@ public class ProductService : IProductService
 
     public async Task<ErrorOr<ProductCommentVM>> GetAllCommentOfProduct(Guid productId, int p, int pageSize, int? ratingstar, int? commentType)
     {
+        DateTime date = DateTime.UtcNow;
         var result = await _productRepository.FindById(productId.ToString());
         if (result.IsError) return result.Errors;
         Product product = result.Value!;
-        if (product is null || product.IsDeleted) return Error.NotFound("Không tìm thấy sản phầm".ToUserError());
+        if (product is null || product.IsDeleted) return ErrorOr.Error.NotFound("Không tìm thấy sản phầm".ToUserError());
 
         var commentsResult = await _productRepository.GetAllCommentOfProduct(productId.ToString(), p, pageSize, ratingstar, commentType);
         if (commentsResult.IsError) return commentsResult.Errors;
@@ -523,16 +525,17 @@ public class ProductService : IProductService
         {
             var comment = commentsResult.Value[i];
             string msg = _fileManager.FindFiles([comment.Id.ToString()], out var images);
-            if (!string.IsNullOrEmpty(msg)) return Error.Failure(description: msg).ToErrorOr<ProductCommentVM>();
+            if (!string.IsNullOrEmpty(msg)) return ErrorOr.Error.Failure(description: msg).ToErrorOr<ProductCommentVM>();
 
             string msg2 = _userService.GetDetail(comment.User_Id, out var user);
-            if (!string.IsNullOrEmpty(msg2)) return Error.Failure(description: msg2).ToErrorOr<ProductCommentVM>();
+            if (!string.IsNullOrEmpty(msg2)) return ErrorOr.Error.Failure(description: msg2).ToErrorOr<ProductCommentVM>();
 
             response.Add(new ProductCommentDetailVm(
                     comment.Id,
                     comment.Product_Id,
                     comment.Content,
                     comment.Rating,
+                    ConvertDateTimeToTimeExstence(date, comment.CreatedAt),
                     comment.LastUpdatedAt,                    
                     new UserCommentVM(user.Id, user.FullName!, user.Avatar),
                     images.Select(p => p.Url).ToList()
@@ -552,5 +555,22 @@ public class ProductService : IProductService
         return new ProductCommentVM(numberOf5Star, numberOf4Star, numberOf3Star, numberOf2Star, numberOf1Star, numberHasImages, numberHasContent, response);
 
 
+    }
+    public string ConvertDateTimeToTimeExstence(DateTime date, DateTime CreateDate)
+    {
+        if (!(CreateDate == DateTime.MinValue))
+        {
+            TimeSpan check = date - CreateDate;
+            string TimeExistence = null;
+
+            if (check.TotalDays.ToNumber(0) > 365) TimeExistence = $"{check.TotalDays.ToNumber(0) / 365} năm trước";
+            else if (check.TotalDays.ToNumber(0) >= 30 && check.TotalDays.ToNumber(0) < 365) TimeExistence = $"{check.TotalDays.ToNumber(0) / 30} tháng trước";
+            else if (check.TotalDays.ToNumber(0) >= 1 && check.TotalDays.ToNumber(0) < 30) TimeExistence = $"{check.TotalDays.ToNumber(0)} ngày trước";
+            else if (check.TotalHours.ToNumber(0) >= 1 && check.TotalHours.ToNumber(0) < 24) TimeExistence = $"{check.TotalHours.ToNumber(0)} giờ trước";
+            else if (check.TotalMinutes.ToNumber(0) >= 1 && check.TotalMinutes.ToNumber(0) < 60) TimeExistence = $"{check.TotalMinutes.ToNumber(0)} phút trước";
+            else TimeExistence = $"vừa xong";
+            return TimeExistence;
+        }
+        return "";
     }
 }

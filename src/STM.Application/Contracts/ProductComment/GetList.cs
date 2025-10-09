@@ -19,6 +19,7 @@ namespace STM.Application.Contracts.ProductComment
         Guid ProductId,
         string Content,
         int Rating,
+        string TimeExistance,
         DateTime LastUpdatedAt,
         UserCommentVM User,
         IEnumerable<string> Images
