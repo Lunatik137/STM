@@ -25,5 +25,5 @@ public sealed record VoucherVm(
     Guid Id, string Code, string VoucherType,  
     string Name, string OwnerType, Guid? ShopId,
     string DiscountType, decimal DiscountValue, decimal? MaxDiscount, decimal MinOrderAmount,
-    int? TotalQuota, int PerUserQuota, string Visibility,
+    int? TotalQuota, int? PerUserQuota, string Visibility,
     DateTime StartAt, DateTime EndAt, string Status);

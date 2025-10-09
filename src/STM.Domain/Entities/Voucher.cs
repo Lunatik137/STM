@@ -19,12 +19,12 @@ public sealed class Voucher : AuditableEntity<Guid>
     public decimal MinOrderAmount { get; set; }
 
     public int? TotalQuota { get; set; }
-    public int PerUserQuota { get; set; } = 1;
+    public int? PerUserQuota { get; set; }
 
     public string Visibility { get; set; } = "PUBLIC"; 
     public DateTime StartAt { get; set; }
     public DateTime EndAt { get; set; }
-    public string Status { get; set; } = "ACTIVE";   
+    public string? Status { get; set; }  
 
     public bool IsDeleted { get; set; } = false;
 }
