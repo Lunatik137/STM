@@ -106,13 +106,21 @@ namespace STM.Infrastructure.Repositories
                LastUpdatedBy = shop.LastUpdatedBy
             });
 
+        public Task<ErrorOr<Success>> UpdateApprovalAsync(Shop shop)
+        => DBMA.ExecStoreAsync("usp_Shop_UpdateApproval", new
+        {
+            ShopId = shop.Id.ToString(),
+            ApprovalStatus = shop.ApprovalStatus,
+            ApprovalNote = shop.ApprovalNote
+        });
+
         //public Task<ErrorOr<Success>> Delete(List<Guid> ids, string lastUpdatedBy)
         //    => DBMA.ExecStoreAsync("usp_Shop_Delete", new
         //    {
         //        Ids = string.Join(",", ids)
         //    });
 
-     
+
         public async Task<ErrorOr<string>> Upsert(List<Shop> shops)
         {
             var result = await dbm.BulkMergeAsync(shops.ToDataTable(), "shops");

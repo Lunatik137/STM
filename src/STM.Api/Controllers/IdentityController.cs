@@ -26,7 +26,7 @@ public class IdentityController : ControllerBase
     }
 
     [HttpPost("register")]
-    public Result Register( RegisterRequest request, IValidator<RegisterRequest> validator)
+    public Result Register(RegisterRequest request, IValidator<RegisterRequest> validator)
     {
         var result = validator.Validate(request);
         if (!result.IsValid) return result.Errors.ToValidationErrorResult();
