@@ -4161,6 +4161,45 @@
         ]
       }
     },
+    "/api/shops/updateApproval": {
+      "put": {
+        "tags": [
+          "Shop"
+        ],
+        "summary": "Admin duyệt hoặc từ chối hồ sơ shop",
+        "operationId": "Shop_UpdateApproval",
+        "requestBody": {
+          "x-name": "request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateShopApprovalRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
     "/api/shops/delete": {
       "delete": {
         "tags": [
@@ -5930,6 +5969,23 @@
           "stepCompleted": {
             "type": "integer",
             "format": "int32"
+          }
+        }
+      },
+      "UpdateShopApprovalRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "guid"
+          },
+          "approvalStatus": {
+            "type": "string"
+          },
+          "approvalNote": {
+            "type": "string",
+            "nullable": true
           }
         }
       },

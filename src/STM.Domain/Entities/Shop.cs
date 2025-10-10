@@ -37,7 +37,8 @@ namespace STM.Domain.Entities
 
         // Trạng thái hoàn tất các bước tạo shop
         public int StepCompleted { get; set; } = 0;  // 0: chưa bắt đầu → 5: hoàn tất
-
+        public string ApprovalStatus { get; set; } = "Draft";
+        public string? ApprovalNote { get; set; }
         public bool IsDeleted { get; set; } = false;
     }
 }

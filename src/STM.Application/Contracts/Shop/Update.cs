@@ -83,4 +83,21 @@ namespace STM.Application.Contracts.Shop
                 .InclusiveBetween(0, 5).WithMessage("StepCompleted phải nằm trong khoảng 0-5");
         }
     }
+
+    public sealed record UpdateShopApprovalRequest(
+    Guid Id,
+    string ApprovalStatus,   // Approved | Rejected
+    string? ApprovalNote
+    );
+
+    public sealed class UpdateShopApprovalRequestValidator : AbstractValidator<UpdateShopApprovalRequest>
+    {
+        public UpdateShopApprovalRequestValidator()
+        {
+            RuleFor(x => x.Id).NotEmpty();
+            RuleFor(x => x.ApprovalStatus)
+                .Must(x => x == "Approved" || x == "Rejected")
+                .WithMessage("ApprovalStatus chỉ được là 'Approved' hoặc 'Rejected'");
+        }
+    }
 }
