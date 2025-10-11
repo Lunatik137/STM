@@ -52,6 +52,7 @@ internal static class DependencyInjection
         services.AddScoped<IOrderRepository, OrderRepository>();
         services.AddScoped<ICartRepository, CartRepository>();
         services.AddScoped<IShopRepository, ShopRepository>();
+        services.AddScoped<IProductCommentRepository, ProductCommentRepository>();
 
         return services;
     }

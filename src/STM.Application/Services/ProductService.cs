@@ -36,6 +36,7 @@ public interface IProductService
     Task<ErrorOr<(Success, CreateProductResponse)>> SaveDraftAsync(CreateProductRequest request);
     Task<ErrorOr<string>> ChangeStatus(Guid productId, int v, string? text);
     Task<ErrorOr<ProductCommentVM>> GetAllCommentOfProduct(Guid id, int p, int pageSize, int? ratingstar, int? commentType);
+    Task<ErrorOr<CreateCommentResponse>> CreateCommentOfProduct(string pId, CreateCommentRequest request);
 }
 
 public class ProductService : IProductService
@@ -48,6 +49,7 @@ public class ProductService : IProductService
     private readonly IProductCategoryRepository _productCategoryRepository;
     private readonly IShopService _shopService;
     private readonly IUserService _userService;
+    private readonly IShopRepository _shopRepository;
 
     public ProductService(
         IProductRepository productRepository,
@@ -58,7 +60,8 @@ public class ProductService : IProductService
         IRoleService roleService,
         IProductCategoryRepository categoryRepository,
         IShopService shopService,
-        IUserService userService
+        IUserService userService,
+        IShopRepository shopRepository
         )
     {
         _productRepository = productRepository;
@@ -69,6 +72,7 @@ public class ProductService : IProductService
         _productCategoryRepository = categoryRepository;
         _shopService = shopService;
         _userService = userService;
+        _shopRepository = shopRepository;
     }
 
     public Task CreateAsync(Product product, CancellationToken cancellationToken = default)
@@ -508,6 +512,8 @@ public class ProductService : IProductService
 
     }
 
+    // thêm kiểm tra chủ shop có quyền được sửa xóa bình luận
+    // và chủ nhân của bình luận có quyền sửa xóa bình luận của mình
     public async Task<ErrorOr<ProductCommentVM>> GetAllCommentOfProduct(Guid productId, int p, int pageSize, int? ratingstar, int? commentType)
     {
         DateTime date = DateTime.UtcNow;
@@ -520,31 +526,63 @@ public class ProductService : IProductService
         if (commentsResult.IsError) return commentsResult.Errors;
         List<ProductCommentDetailVm> response = new List<ProductCommentDetailVm>();
 
-        
+        bool isOwnerShop = false;
+        if (!string.IsNullOrEmpty(_user.Id))
+        {
+            var shop = await _shopRepository.GetByUserId(Guid.Parse(_user.Id!));
+            if (shop.IsError) return shop.Errors;
+
+            if (product.Shop_Id == shop.Value!.Id)
+            {
+                isOwnerShop = true;
+            }
+        }
+       
+           
+           
+
+
         for (int i = 0; i < commentsResult.Value.Count; i++)
         {
             var comment = commentsResult.Value[i];
             string msg = _fileManager.FindFiles([comment.Id.ToString()], out var images);
             if (!string.IsNullOrEmpty(msg)) return ErrorOr.Error.Failure(description: msg).ToErrorOr<ProductCommentVM>();
 
+            // get user
             string msg2 = _userService.GetDetail(comment.User_Id, out var user);
             if (!string.IsNullOrEmpty(msg2)) return ErrorOr.Error.Failure(description: msg2).ToErrorOr<ProductCommentVM>();
 
+            var buttonShow = new Dictionary<string, bool>();
+
+            
+            if (isOwnerShop || comment.User_Id.ToString() == _user.Id)
+            {
+                buttonShow[ButtonShow.IsUpdate] = true;
+                buttonShow[ButtonShow.IsDelete] = true;
+            }
+            else
+            {
+                buttonShow[ButtonShow.IsUpdate] = false;
+                buttonShow[ButtonShow.IsDelete] = false;
+            }
+
+
             response.Add(new ProductCommentDetailVm(
-                    comment.Id,
-                    comment.Product_Id,
-                    comment.Content,
-                    comment.Rating,
-                    ConvertDateTimeToTimeExstence(date, comment.CreatedAt),
-                    comment.LastUpdatedAt,                    
-                    new UserCommentVM(user.Id, user.FullName!, user.Avatar),
-                    images.Select(p => p.Url).ToList()
-                    ));
+                        comment.Id,
+                        comment.Product_Id,
+                        comment.Content,
+                        comment.Rating,
+                        ConvertDateTimeToTimeExstence(date, comment.CreatedAt),
+                        comment.LastUpdatedAt,
+                        new UserCommentVM(user.Id, user.FullName!, user.Avatar),
+                        images.Select(p => p.Url).ToList(),
+                        buttonShow
+                        ));
 
 
         }
-        if (commentType == 1) response  = response.Where(x => x.Images != null && x.Images.Any()).ToList();
-        else if(commentType == 2) response = response.Where(x => !string.IsNullOrEmpty(x.Content)).ToList();
+        if (commentType == 1) response = response.Where(x => x.Images != null && x.Images.Any()).ToList();
+        else if (commentType == 2) response = response.Where(x => !string.IsNullOrEmpty(x.Content)).ToList();
         var numberOf5Star = commentsResult.Value.Count(c => c.Rating == 5);
         var numberOf4Star = commentsResult.Value.Count(c => c.Rating == 4);
         var numberOf3Star = commentsResult.Value.Count(c => c.Rating == 3);
@@ -572,5 +610,51 @@ public class ProductService : IProductService
             return TimeExistence;
         }
         return "";
+    }
+
+    public async Task<ErrorOr<CreateCommentResponse>> CreateCommentOfProduct(string pId, CreateCommentRequest request)
+    {
+        DateTime date = DateTime.UtcNow;
+        var result = await _productRepository.FindById(pId);
+        if (result.IsError) return result.Errors;
+        Product product = result.Value!;
+        if (product is null || product.IsDeleted) return ErrorOr.Error.NotFound("Không tìm thấy sản phầm".ToUserError());
+
+        var newComment = new ProductComment
+        {
+            Id = Guid.NewGuid(),
+            Product_Id = product.Id,
+            User_Id = Guid.Parse(_user.Id!),
+            Content = request.Content,
+            Rating = request.Rating,
+            CreatedAt = date,
+            LastUpdatedAt = date
+        };
+
+        var commentImages = request.Images.Select(url => new FileMetadata
+        {
+            LinkedEntityId = newComment.Id,
+            Url = url
+        }).ToArray();
+
+        try
+        {
+            await _unitOfWork.Begin();
+            ErrorOr<string> msg = await _unitOfWork.ProductComments.Upsert(newComment);
+            if (msg.IsError) return msg.Errors;
+
+            msg = await _unitOfWork.Files.AddRangeAsync(commentImages);
+            if (msg.IsError) return msg.Errors;
+
+            if (msg.IsError) return msg.Errors;
+
+            await _unitOfWork.Commit();
+        }
+        finally
+        {
+            if (result.IsError) await _unitOfWork.Rollback();
+        }
+
+        return new CreateCommentResponse(newComment.Id);
     }
 }

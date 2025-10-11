@@ -25,6 +25,7 @@ public class UnitOfWork(DBMA dbm, IServiceProvider provider) : IUnitOfWork
     private IAttributeRepository? _attributes;
     private IAttributeValueRepository? _attributeValues;
     private IOrderRepository? _orders;
+    private IProductCommentRepository? _productComments;
 
     public IRoleRepository Roles => _roles ??= provider.GetRequiredService<IRoleRepository>();
     public IUserRepository Users => _users ??= provider.GetRequiredService<IUserRepository>();
@@ -50,6 +51,9 @@ public class UnitOfWork(DBMA dbm, IServiceProvider provider) : IUnitOfWork
 
     public IOrderRepository Orders
         => _orders ??= provider.GetRequiredService<IOrderRepository>();
+
+    public IProductCommentRepository ProductComments
+        => _productComments ??= provider.GetRequiredService<IProductCommentRepository>();
 
     public async Task Begin() => await dbm.BeginAsync();
 

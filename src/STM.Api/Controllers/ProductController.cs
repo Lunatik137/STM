@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 using STM.Api.Extensions;
 using STM.Application.Common.Constant;
 using STM.Application.Contracts.Product;
+using STM.Application.Contracts.ProductComment;
 using STM.Application.Services;
 using STM.Domain.Entities;
 
@@ -281,5 +282,20 @@ public class ProductController : ControllerBase
            );
     }
 
+
+    /// <summary>
+    /// đăng comment cho sản phẩm
+    /// </summary>
+    
+    [HttpPost("{id}/comments")]
+    [Authorize]
+    public async Task<Result> CreateCommentOfProductAsync(Guid id, CreateCommentRequest request)
+    {
+        var msg = await _productService.CreateCommentOfProduct(id.ToString(), request);
+        return msg.Match(
+           value => value.ToResultOk(),
+           errors => errors.ToResultError()
+           );
+    }
 
 }
