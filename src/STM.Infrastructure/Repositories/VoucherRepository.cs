@@ -88,6 +88,16 @@ public class VoucherRepository() : IVoucherRepository
         return entity;
     }
 
+    public Task<ErrorOr<Voucher?>> GetByCodeAsync(string code)
+        => DBMA.GetOneAsync<Voucher>("usp_Voucher_GetByCode", new { Code = code });
+
+    public Task<ErrorOr<int>> GetVoucherUsedByUserAsync(Guid voucherId, Guid userId)
+    => DBMA.ExecStoreScalarAsync<int>("usp_Voucher_UsedByUser",
+        new { VoucherId = voucherId, UserId = userId });
+
+    public Task<ErrorOr<int>> GetVoucherTotalUsedAsync(Guid voucherId)
+        => DBMA.ExecStoreScalarAsync<int>("usp_Voucher_TotalUsed",
+            new { VoucherId = voucherId });
 
     public Task Create(Voucher row)
         => DBMA.ExecStoreAsync("usp_Voucher_Insert", row);
@@ -120,32 +130,20 @@ public class VoucherRepository() : IVoucherRepository
     public Task<ErrorOr<Success>> Claim(Guid voucherId, Guid userId)
         => DBMA.ExecStoreAsync("usp_Voucher_Claim", new { VoucherId = voucherId, UserId = userId });
 
-    public async Task<ErrorOr<(Guid voucherId, string voucherType, decimal discount)>> Apply(
-    Guid? voucherId, string? code, Guid? shopId, Guid userId, decimal orderAmount, decimal eligibleAmount)
+    public async Task<ErrorOr<(Guid voucherId, string voucherType, decimal discount)>> ApplyByOrder(Guid orderId, Guid? voucherId, string? code)
     {
-        if ((voucherId is null || voucherId == Guid.Empty) && string.IsNullOrWhiteSpace(code))
-            return Error.Validation("Input", "Cần voucherId hoặc code.");
-
         var rs = await DBMA.ExecStoreDataTableAsync<decimal>(
             "usp_Voucher_Apply", "DiscountOut",
-            new
-            {
-                VoucherId = voucherId,                         
-                VoucherCode = string.IsNullOrWhiteSpace(code) ? null : code,
-                ShopId = shopId,
-                UserId = userId,
-                OrderAmount = orderAmount,
-                EligibleAmount = eligibleAmount
-            });
+            new { OrderId = orderId, VoucherId = voucherId, VoucherCode = string.IsNullOrWhiteSpace(code) ? null : code });
 
         if (rs.IsError) return rs.Errors;
 
         var discount = rs.Value.Out;
+        var dt = rs.Value.Result;
+        if (dt.Rows.Count == 0)
+            return Error.Failure("Store.NoRow", "Thủ tục không trả dữ liệu.");
 
-        if (rs.Value.Result.Rows.Count == 0)
-            return Error.Failure("VoucherIdMissing", "Store không trả VoucherId");
-
-        var row = rs.Value.Result.Rows[0];
+        var row = dt.Rows[0];
         if (!Guid.TryParse(Convert.ToString(row["VoucherId"]), out var vId))
             return Error.Failure("VoucherIdInvalid", "VoucherId không hợp lệ.");
         var vType = Convert.ToString(row["VoucherType"]) ?? string.Empty;
@@ -153,56 +151,55 @@ public class VoucherRepository() : IVoucherRepository
         return (vId, vType, discount);
     }
 
+    public Task<ErrorOr<ApplyManyResult>> ApplyManyByOrderIdsAsync(
+    Guid orderId, Guid? shopVoucherId, Guid? systemVoucherId, Guid? shippingVoucherId)
+    {
+        return DBMA.ExecStoreDataTableAsync<decimal>(
+            "usp_Voucher_ApplyManyById", "TotalDiscount",
+            new
+            {
+                OrderId = orderId,
+                ShopVoucherId = shopVoucherId,
+                SystemVoucherId = systemVoucherId,
+                ShippingVoucherId = shippingVoucherId
+            }
+        ).ContinueWith(t =>
+        {
+            if (t.Result.IsError) return (ErrorOr<ApplyManyResult>)t.Result.Errors;
+
+            var total = t.Result.Value.Out;
+            var dt = t.Result.Value.Result;
+
+            AppliedVoucher shop = new("SHOP", null, 0);
+            AppliedVoucher system = new("SYSTEM", null, 0);
+            AppliedVoucher shipping = new("SHIPPING", null, 0);
+
+            foreach (System.Data.DataRow r in dt.Rows)
+            {
+                var type = Convert.ToString(r["VoucherType"])?.ToUpperInvariant();
+                Guid? vid = Guid.TryParse(Convert.ToString(r["VoucherId"]), out var g) ? g : (Guid?)null;
+                var discount = Convert.ToDecimal(r["Discount"]);
+
+                switch (type)
+                {
+                    case "SHOP": shop = new("SHOP", vid, discount); break;
+                    case "SYSTEM": system = new("SYSTEM", vid, discount); break;
+                    case "SHIPPING": shipping = new("SHIPPING", vid, discount); break;
+                }
+            }
+            return (ErrorOr<ApplyManyResult>)new ApplyManyResult(shop, system, shipping, total);
+        });
+    }
 
 
     public Task<ErrorOr<Success>> ConfirmUsage(Guid voucherId, Guid userId)
-        => DBMA.ExecStoreAsync("usp_Voucher_ConfirmUsage", new { VoucherId = voucherId, UserId = userId });
+        => DBMA.ExecStoreAsync("usp_Voucher_ConfirmUsage", new { VoucherId = voucherId, UserId = userId })
+               .ContinueWith(t => t.Result.IsError ? (ErrorOr<Success>)t.Result.Errors : (ErrorOr<Success>)ErrorOr.Result.Success);
 
     public Task<ErrorOr<List<LookupVm>>> GetCombobox()
         => DBMA.GetListAsync<LookupVm>("usp_Voucher_GetCombobox", new { });
 
-    public async Task<ErrorOr<ApplyManyResult>> ApplyManyAsync(
-    Guid? shopId, Guid userId, decimal orderAmount, decimal itemsEligible, decimal shippingEligible,
-    string? shopCode, string? systemCode, string? shippingCode)
-    {
-        var rs = await DBMA.ExecStoreDataTableAsync<decimal>(
-            "usp_Voucher_ApplyMany", "TotalDiscount",
-            new
-            {
-                ShopId = shopId,
-                UserId = userId,
-                OrderAmount = orderAmount,
-                ItemsEligible = itemsEligible,
-                ShippingEligible = shippingEligible,
-                ShopCode = shopCode,
-                SystemCode = systemCode,
-                ShippingCode = shippingCode
-            });
-        if (rs.IsError) return rs.Errors;
 
-        var total = rs.Value.Out;
-        var dt = rs.Value.Result;
-
-        AppliedVoucher shop = new("SHOP", null, 0);
-        AppliedVoucher system = new("SYSTEM", null, 0);
-        AppliedVoucher shipping = new("SHIPPING", null, 0);
-
-        foreach (System.Data.DataRow r in dt.Rows)
-        {
-            var type = Convert.ToString(r["VoucherType"])?.ToUpperInvariant();
-            Guid? vid = Guid.TryParse(Convert.ToString(r["VoucherId"]), out var g) ? g : (Guid?)null;
-            var discount = Convert.ToDecimal(r["Discount"]);
-
-            switch (type)
-            {
-                case "SHOP": shop = new("SHOP", vid, discount); break;
-                case "SYSTEM": system = new("SYSTEM", vid, discount); break;
-                case "SHIPPING": shipping = new("SHIPPING", vid, discount); break;
-            }
-        }
-
-        return new ApplyManyResult(shop, system, shipping, total);
-    }
     internal sealed class VoucherRaw
     {
         public string Id { get; set; } = default!;
@@ -216,7 +213,7 @@ public class VoucherRepository() : IVoucherRepository
         public decimal? MaxDiscount { get; set; }
         public decimal MinOrderAmount { get; set; }
         public int? TotalQuota { get; set; }
-        public int PerUserQuota { get; set; }
+        public int? PerUserQuota { get; set; }
         public string Visibility { get; set; } = default!;
         public DateTime StartAt { get; set; }
         public DateTime EndAt { get; set; }

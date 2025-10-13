@@ -103,11 +103,17 @@ public class VoucherController : ControllerBase
     /// </summary>
     [HttpPost("apply")]
     [Authorize(Policy = Policies.EndpointAccess)]
-    public async Task<Result> ApplyAsync([FromQuery] Guid? voucherId, [FromQuery] string? code,
-                                     [FromQuery] Guid? shopId, [FromQuery] decimal orderAmount,
-                                     [FromQuery] decimal eligibleAmount)
+    public async Task<Result> ApplyByOrderAsync(
+        [FromServices] IValidator<ApplyVoucherByOrderRequest> validator,
+        [FromBody] ApplyVoucherByOrderRequest req,
+        CancellationToken ct)
     {
-        var res = await _svc.Apply(voucherId, code, shopId, orderAmount, eligibleAmount);
+        var vr = await validator.ValidateAsync(req, ct);
+        if (!vr.IsValid) return vr.Errors.ToValidationErrorResult();
+
+        var orderId = Guid.Parse(req.OrderId);
+        Guid? voucherId = string.IsNullOrWhiteSpace(req.VoucherId) ? null : Guid.Parse(req.VoucherId!);
+        var res = await _svc.ApplyByOrder(orderId, voucherId, req.Code);
         return res.Match(v => new { VoucherId = v.voucherId, VoucherType = v.voucherType, Discount = v.discount }.ToResultOk(),
                          e => e.ToResultError());
     }
@@ -117,12 +123,17 @@ public class VoucherController : ControllerBase
     /// </summary>
     [HttpPost("confirm-usage")]
     [Authorize(Policy = Policies.EndpointAccess)]
-    public async Task<Result> ConfirmUsageAsync(Guid voucherId)
+    public async Task<Result> ConfirmUsageAsync(
+        [FromServices] IValidator<ConfirmVoucherUsageRequest> validator,
+        [FromBody] ConfirmVoucherUsageRequest req,
+        CancellationToken ct)
     {
-        var res = await _svc.ConfirmUsage(voucherId);
-        return res.Match(_ => "Xác nhận dùng voucher OK".ToResultOk(),
-                         e => e.ToResultError());
+        var vr = await validator.ValidateAsync(req, ct);
+        if (!vr.IsValid) return vr.Errors.ToValidationErrorResult();
 
+        var res = await _svc.ConfirmUsage(Guid.Parse(req.VoucherId));
+        return res.Match(_ => "Xác nhận dùng voucher thành công".ToResultOk(),
+                         e => e.ToResultError());
     }
 
     /// <summary>
@@ -130,19 +141,19 @@ public class VoucherController : ControllerBase
     /// </summary>
     [HttpPost("apply-many")]
     [Authorize(Policy = Policies.EndpointAccess)]
-    public async Task<Result> ApplyManyAsync([FromBody] ApplyManyReq req)
+    public async Task<Result> ApplyManyByOrderAsync(
+        [FromServices] IValidator<ApplyManyByOrderIdsRequest> validator,
+        [FromBody] ApplyManyByOrderIdsRequest req,
+        CancellationToken ct)
     {
-        var res = await _svc.ApplyMany(
-            req.ShopId, req.OrderAmount, req.ItemsEligible, req.ShippingEligible,
-            req.ShopCode, req.SystemCode, req.ShippingCode);
+        var vr = await validator.ValidateAsync(req, ct);
+        if (!vr.IsValid) return vr.Errors.ToValidationErrorResult();
 
-        return res.Match(v => new
-        {
-            Shop = v.Shop,
-            System = v.System,
-            Shipping = v.Shipping,
-            TotalDiscount = v.TotalDiscount
-        }.ToResultOk(),
-                e => e.ToResultError());
+        var orderId = Guid.Parse(req.OrderId);
+        Guid? shopId = Guid.TryParse(req.ShopVoucherId, out var s) ? s : (Guid?)null;
+        Guid? systemId = Guid.TryParse(req.SystemVoucherId, out var y) ? y : (Guid?)null;
+        Guid? shippingId = Guid.TryParse(req.ShippingVoucherId, out var h) ? h : (Guid?)null;
+        var res = await _svc.ApplyManyByOrderIds(orderId, shopId, systemId, shippingId);
+        return res.Match(v => v.ToResultOk(), e => e.ToResultError());
     }
 }

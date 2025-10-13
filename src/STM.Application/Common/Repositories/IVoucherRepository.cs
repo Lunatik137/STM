@@ -7,6 +7,9 @@ namespace STM.Application.Common.Repositories;
 
 public interface IVoucherRepository
 {
+    Task<ErrorOr<Voucher?>> GetByCodeAsync(string code);
+    Task<ErrorOr<int>> GetVoucherUsedByUserAsync(Guid voucherId, Guid userId);
+    Task<ErrorOr<int>> GetVoucherTotalUsedAsync(Guid voucherId);
     Task<ErrorOr<bool>> ExistsAsync(Guid id);
     Task<ErrorOr<List<Voucher>>> GetAll(string? ownerType, Guid? shopId, string? voucherType,
     int pageNumber, int pageSize, string? searchText, string? status);
@@ -18,12 +21,10 @@ public interface IVoucherRepository
 
     // Ví voucher / Áp dụng
     Task<ErrorOr<Success>> Claim(Guid voucherId, Guid userId);
-    Task<ErrorOr<(Guid voucherId, string voucherType, decimal discount)>> Apply(
-    Guid? voucherId, string? code, Guid? shopId, Guid userId, decimal orderAmount, decimal eligibleAmount);
+    Task<ErrorOr<(Guid voucherId, string voucherType, decimal discount)>> ApplyByOrder(Guid orderId, Guid? voucherId, string? code);
+    public Task<ErrorOr<ApplyManyResult>> ApplyManyByOrderIdsAsync(
+    Guid orderId, Guid? shopVoucherId, Guid? systemVoucherId, Guid? shippingVoucherId);
 
-    Task<ErrorOr<ApplyManyResult>> ApplyManyAsync(
-    Guid? shopId, Guid userId, decimal orderAmount, decimal itemsEligible, decimal shippingEligible,
-    string? shopCode, string? systemCode, string? shippingCode);
     Task<ErrorOr<Success>> ConfirmUsage(Guid voucherId, Guid userId);
 
     Task<ErrorOr<List<LookupVm>>> GetCombobox(); // optional
