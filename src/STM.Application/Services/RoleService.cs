@@ -1,4 +1,4 @@
-﻿using BSS;
+using BSS;
 using STM.Application.Common.Contracts;
 using STM.Application.Common.Interfaces;
 using STM.Application.Common.Repositories;
@@ -308,5 +308,10 @@ public class RoleService : IRoleService
 
         hasFunction = userFunctions.Any(f => f.CategoryId == categoryId && f.ButtonShow == type);
         return string.Empty;
+    }
+
+    public Task<bool> IsInRoleAsync(object value, string v)
+    {
+        throw new NotImplementedException();
     }
 }

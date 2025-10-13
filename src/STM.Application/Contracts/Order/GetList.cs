@@ -13,8 +13,8 @@ namespace STM.Application.Contracts.Order
      Guid? CustomerId = null,
      Guid? ShopId = null,
      int? OrderStatusId = null,
-     string? PaymentStatus = null,
-     DateTime? FromDate = null,
-     DateTime? ToDate = null
+     Guid? CarrierId = null,
+     Guid? ServiceId = null
     );
+
 }

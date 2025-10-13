@@ -1971,13 +1971,13 @@
         ]
       }
     },
-    "/api/orders/getList": {
+    "/api/orders/customer-orders": {
       "get": {
         "tags": [
           "Order"
         ],
-        "summary": "Lấy danh sách đơn hàng",
-        "operationId": "Order_GetList",
+        "summary": "Lấy danh sách đơn hàng khách hàng",
+        "operationId": "Order_GetCustomerOrders",
         "parameters": [
           {
             "name": "PageNumber",
@@ -2037,33 +2037,24 @@
             "x-position": 6
           },
           {
-            "name": "PaymentStatus",
+            "name": "CarrierId",
             "in": "query",
             "schema": {
               "type": "string",
+              "format": "guid",
               "nullable": true
             },
             "x-position": 7
           },
           {
-            "name": "FromDate",
+            "name": "ServiceId",
             "in": "query",
             "schema": {
               "type": "string",
-              "format": "date-time",
+              "format": "guid",
               "nullable": true
             },
             "x-position": 8
-          },
-          {
-            "name": "ToDate",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "date-time",
-              "nullable": true
-            },
-            "x-position": 9
           }
         ],
         "responses": {
@@ -2085,214 +2076,197 @@
         ]
       }
     },
-    "/api/orders/getDetail": {
+    "/api/orders/seller-orders": {
       "get": {
         "tags": [
           "Order"
         ],
-        "summary": "Lấy chi tiết đơn hàng",
-        "operationId": "Order_GetDetail",
+        "summary": "Lấy danh sách đơn hàng seller",
+        "operationId": "Order_GetSellerOrders",
         "parameters": [
           {
-            "name": "id",
+            "name": "PageNumber",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "x-position": 1
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "x-position": 2
+          },
+          {
+            "name": "SearchText",
             "in": "query",
             "schema": {
               "type": "string",
-              "format": "guid"
+              "nullable": true
+            },
+            "x-position": 3
+          },
+          {
+            "name": "CustomerId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 4
+          },
+          {
+            "name": "ShopId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 5
+          },
+          {
+            "name": "OrderStatusId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "nullable": true
+            },
+            "x-position": 6
+          },
+          {
+            "name": "CarrierId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 7
+          },
+          {
+            "name": "ServiceId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 8
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/orders/admin-orders": {
+      "get": {
+        "tags": [
+          "Order"
+        ],
+        "summary": "Lấy danh sách đơn hàng admin",
+        "operationId": "Order_GetAdminOrders",
+        "parameters": [
+          {
+            "name": "PageNumber",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
             },
             "x-position": 1
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Result"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "Bearer": []
-          }
-        ]
-      }
-    },
-    "/api/orders/create": {
-      "post": {
-        "tags": [
-          "Order"
-        ],
-        "summary": "Tạo đơn hàng mới",
-        "operationId": "Order_Create",
-        "requestBody": {
-          "x-name": "request",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateOrderRequest"
-              }
-            }
           },
-          "required": true,
-          "x-position": 1
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Result"
-                }
-              }
-            }
-          }
-        },
-        "security": [
           {
-            "Bearer": []
-          }
-        ]
-      }
-    },
-    "/api/orders/updateStatus": {
-      "put": {
-        "tags": [
-          "Order"
-        ],
-        "summary": "Cập nhật trạng thái đơn hàng",
-        "operationId": "Order_UpdateStatus",
-        "requestBody": {
-          "x-name": "request",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateOrderStatusRequest"
-              }
-            }
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "x-position": 2
           },
-          "required": true,
-          "x-position": 1
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Result"
-                }
-              }
-            }
-          }
-        },
-        "security": [
           {
-            "Bearer": []
-          }
-        ]
-      }
-    },
-    "/api/orders/updatePaymentStatus": {
-      "put": {
-        "tags": [
-          "Order"
-        ],
-        "summary": "Cập nhật trạng thái thanh toán",
-        "operationId": "Order_UpdatePaymentStatus",
-        "requestBody": {
-          "x-name": "request",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdatePaymentStatusRequest"
-              }
-            }
+            "name": "SearchText",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 3
           },
-          "required": true,
-          "x-position": 1
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Result"
-                }
-              }
-            }
-          }
-        },
-        "security": [
           {
-            "Bearer": []
-          }
-        ]
-      }
-    },
-    "/api/orders/updateShipping": {
-      "put": {
-        "tags": [
-          "Order"
-        ],
-        "summary": "Cập nhật thông tin vận chuyển",
-        "operationId": "Order_UpdateShipping",
-        "requestBody": {
-          "x-name": "request",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateShippingInfoRequest"
-              }
-            }
+            "name": "CustomerId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 4
           },
-          "required": true,
-          "x-position": 1
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Result"
-                }
-              }
-            }
-          }
-        },
-        "security": [
           {
-            "Bearer": []
-          }
-        ]
-      }
-    },
-    "/api/orders/cancel": {
-      "post": {
-        "tags": [
-          "Order"
-        ],
-        "summary": "Hủy đơn hàng",
-        "operationId": "Order_Cancel",
-        "requestBody": {
-          "x-name": "request",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CancelOrderRequest"
-              }
-            }
+            "name": "ShopId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 5
           },
-          "required": true,
-          "x-position": 1
-        },
+          {
+            "name": "OrderStatusId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "nullable": true
+            },
+            "x-position": 6
+          },
+          {
+            "name": "CarrierId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 7
+          },
+          {
+            "name": "ServiceId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 8
+          }
+        ],
         "responses": {
           "200": {
             "description": "",
@@ -4296,174 +4270,6 @@
             "type": "string"
           },
           "newPassword": {
-            "type": "string"
-          }
-        }
-      },
-      "CreateOrderRequest": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "shopId": {
-            "type": "string",
-            "format": "guid"
-          },
-          "customerId": {
-            "type": "string",
-            "format": "guid",
-            "nullable": true
-          },
-          "buyerName": {
-            "type": "string"
-          },
-          "buyerPhone": {
-            "type": "string"
-          },
-          "buyerEmail": {
-            "type": "string",
-            "nullable": true
-          },
-          "buyerNote": {
-            "type": "string",
-            "nullable": true
-          },
-          "shippingName": {
-            "type": "string"
-          },
-          "shippingPhone": {
-            "type": "string"
-          },
-          "shippingAddress": {
-            "type": "string"
-          },
-          "shippingWard": {
-            "type": "string",
-            "nullable": true
-          },
-          "shippingDistrict": {
-            "type": "string",
-            "nullable": true
-          },
-          "shippingProvince": {
-            "type": "string",
-            "nullable": true
-          },
-          "paymentMethodId": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "shippingCarrier": {
-            "type": "string",
-            "nullable": true
-          },
-          "shippingServiceName": {
-            "type": "string",
-            "nullable": true
-          },
-          "shippingFee": {
-            "type": "number",
-            "format": "decimal"
-          },
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/CreateOrderItemRequest"
-            }
-          },
-          "voucherDiscount": {
-            "type": "number",
-            "format": "decimal"
-          },
-          "platformVoucherDiscount": {
-            "type": "number",
-            "format": "decimal"
-          }
-        }
-      },
-      "CreateOrderItemRequest": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "productId": {
-            "type": "string",
-            "format": "guid"
-          },
-          "quantity": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "unitPrice": {
-            "type": "number",
-            "format": "decimal"
-          },
-          "discountAmount": {
-            "type": "number",
-            "format": "decimal"
-          }
-        }
-      },
-      "UpdateOrderStatusRequest": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "orderId": {
-            "type": "string",
-            "format": "guid"
-          },
-          "newStatusId": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "note": {
-            "type": "string",
-            "nullable": true
-          }
-        }
-      },
-      "UpdatePaymentStatusRequest": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "orderId": {
-            "type": "string",
-            "format": "guid"
-          },
-          "newStatus": {
-            "type": "string"
-          }
-        }
-      },
-      "UpdateShippingInfoRequest": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "orderId": {
-            "type": "string",
-            "format": "guid"
-          },
-          "trackingNumber": {
-            "type": "string",
-            "nullable": true
-          },
-          "shippingCarrier": {
-            "type": "string",
-            "nullable": true
-          },
-          "shippingServiceName": {
-            "type": "string",
-            "nullable": true
-          }
-        }
-      },
-      "CancelOrderRequest": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "orderId": {
-            "type": "string",
-            "format": "guid"
-          },
-          "cancelReason": {
             "type": "string"
           }
         }

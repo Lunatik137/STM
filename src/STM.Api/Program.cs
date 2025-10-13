@@ -1,8 +1,10 @@
+using Microsoft.Extensions.DependencyInjection;
 using Scalar.AspNetCore;
 using Serilog;
 using STM.Api;
 using STM.Api.Notifications;
 using STM.Application;
+using STM.Application.Common.Mappings;
 using STM.Application.Services;
 using STM.Infrastructure;
 
@@ -27,6 +29,12 @@ try
         options.Cookie.IsEssential = true;
         options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
     });
+
+    builder.Services.AddAutoMapper(
+     typeof(Program).Assembly,
+     typeof(OrderMappingProfile).Assembly
+ );
+
 
 
     var app = builder.Build();

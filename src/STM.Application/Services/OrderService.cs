@@ -1,297 +1,313 @@
+using AutoMapper;
 using ErrorOr;
 using STM.Application.Common.Contracts;
 using STM.Application.Common.Extensions;
 using STM.Application.Common.Interfaces;
 using STM.Application.Common.Repositories;
 using STM.Application.Contracts.Order;
+using STM.Application.Contracts.Order;
 using STM.Domain.Constant;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using STM.Domain.Entities;
+
 
 namespace STM.Application.Services;
 public interface IOrderService
 {
-    Task<ErrorOr<PaginatedListWithPermissions<OrderVm>>> GetAllAsync(GetAllOrderRequest request);
-    Task<ErrorOr<(OrderDetailVm, Dictionary<string, bool> ButtonShow)>> GetDetailAsync(GetOrderDetailRequest request);
-    Task<ErrorOr<Guid>> CreateAsync(CreateOrderRequest request);
-    Task<ErrorOr<Success>> UpdateStatusAsync(UpdateOrderStatusRequest request);
-    Task<ErrorOr<Success>> UpdatePaymentStatusAsync(UpdatePaymentStatusRequest request);
-    Task<ErrorOr<Success>> UpdateShippingInfoAsync(UpdateShippingInfoRequest request);
-    Task<ErrorOr<Success>> CancelAsync(CancelOrderRequest request);
+    Task<ErrorOr<PaginatedListWithPermissions<OrderCustomerVm>>> GetAllCustomerOrdersAsync(GetAllOrderRequest request);
+    Task<ErrorOr<PaginatedListWithPermissions<OrderSellerVm>>> GetAllSellerOrdersAsync(GetAllOrderRequest request);
+    Task<ErrorOr<PaginatedListWithPermissions<OrderSellerVm>>> GetAllAdminOrdersAsync(GetAllOrderRequest request);
+    //Task<ErrorOr<(OrderDetailVm, Dictionary<string, bool> ButtonShow)>> GetDetailAsync(GetOrderDetailRequest request);
+    //Task<ErrorOr<Guid>> CreateAsync(CreateOrderRequest request);
+    //Task<ErrorOr<Success>> UpdateStatusAsync(UpdateOrderStatusRequest request);
+    //Task<ErrorOr<Success>> UpdatePaymentStatusAsync(UpdatePaymentStatusRequest request);
+    //Task<ErrorOr<Success>> UpdateShippingInfoAsync(UpdateShippingInfoRequest request);
+    //Task<ErrorOr<Success>> CancelAsync(CancelOrderRequest request);
 }
 public class OrderService : IOrderService
 {
     private readonly IOrderRepository _orderRepository;
     private readonly IProductRepository _productRepository;
     private readonly IRoleService _roleService;
+    private readonly IShopRepository _shopRepository;
     private readonly IUser _user;
+    private readonly IMapper _mapper;
 
     public OrderService(
         IOrderRepository orderRepository,
         IProductRepository productRepository,
         IRoleService roleService,
-        IUser user)
+        IShopRepository shopRepository,
+        IUser user,
+        IMapper mapper)
     {
         _orderRepository = orderRepository;
         _productRepository = productRepository;
         _roleService = roleService;
+        _shopRepository = shopRepository;
         _user = user;
+        _mapper = mapper;
+
     }
 
-    public async Task<ErrorOr<PaginatedListWithPermissions<OrderVm>>> GetAllAsync(GetAllOrderRequest request)
+    public async Task<ErrorOr<PaginatedListWithPermissions<OrderCustomerVm>>> GetAllCustomerOrdersAsync(GetAllOrderRequest request)
     {
-        var ordersResult = await _orderRepository.GetAllAsync(
+        request = request with { CustomerId = Guid.Parse(_user.Id!), ShopId = null };
+        return await GetOrdersAsync(request, orders => _mapper.Map<List<OrderCustomerVm>>(orders));
+    }
+    public async Task<ErrorOr<PaginatedListWithPermissions<OrderSellerVm>>> GetAllSellerOrdersAsync(GetAllOrderRequest request)
+    {
+        //var shop = await _shopRepository.GetByUserId(Guid.Parse(_user.Id!));
+        // đang fix cứng dhopId = userId, sửa token shopId sau
+        request = request with { CustomerId = null, ShopId = Guid.Parse(_user.Id!) };
+        return await GetOrdersAsync(request, orders => _mapper.Map<List<OrderSellerVm>>(orders));
+    }
+    public async Task<ErrorOr<PaginatedListWithPermissions<OrderSellerVm>>> GetAllAdminOrdersAsync(GetAllOrderRequest request)
+    {
+        request = request with { CustomerId = Guid.Parse(_user.Id!), ShopId = null };
+        return await GetOrdersAsync(request, orders => _mapper.Map<List<OrderSellerVm>>(orders));
+    }
+
+    private async Task<ErrorOr<PaginatedListWithPermissions<T>>> GetOrdersAsync<T>(
+    GetAllOrderRequest request,
+    Func<List<Order>, List<T>> mapper)
+    {
+        // 🔹 Gọi procedure mới chỉ 1 lần (Orders + Items)
+        var result = await _orderRepository.GetAllOrderWithItemsAsync(
             request.PageNumber,
             request.PageSize,
             request.SearchText,
             request.CustomerId,
             request.ShopId,
             request.OrderStatusId,
-            request.PaymentStatus,
-            request.FromDate,
-            request.ToDate);
+            request.CarrierId,
+            request.ServiceId
+        );
 
-        if (ordersResult.IsError)
-            return ordersResult.Errors;
+        if (result.IsError)
+            return result.Errors;
 
-        var countResult = await _orderRepository.CountAllAsync(
+        var (orders, items) = result.Value; // Đã có cả Orders & OrderItems
+
+        // 🔹 (Không cần foreach gán items nữa — repo đã gán sẵn)
+        // 🔹 Tính tổng số record để phân trang
+        var countResult = await _orderRepository.CountAllOrderAsync(
             request.SearchText,
             request.CustomerId,
             request.ShopId,
             request.OrderStatusId,
-            request.PaymentStatus,
-            request.FromDate,
-            request.ToDate);
+            request.CarrierId,
+            request.ServiceId
+        );
 
         if (countResult.IsError)
             return countResult.Errors;
 
-        var buttonShow = GetButtonPermissions();
+        // 🔹 Áp dụng mapping sang VM (Customer hoặc Seller)
+        var mapped = mapper(orders);
 
-        var response = new PaginatedListWithPermissions<OrderVm>(
-            countResult.Value,
-            ordersResult.Value.Select(x => new OrderVm(
-                x.Id,
-                x.OrderCode,
-                x.ShippingName,
-                x.ShippingPhone,
-                x.OrderStatusId,
-                x.OrderStatusName ?? "Unknown",
-                x.PaymentMethodId,
-                x.PaymentMethodName ?? "Unknown",
-                x.PaymentStatus,
-                x.TotalAmount,
-                x.OrderCreatedAt,
-                x.OrderItems.Count)).ToList(),
-            buttonShow
-        );
-
-        return response;
+        // 🔹 Trả về kết quả có phân trang và permission
+        var buttons = GetButtonPermissions();
+        return new PaginatedListWithPermissions<T>(countResult.Value, mapped, buttons);
     }
 
-    public async Task<ErrorOr<(OrderDetailVm, Dictionary<string, bool> ButtonShow)>> GetDetailAsync(GetOrderDetailRequest request)
-    {
-        var orderResult = await _orderRepository.GetByIdAsync(request.Id);
-        if (orderResult.IsError)
-            return orderResult.Errors;
 
-        if (orderResult.Value is null)
-            return Error.NotFound(description: "Không tìm thấy đơn hàng".ToUserError());
 
-        var order = orderResult.Value;
+    //public async Task<ErrorOr<(OrderDetailVm, Dictionary<string, bool> ButtonShow)>> GetDetailAsync(GetOrderDetailRequest request)
+    //{
+    //    var orderResult = await _orderRepository.GetByIdAsync(request.Id);
+    //    if (orderResult.IsError)
+    //        return orderResult.Errors;
 
-        // Get order items
-        var itemsResult = await _orderRepository.GetOrderItemsAsync(order.Id);
-        if (itemsResult.IsError)
-            return itemsResult.Errors;
+    //    if (orderResult.Value is null)
+    //        return Error.NotFound(description: "Không tìm thấy đơn hàng".ToUserError());
 
-        var buttonShow = GetDetailButtonPermissions(order);
+    //    var order = orderResult.Value;
 
-        var response = new OrderDetailVm(
-            order.Id,
-            order.OrderCode,
-            order.ShopId,
-            order.CustomerId,
-            order.BuyerNote,
-            order.ShippingName,
-            order.ShippingPhone,
-            order.ShippingAddress,
-            order.ShippingWard,
-            order.ShippingDistrict,
-            order.ShippingProvince,
-            order.OrderStatusId,
-            order.OrderStatusName ?? "Unknown",
-            order.PaymentMethodId,
-            order.PaymentMethodName ?? "Unknown",
-            order.PaymentStatus,
-            order.ShippingCarrier,
-            order.TrackingNumber,
-            order.ShippingFee,
-            order.MerchandiseSubtotal,
-            order.ShippingSubtotal,
-            order.VoucherDiscount,
-            order.TotalAmount,
-            order.OrderCreatedAt,
-            order.PaidAt,
-            order.ShippedAt, // Ensure this argument is passed
-            order.DeliveredAt,
-            itemsResult.Value.Select(i => new OrderItemVm(
-                i.Id,
-                i.ProductId,
-                string.Empty, // Need to fetch product name separately
-                i.UnitPrice,
-                i.Quantity,
-                i.TotalPrice,
-                i.DiscountAmount)).ToList()
-        );
+    //    // Get order items
+    //    var itemsResult = await _orderRepository.GetOrderItemsAsync(order.Id);
+    //    if (itemsResult.IsError)
+    //        return itemsResult.Errors;
 
-        return (response, buttonShow);
-    }
+    //    var buttonShow = GetDetailButtonPermissions(order);
 
-    public async Task<ErrorOr<Guid>> CreateAsync(CreateOrderRequest request)
-    {
-        // Generate order code
-        var orderCode = GenerateOrderCode();
+    //    var response = new OrderDetailVm(
+    //        order.Id,
+    //        order.OrderCode,
+    //        order.ShopId,
+    //        order.CustomerId,
+    //        order.BuyerNote,
+    //        order.AddressId,
+    //        order.ShippingName,
+    //        order.ShippingPhone,
+    //        order.ShippingAddress,
+    //        order.ShippingWard,
+    //        order.ShippingDistrict,
+    //        order.ShippingProvince,
+    //        order.OrderStatusId,
+    //        order.OrderStatusName ?? "Unknown",
+    //        order.PaymentMethodId,
+    //        order.PaymentMethodName ?? "Unknown",
+    //        order.PaymentStatus,
+    //        order.ShippingCarrier,
+    //        order.TrackingNumber,
+    //        order.ShippingFee,
+    //        order.MerchandiseSubtotal,
+    //        order.ShippingSubtotal,
+    //        order.VoucherDiscount,
+    //        order.TotalAmount,
+    //        order.OrderCreatedAt,
+    //        order.PaidAt,
+    //        order.ShippedAt, // Ensure this argument is passed
+    //        order.DeliveredAt,
+    //        itemsResult.Value.Select(i => new OrderItemVm(
+    //            i.Id,
+    //            i.ProductId,
+    //            string.Empty, // Need to fetch product name separately
+    //            i.UnitPrice,
+    //            i.Quantity,
+    //            i.TotalPrice,
+    //            i.DiscountAmount)).ToList()
+    //    );
 
-        // Calculate totals
-        var merchandiseSubtotal = request.Items.Sum(i => i.UnitPrice * i.Quantity - i.DiscountAmount);
-        var totalDiscount = request.VoucherDiscount + request.PlatformVoucherDiscount;
-        var totalAmount = merchandiseSubtotal + request.ShippingFee - totalDiscount;
+    //    return (response, buttonShow);
+    //}
 
-        const int pendingPaymentStatusId = 1;
+    //public async Task<ErrorOr<Guid>> CreateAsync(CreateOrderRequest request)
+    //{
+    //    // Generate order code
+    //    var orderCode = GenerateOrderCode();
 
-        var order = new Order
-        {
-            Id = Guid.CreateVersion7(),
-            OrderCode = orderCode,
-            ShopId = request.ShopId,
-            CustomerId = request.CustomerId,
-            BuyerNote = request.BuyerNote,
-            ShippingName = request.ShippingName,
-            ShippingPhone = request.ShippingPhone,
-            ShippingAddress = request.ShippingAddress,
-            ShippingWard = request.ShippingWard,
-            ShippingDistrict = request.ShippingDistrict,
-            ShippingProvince = request.ShippingProvince,
-            PaymentMethodId = request.PaymentMethodId,
-            PaymentStatus = "UNPAID",
-            OrderStatusId = pendingPaymentStatusId,
-            ShippingCarrier = request.ShippingCarrier,
-            ShippingServiceName = request.ShippingServiceName,
-            ShippingFee = request.ShippingFee,
-            ShippingSubtotal = request.ShippingFee,
-            MerchandiseSubtotal = merchandiseSubtotal,
-            VoucherDiscount = request.VoucherDiscount,
-            PlatformVoucherDiscount = request.PlatformVoucherDiscount,
-            TotalAmount = totalAmount,
-            OrderCreatedAt = DateTime.UtcNow,
-            PaymentDeadline = DateTime.UtcNow.AddDays(1),
-            CreatedBy = _user.Id
-        };
+    //    // Calculate totals
+    //    var merchandiseSubtotal = request.Items.Sum(i => i.UnitPrice * i.Quantity - i.DiscountAmount);
+    //    var totalDiscount = request.VoucherDiscount + request.PlatformVoucherDiscount;
+    //    var totalAmount = merchandiseSubtotal + request.ShippingFee - totalDiscount;
 
-        var createResult = await _orderRepository.CreateAsync(order);
-        if (createResult.IsError)
-            return createResult.Errors;
+    //    const int pendingPaymentStatusId = 1;
 
-        // Create order items
-        var orderItems = request.Items.Select(i => new OrderItem
-        {
-            Id = Guid.CreateVersion7(),
-            OrderId = order.Id,
-            ProductId = i.ProductId,
-            UnitPrice = i.UnitPrice,
-            Quantity = i.Quantity,
-            TotalPrice = i.UnitPrice * i.Quantity - i.DiscountAmount,
-            DiscountAmount = i.DiscountAmount
-        }).ToList();
+    //    var order = new Order
+    //    {
+    //        Id = Guid.CreateVersion7(),
+    //        OrderCode = orderCode,
+    //        ShopId = request.ShopId,
+    //        CustomerId = request.CustomerId,
+    //        BuyerNote = request.BuyerNote,
+    //        AddressId = request.AddressId,
+    //        PaymentMethodId = request.PaymentMethodId,
+    //        PaymentStatus = "UNPAID",
+    //        OrderStatusId = pendingPaymentStatusId,
+    //        ShippingCarrier = request.ShippingCarrier,
+    //        ShippingServiceName = request.ShippingServiceName,
+    //        ShippingFee = request.ShippingFee,
+    //        ShippingSubtotal = request.ShippingFee,
+    //        MerchandiseSubtotal = merchandiseSubtotal,
+    //        VoucherDiscount = request.VoucherDiscount,
+    //        PlatformVoucherDiscount = request.PlatformVoucherDiscount,
+    //        TotalAmount = totalAmount,
+    //        OrderCreatedAt = DateTime.UtcNow,
+    //        PaymentDeadline = DateTime.UtcNow.AddDays(1),
+    //        CreatedBy = _user.Id
+    //    };
 
-        var itemsResult = await _orderRepository.AddOrderItemsAsync(orderItems);
-        if (itemsResult.IsError)
-            return itemsResult.Errors;
+    //    var createResult = await _orderRepository.CreateAsync(order);
+    //    if (createResult.IsError)
+    //        return createResult.Errors;
 
-        return order.Id;
-    }
+    //    // Create order items
+    //    var orderItems = request.Items.Select(i => new OrderItem
+    //    {
+    //        Id = Guid.CreateVersion7(),
+    //        OrderId = order.Id,
+    //        ProductId = i.ProductId,
+    //        UnitPrice = i.UnitPrice,
+    //        Quantity = i.Quantity,
+    //        TotalPrice = i.UnitPrice * i.Quantity - i.DiscountAmount,
+    //        DiscountAmount = i.DiscountAmount
+    //    }).ToList();
 
-    public async Task<ErrorOr<Success>> UpdateStatusAsync(UpdateOrderStatusRequest request)
-    {
-        var orderResult = await _orderRepository.GetByIdAsync(request.OrderId);
-        if (orderResult.IsError)
-            return orderResult.Errors;
+    //    var itemsResult = await _orderRepository.AddOrderItemsAsync(orderItems);
+    //    if (itemsResult.IsError)
+    //        return itemsResult.Errors;
 
-        if (orderResult.Value is null)
-            return Error.NotFound(description: "Không tìm thấy đơn hàng".ToUserError());
+    //    return order.Id;
+    //}
 
-        var order = orderResult.Value;
+    //public async Task<ErrorOr<Success>> UpdateStatusAsync(UpdateOrderStatusRequest request)
+    //{
+    //    var orderResult = await _orderRepository.GetByIdAsync(request.OrderId);
+    //    if (orderResult.IsError)
+    //        return orderResult.Errors;
 
-        // Validate status transition
-        if (!IsValidStatusTransition(order.OrderStatusId, request.NewStatusId))
-            return Error.Validation(description: "Không thể chuyển trạng thái đơn hàng".ToUserError());
+    //    if (orderResult.Value is null)
+    //        return Error.NotFound(description: "Không tìm thấy đơn hàng".ToUserError());
 
-        // Update timestamps based on new status
-        switch (request.NewStatusId)
-        {
-            case 4: // SHIPPED
-                order.ShippedAt = DateTime.UtcNow;
-                break;
-            case 5: // DELIVERED
-                order.DeliveredAt = DateTime.UtcNow;
-                break;
-            case 6: // CANCELLED
-                order.CancelledAt = DateTime.UtcNow;
-                order.CancelReason = request.Note;
-                break;
-        }
+    //    var order = orderResult.Value;
 
-        order.OrderStatusId = request.NewStatusId;
-        order.LastUpdatedBy = _user.Id;
+    //    // Validate status transition
+    //    if (!IsValidStatusTransition(order.OrderStatusId, request.NewStatusId))
+    //        return Error.Validation(description: "Không thể chuyển trạng thái đơn hàng".ToUserError());
 
-        return await _orderRepository.UpdateAsync(order);
-    }
+    //    // Update timestamps based on new status
+    //    switch (request.NewStatusId)
+    //    {
+    //        case 4: // SHIPPED
+    //            order.ShippedAt = DateTime.UtcNow;
+    //            break;
+    //        case 5: // DELIVERED
+    //            order.DeliveredAt = DateTime.UtcNow;
+    //            break;
+    //        case 6: // CANCELLED
+    //            order.CancelledAt = DateTime.UtcNow;
+    //            order.CancelReason = request.Note;
+    //            break;
+    //    }
 
-    public async Task<ErrorOr<Success>> UpdatePaymentStatusAsync(UpdatePaymentStatusRequest request)
-    {
-        var result = await _orderRepository.UpdatePaymentStatusAsync(request.OrderId, request.NewStatus);
-        return result;
-    }
+    //    order.OrderStatusId = request.NewStatusId;
+    //    order.LastUpdatedBy = _user.Id;
 
-    public async Task<ErrorOr<Success>> UpdateShippingInfoAsync(UpdateShippingInfoRequest request)
-    {
-        var orderResult = await _orderRepository.GetByIdAsync(request.OrderId);
-        if (orderResult.IsError)
-            return orderResult.Errors;
+    //    return await _orderRepository.UpdateAsync(order);
+    //}
 
-        if (orderResult.Value is null)
-            return Error.NotFound(description: "Không tìm thấy đơn hàng".ToUserError());
+    //public async Task<ErrorOr<Success>> UpdatePaymentStatusAsync(UpdatePaymentStatusRequest request)
+    //{
+    //    var result = await _orderRepository.UpdatePaymentStatusAsync(request.OrderId, request.NewStatus);
+    //    return result;
+    //}
 
-        var order = orderResult.Value;
-        order.TrackingNumber = request.TrackingNumber ?? order.TrackingNumber;
-        order.ShippingCarrier = request.ShippingCarrier ?? order.ShippingCarrier;
-        order.ShippingServiceName = request.ShippingServiceName ?? order.ShippingServiceName;
-        order.LastUpdatedBy = _user.Id;
+    //public async Task<ErrorOr<Success>> UpdateShippingInfoAsync(UpdateShippingInfoRequest request)
+    //{
+    //    var orderResult = await _orderRepository.GetByIdAsync(request.OrderId);
+    //    if (orderResult.IsError)
+    //        return orderResult.Errors;
 
-        return await _orderRepository.UpdateAsync(order);
-    }
+    //    if (orderResult.Value is null)
+    //        return Error.NotFound(description: "Không tìm thấy đơn hàng".ToUserError());
 
-    public async Task<ErrorOr<Success>> CancelAsync(CancelOrderRequest request)
-    {
-        var orderResult = await _orderRepository.GetByIdAsync(request.OrderId);
-        if (orderResult.IsError)
-            return orderResult.Errors;
+    //    var order = orderResult.Value;
+    //    order.TrackingNumber = request.TrackingNumber ?? order.TrackingNumber;
+    //    order.ShippingCarrier = request.ShippingCarrier ?? order.ShippingCarrier;
+    //    order.ShippingServiceName = request.ShippingServiceName ?? order.ShippingServiceName;
+    //    order.LastUpdatedBy = _user.Id;
 
-        if (orderResult.Value is null)
-            return Error.NotFound(description: "Không tìm thấy đơn hàng".ToUserError());
+    //    return await _orderRepository.UpdateAsync(order);
+    //}
 
-        var order = orderResult.Value;
+    //public async Task<ErrorOr<Success>> CancelAsync(CancelOrderRequest request)
+    //{
+    //    var orderResult = await _orderRepository.GetByIdAsync(request.OrderId);
+    //    if (orderResult.IsError)
+    //        return orderResult.Errors;
 
-        // Only allow cancellation for certain statuses
-        if (order.OrderStatusId == 5 || order.OrderStatusId == 6)
-            return Error.Validation(description: "Không thể hủy đơn hàng này".ToUserError());
+    //    if (orderResult.Value is null)
+    //        return Error.NotFound(description: "Không tìm thấy đơn hàng".ToUserError());
 
-        return await _orderRepository.CancelAsync(request.OrderId, request.CancelReason);
-    }
+    //    var order = orderResult.Value;
+
+    //    // Only allow cancellation for certain statuses
+    //    if (order.OrderStatusId == 5 || order.OrderStatusId == 6)
+    //        return Error.Validation(description: "Không thể hủy đơn hàng này".ToUserError());
+
+    //    return await _orderRepository.CancelAsync(request.OrderId, request.CancelReason);
+    //}
 
     private Dictionary<string, bool> GetButtonPermissions()
     {
@@ -351,8 +367,10 @@ public class OrderService : IOrderService
             (2, 3) => true,  // PROCESSING -> READY_TO_SHIP
             (3, 4) => true,  // READY_TO_SHIP -> SHIPPED
             (4, 5) => true,  // SHIPPED -> DELIVERED
-            (_, 6) => true,  // Any -> CANCELLED
+            (5, 6) => true,  // DELIVERED -> COMPLETED
+            (_, 7) => true,  // Any -> CANCELLED
             _ => false
         };
     }
+
 }
