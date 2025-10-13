@@ -4836,56 +4836,19 @@
           "Voucher"
         ],
         "summary": "Áp dụng voucher",
-        "operationId": "Voucher_Apply",
-        "parameters": [
-          {
-            "name": "voucherId",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "guid",
-              "nullable": true
-            },
-            "x-position": 1
+        "operationId": "Voucher_ApplyByOrder",
+        "requestBody": {
+          "x-name": "req",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplyVoucherByOrderRequest"
+              }
+            }
           },
-          {
-            "name": "code",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "nullable": true
-            },
-            "x-position": 2
-          },
-          {
-            "name": "shopId",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "guid",
-              "nullable": true
-            },
-            "x-position": 3
-          },
-          {
-            "name": "orderAmount",
-            "in": "query",
-            "schema": {
-              "type": "number",
-              "format": "decimal"
-            },
-            "x-position": 4
-          },
-          {
-            "name": "eligibleAmount",
-            "in": "query",
-            "schema": {
-              "type": "number",
-              "format": "decimal"
-            },
-            "x-position": 5
-          }
-        ],
+          "required": true,
+          "x-position": 1
+        },
         "responses": {
           "200": {
             "description": "",
@@ -4912,17 +4875,18 @@
         ],
         "summary": "Xác nhận dùng voucher (dành cho ví voucher)",
         "operationId": "Voucher_ConfirmUsage",
-        "parameters": [
-          {
-            "name": "voucherId",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "guid"
-            },
-            "x-position": 1
-          }
-        ],
+        "requestBody": {
+          "x-name": "req",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmVoucherUsageRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
         "responses": {
           "200": {
             "description": "",
@@ -4948,13 +4912,13 @@
           "Voucher"
         ],
         "summary": "Áp dụng nhiều voucher",
-        "operationId": "Voucher_ApplyMany",
+        "operationId": "Voucher_ApplyManyByOrder",
         "requestBody": {
           "x-name": "req",
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ApplyManyReq"
+                "$ref": "#/components/schemas/ApplyManyByOrderIdsRequest"
               }
             }
           },
@@ -6276,36 +6240,48 @@
           }
         }
       },
-      "ApplyManyReq": {
+      "ApplyVoucherByOrderRequest": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "shopId": {
-            "type": "string",
-            "format": "guid",
-            "nullable": true
+          "orderId": {
+            "type": "string"
           },
-          "orderAmount": {
-            "type": "number",
-            "format": "decimal"
-          },
-          "itemsEligible": {
-            "type": "number",
-            "format": "decimal"
-          },
-          "shippingEligible": {
-            "type": "number",
-            "format": "decimal"
-          },
-          "shopCode": {
+          "voucherId": {
             "type": "string",
             "nullable": true
           },
-          "systemCode": {
+          "code": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "ConfirmVoucherUsageRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "voucherId": {
+            "type": "string"
+          }
+        }
+      },
+      "ApplyManyByOrderIdsRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "orderId": {
+            "type": "string"
+          },
+          "shopVoucherId": {
             "type": "string",
             "nullable": true
           },
-          "shippingCode": {
+          "systemVoucherId": {
+            "type": "string",
+            "nullable": true
+          },
+          "shippingVoucherId": {
             "type": "string",
             "nullable": true
           }

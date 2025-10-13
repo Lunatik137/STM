@@ -10,6 +10,8 @@ using System.Threading.Tasks;
 
 public class OrderRepository(DBMA dbm) : BaseRepository(dbm),  IOrderRepository
 {
+    public Task<ErrorOr<OrderCoreInfo?>> GetCoreInfoAsync(Guid orderId)
+        => DBMA.GetOneAsync<OrderCoreInfo>("usp_Order_GetCoreInfo", new { Id = orderId });
     public Task<ErrorOr<List<Order>>> GetAllAsync(
         int pageNumber,
         int pageSize,
