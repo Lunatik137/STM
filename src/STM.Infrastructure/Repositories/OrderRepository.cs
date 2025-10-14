@@ -3,6 +3,7 @@ using BSSA.Common.Data;
 using ErrorOr;
 using STM.Application.Common.Extensions;
 using STM.Application.Common.Repositories;
+using STM.Application.Contracts.Order;
 using STM.Infrastructure.Repositories.Common;
 using System;
 using System.Collections.Generic;
@@ -54,7 +55,7 @@ public class OrderRepository(DBMA dbm) : BaseRepository(dbm), IOrderRepository
         });
     }
 
-    public async Task<ErrorOr<(List<Order> Orders, List<OrderItem> Items)>> GetAllOrderWithItemsAsync(
+    public async Task<ErrorOr<(List<Order>, List<OrderItem>)>> GetAllOrderWithItemsAsync(
     int pageNumber,
     int pageSize,
     string? searchText = null,
@@ -93,10 +94,10 @@ public class OrderRepository(DBMA dbm) : BaseRepository(dbm), IOrderRepository
         return (orders, items);
     }
 
-    //public Task<ErrorOr<OrderRespone?>> GetByIdAsync(Guid id)
-    //{
-    //    return DBMA.GetOneAsync<OrderRespone>("usp_Order_GetById", new { _Id = id.ToString() });
-    //}
+    public async Task<ErrorOr<(List<OrderDetailVm>, List<OrderItem>)>> GetByIdWithItemsAsync(Guid id)
+    {
+        return await DBMAExtensions.GetMultiResultAsync<OrderDetailVm, OrderItem>("usp_Order_GetById_WithItems", new { _Id = id.ToString() });
+    }
 
     //public Task<ErrorOr<OrderRespone?>> GetByOrderCodeAsync(string orderCode)
     //{

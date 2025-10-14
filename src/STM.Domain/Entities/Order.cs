@@ -38,24 +38,8 @@ public class Order : AuditableEntity<Guid>
     public string? BuyerNote { get; set; }
     public string? SellerNote { get; set; }
 
-    // Tiền hàng
-    public decimal MerchandiseSubtotal { get; set; }
-    public decimal VoucherDiscount { get; set; }
-    public decimal PlatformVoucherDiscount { get; set; }
-
-    // Phí vận chuyển
-    public decimal? ShippingFee { get; set; }
-    public decimal ShippingFeeDiscount { get; set; }
-    public decimal ShippingFeeByBuyer { get; set; }
-
-    // Phí khác
-    public decimal InsuranceFee { get; set; }
-
     //Tổng kết
     public decimal TotalAmount { get; set; }
-    public decimal? SellerRevenue { get; set; }
-    public decimal? PlatformFee { get; set; }
-    public decimal? TransactionFee { get; set; }
 
     // Important dates
     public DateTime OrderCreatedAt { get; set; }

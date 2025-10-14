@@ -8,7 +8,7 @@ using STM.Application.Services;
 
 namespace STM.Api.Controllers;
 [ApiController]
-[Route("api/orders")]
+[Route("api")]
 [Authorize(Policy = Policies.EndpointAccess)]
 public class OrderController : ControllerBase
 {
@@ -23,16 +23,16 @@ public class OrderController : ControllerBase
     /// <summary>
     /// Lấy danh sách đơn hàng khách hàng
     /// </summary>
-    [HttpGet("customer-orders")]
-    public async Task<Result> GetCustomerOrders([FromQuery] GetAllOrderRequest request)
+    [HttpGet("buyer/orders")]
+    public async Task<Result> GetBuyerOrders([FromQuery] GetAllOrderRequest request)
     {
-        return (await _orderService.GetAllCustomerOrdersAsync(request)).ToResult();
+        return (await _orderService.GetAllBuyerOrdersAsync(request)).ToResult();
     }
 
     /// <summary>
     /// Lấy danh sách đơn hàng seller
     /// </summary>
-    [HttpGet("seller-orders")]
+    [HttpGet("seller/orders")]
     public async Task<Result> GetSellerOrders([FromQuery] GetAllOrderRequest request)
     {
         return (await _orderService.GetAllSellerOrdersAsync(request)).ToResult();
@@ -41,27 +41,58 @@ public class OrderController : ControllerBase
     /// <summary>
     /// Lấy danh sách đơn hàng admin
     /// </summary>
-    [HttpGet("admin-orders")]
+    [HttpGet("admin/orders")]
     public async Task<Result> GetAdminOrders([FromQuery] GetAllOrderRequest request)
     {
         return (await _orderService.GetAllAdminOrdersAsync(request)).ToResult();
     }
 
-    ///// <summary>
-    ///// Lấy chi tiết đơn hàng
-    ///// </summary>
-    //[HttpGet("getDetail")]
-    //public async Task<Result> GetDetailAsync([FromQuery] Guid id)
-    //{
-    //    var result = await _orderService.GetDetailAsync(new GetOrderDetailRequest(id));
-    //    return result.Match(
-    //        value =>
-    //        {
-    //            var (response, buttonShow) = value;
-    //            return new { Data = response, ButtonShow = buttonShow }.ToResultOk();
-    //        },
-    //        errors => errors.ToResultError());
-    //}
+    /// <summary>
+    /// Lấy chi tiết đơn hàng customer
+    /// </summary>
+    [HttpGet("buyer/order/etail/")]
+    public async Task<Result> GetBuyerOrderDetailAsync([FromQuery] Guid id)
+    {
+        var result = await _orderService.GetBuyerOrderDetailAsync(new GetOrderDetailRequest(id));
+        return result.Match(
+            value =>
+            {
+                var (response, buttonShow) = value;
+                return new { Data = response, ButtonShow = buttonShow }.ToResultOk();
+            },
+            errors => errors.ToResultError());
+    }
+
+    /// <summary>
+    /// Lấy chi tiết đơn hàng seller
+    /// </summary>
+    [HttpGet("seller/order/detail")]
+    public async Task<Result> GetSellerOrderDetailAsync([FromQuery] Guid id)
+    {
+        var result = await _orderService.GetSellerOrderDetailAsync(new GetOrderDetailRequest(id));
+        return result.Match(
+            value =>
+            {
+                var (response, buttonShow) = value;
+                return new { Data = response, ButtonShow = buttonShow }.ToResultOk();
+            },
+            errors => errors.ToResultError());
+    }
+    /// <summary>
+    /// Lấy chi tiết đơn hàng admin
+    /// </summary>
+    [HttpGet("admin/order/detail")]
+    public async Task<Result> GetAdminOrderDetailAsync([FromQuery] Guid id)
+    {
+        var result = await _orderService.GetAdminOrderDetailAsync(new GetOrderDetailRequest(id));
+        return result.Match(
+            value =>
+            {
+                var (response, buttonShow) = value;
+                return new { Data = response, ButtonShow = buttonShow }.ToResultOk();
+            },
+            errors => errors.ToResultError());
+    }
 
     ///// <summary>
     ///// Tạo đơn hàng mới

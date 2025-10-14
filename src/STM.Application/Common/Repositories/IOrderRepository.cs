@@ -1,4 +1,5 @@
 using ErrorOr;
+using STM.Application.Contracts.Order;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -19,7 +20,7 @@ public interface IOrderRepository
     //    Guid? serviceId = null
     //);
 
-    Task<ErrorOr<(List<Order> Orders, List<OrderItem> Items)>> GetAllOrderWithItemsAsync(
+    Task<ErrorOr<(List<Order>,List<OrderItem>)>> GetAllOrderWithItemsAsync(
     int pageNumber,
     int pageSize,
     string? searchText = null,
@@ -38,7 +39,8 @@ public interface IOrderRepository
         Guid? serviceId = null
     );
 
-    //Task<ErrorOr<Order?>> GetByIdAsync(Guid id);
+    Task<ErrorOr<(List<OrderDetailVm>, List<OrderItem>)>> GetByIdWithItemsAsync(Guid id);
+    //Task<ErrorOr<OrderDetailVm?>> GetByIdAsync(Guid id);
     //Task<ErrorOr<Order?>> GetByOrderCodeAsync(string orderCode);
     //Task<ErrorOr<Success>> CreateAsync(Order order);
     //Task<ErrorOr<Success>> UpdateAsync(Order order);

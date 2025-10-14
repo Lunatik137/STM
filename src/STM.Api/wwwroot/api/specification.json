@@ -1971,13 +1971,13 @@
         ]
       }
     },
-    "/api/orders/customer-orders": {
+    "/api/buyer/orders": {
       "get": {
         "tags": [
           "Order"
         ],
         "summary": "Lấy danh sách đơn hàng khách hàng",
-        "operationId": "Order_GetCustomerOrders",
+        "operationId": "Order_GetBuyerOrders",
         "parameters": [
           {
             "name": "PageNumber",
@@ -2076,7 +2076,7 @@
         ]
       }
     },
-    "/api/orders/seller-orders": {
+    "/api/seller/orders": {
       "get": {
         "tags": [
           "Order"
@@ -2181,7 +2181,7 @@
         ]
       }
     },
-    "/api/orders/admin-orders": {
+    "/api/admin/orders": {
       "get": {
         "tags": [
           "Order"
@@ -2265,6 +2265,117 @@
               "nullable": true
             },
             "x-position": 8
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/buyer/order/etail": {
+      "get": {
+        "tags": [
+          "Order"
+        ],
+        "summary": "Lấy chi tiết đơn hàng customer",
+        "operationId": "Order_GetBuyerOrderDetail",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/seller/order/detail": {
+      "get": {
+        "tags": [
+          "Order"
+        ],
+        "summary": "Lấy chi tiết đơn hàng seller",
+        "operationId": "Order_GetSellerOrderDetail",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/admin/order/detail": {
+      "get": {
+        "tags": [
+          "Order"
+        ],
+        "summary": "Lấy chi tiết đơn hàng admin",
+        "operationId": "Order_GetAdminOrderDetail",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
           }
         ],
         "responses": {

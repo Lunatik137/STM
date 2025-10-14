@@ -1,22 +1,24 @@
 using AutoMapper;
 using ErrorOr;
+using MiniSqlParser;
 using STM.Application.Common.Contracts;
 using STM.Application.Common.Extensions;
 using STM.Application.Common.Interfaces;
 using STM.Application.Common.Repositories;
 using STM.Application.Contracts.Order;
-using STM.Application.Contracts.Order;
 using STM.Domain.Constant;
-using STM.Domain.Entities;
 
 
 namespace STM.Application.Services;
 public interface IOrderService
 {
-    Task<ErrorOr<PaginatedListWithPermissions<OrderCustomerVm>>> GetAllCustomerOrdersAsync(GetAllOrderRequest request);
+    Task<ErrorOr<PaginatedListWithPermissions<OrderCustomerVm>>> GetAllBuyerOrdersAsync(GetAllOrderRequest request);
     Task<ErrorOr<PaginatedListWithPermissions<OrderSellerVm>>> GetAllSellerOrdersAsync(GetAllOrderRequest request);
     Task<ErrorOr<PaginatedListWithPermissions<OrderSellerVm>>> GetAllAdminOrdersAsync(GetAllOrderRequest request);
-    //Task<ErrorOr<(OrderDetailVm, Dictionary<string, bool> ButtonShow)>> GetDetailAsync(GetOrderDetailRequest request);
+    Task<ErrorOr<(BuyerOrderDetailVm, Dictionary<string, bool> ButtonShow)>> GetBuyerOrderDetailAsync(GetOrderDetailRequest request);
+    Task<ErrorOr<(SellerOrderDetailVm, Dictionary<string, bool> ButtonShow)>> GetSellerOrderDetailAsync(GetOrderDetailRequest request);
+    Task<ErrorOr<(OrderDetailVm, Dictionary<string, bool> ButtonShow)>> GetAdminOrderDetailAsync(GetOrderDetailRequest request);
+
     //Task<ErrorOr<Guid>> CreateAsync(CreateOrderRequest request);
     //Task<ErrorOr<Success>> UpdateStatusAsync(UpdateOrderStatusRequest request);
     //Task<ErrorOr<Success>> UpdatePaymentStatusAsync(UpdatePaymentStatusRequest request);
@@ -49,7 +51,7 @@ public class OrderService : IOrderService
 
     }
 
-    public async Task<ErrorOr<PaginatedListWithPermissions<OrderCustomerVm>>> GetAllCustomerOrdersAsync(GetAllOrderRequest request)
+    public async Task<ErrorOr<PaginatedListWithPermissions<OrderCustomerVm>>> GetAllBuyerOrdersAsync(GetAllOrderRequest request)
     {
         request = request with { CustomerId = Guid.Parse(_user.Id!), ShopId = null };
         return await GetOrdersAsync(request, orders => _mapper.Map<List<OrderCustomerVm>>(orders));
@@ -110,68 +112,130 @@ public class OrderService : IOrderService
         return new PaginatedListWithPermissions<T>(countResult.Value, mapped, buttons);
     }
 
+    public async Task<ErrorOr<(BuyerOrderDetailVm, Dictionary<string, bool>)>> GetBuyerOrderDetailAsync(GetOrderDetailRequest request)
+    {
+        var result = await GetOrderDetailAsync(request.Id);
+        if (result.IsError) return result.Errors;
+
+        var (order, buttons) = result.Value;
+
+        // Mapping sang BuyerOrderDetailVm
+        var mapped = _mapper.Map<BuyerOrderDetailVm>(order);
+
+        // Buyer không được cập nhật shipping
+        buttons["CanUpdateShipping"] = false;
+
+        return (mapped, buttons);
+    }
+
+    public async Task<ErrorOr<(SellerOrderDetailVm, Dictionary<string, bool>)>> GetSellerOrderDetailAsync(GetOrderDetailRequest request)
+    {
+        var result = await GetOrderDetailAsync(request.Id);
+        if (result.IsError) return result.Errors;
+
+        var (order, buttons) = result.Value;
+
+        // Mapping sang SellerOrderDetailVm
+        var mapped = _mapper.Map<SellerOrderDetailVm>(order);
+
+        // Seller không được hủy đơn
+        buttons["CanCancel"] = false;
+
+        return (mapped, buttons);
+    }
+
+    public async Task<ErrorOr<(OrderDetailVm, Dictionary<string, bool>)>> GetAdminOrderDetailAsync(GetOrderDetailRequest request)
+    {
+        var result = await GetOrderDetailAsync(request.Id);
+        if (result.IsError) return result.Errors;
+
+        var (order, buttons) = result.Value;
+
+        // Admin được full quyền
+        buttons["IsUpdate"] = true;
+        buttons["CanCancel"] = true;
+        buttons["CanUpdateShipping"] = true;
+
+        return (order, buttons);
+    }
 
 
-    //public async Task<ErrorOr<(OrderDetailVm, Dictionary<string, bool> ButtonShow)>> GetDetailAsync(GetOrderDetailRequest request)
-    //{
-    //    var orderResult = await _orderRepository.GetByIdAsync(request.Id);
-    //    if (orderResult.IsError)
-    //        return orderResult.Errors;
+    public async Task<ErrorOr<(OrderDetailVm, Dictionary<string, bool>)>> GetOrderDetailAsync(Guid id)
+    {
+        var result = await _orderRepository.GetByIdWithItemsAsync(id);
+        if (result.IsError) return result.Errors;
+        var (orders, items) = result.Value;
+        var order = orders.FirstOrDefault();
+        order.OrderItems = items;
+        var buttonShow = GetDetailButtonPermissions(order);
+        return (order, buttonShow);
+    }
 
-    //    if (orderResult.Value is null)
-    //        return Error.NotFound(description: "Không tìm thấy đơn hàng".ToUserError());
+   
 
-    //    var order = orderResult.Value;
+    private Dictionary<string, bool> GetButtonPermissions()
+    {
+        return new Dictionary<string, bool>
+        {
+            {
+                ButtonShow.IsVisitTab,
+                _roleService.HasFunction(_user.Id!, Category.Order, ButtonShow.IsVisitTab, out var isVisitTab)
+                    .Length <= 0 && isVisitTab
+            },
+            {
+                ButtonShow.IsCreate,
+                _roleService.HasFunction(_user.Id!, Category.Order, ButtonShow.IsCreate, out var isCreate)
+                    .Length <= 0 && isCreate
+            },
+            {
+                ButtonShow.IsDetail,
+                _roleService.HasFunction(_user.Id!, Category.Order, ButtonShow.IsDetail, out var isDetail)
+                    .Length <= 0 && isDetail
+            }
+        };
+    }
 
-    //    // Get order items
-    //    var itemsResult = await _orderRepository.GetOrderItemsAsync(order.Id);
-    //    if (itemsResult.IsError)
-    //        return itemsResult.Errors;
+    private Dictionary<string, bool> GetDetailButtonPermissions(OrderDetailVm order)
+    {
+        return new Dictionary<string, bool>
+        {
+            {
+                ButtonShow.IsUpdate,
+                _roleService.HasFunction(_user.Id!, Category.Order, ButtonShow.IsUpdate, out var isUpdate)
+                    .Length <= 0 && isUpdate
+            },
+            {
+                "CanCancel",
+                order.OrderStatusCode !="DELIVERED" && order.OrderStatusCode  != "COMPLETED" // chưa giao xong hoặc hủy
+            },
+            {
+                "CanUpdateShipping",
+                order.OrderStatusCode == "READY_TO_SHIP" || order.OrderStatusCode == "SHIPPED"// READY_TO_SHIP hoặc SHIPPED
+            }
+        };
+    }
 
-    //    var buttonShow = GetDetailButtonPermissions(order);
+    private static string GenerateOrderCode()
+    {
+        // Format: YYMMDD + Random 8 chars (210125ABCDEFGH)
+        var date = DateTime.Now.ToString("yyMMdd");
+        var random = Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper();
+        return $"{date}{random}";
+    }
 
-    //    var response = new OrderDetailVm(
-    //        order.Id,
-    //        order.OrderCode,
-    //        order.ShopId,
-    //        order.CustomerId,
-    //        order.BuyerNote,
-    //        order.AddressId,
-    //        order.ShippingName,
-    //        order.ShippingPhone,
-    //        order.ShippingAddress,
-    //        order.ShippingWard,
-    //        order.ShippingDistrict,
-    //        order.ShippingProvince,
-    //        order.OrderStatusId,
-    //        order.OrderStatusName ?? "Unknown",
-    //        order.PaymentMethodId,
-    //        order.PaymentMethodName ?? "Unknown",
-    //        order.PaymentStatus,
-    //        order.ShippingCarrier,
-    //        order.TrackingNumber,
-    //        order.ShippingFee,
-    //        order.MerchandiseSubtotal,
-    //        order.ShippingSubtotal,
-    //        order.VoucherDiscount,
-    //        order.TotalAmount,
-    //        order.OrderCreatedAt,
-    //        order.PaidAt,
-    //        order.ShippedAt, // Ensure this argument is passed
-    //        order.DeliveredAt,
-    //        itemsResult.Value.Select(i => new OrderItemVm(
-    //            i.Id,
-    //            i.ProductId,
-    //            string.Empty, // Need to fetch product name separately
-    //            i.UnitPrice,
-    //            i.Quantity,
-    //            i.TotalPrice,
-    //            i.DiscountAmount)).ToList()
-    //    );
-
-    //    return (response, buttonShow);
-    //}
-
+    private static bool IsValidStatusTransition(int currentStatusId, int nextStatusId)
+    {
+        return (currentStatusId, nextStatusId) switch
+        {
+            (1, 2) => true,  // PENDING_PAYMENT -> PROCESSING
+            (2, 3) => true,  // PROCESSING -> READY_TO_SHIP
+            (3, 4) => true,  // READY_TO_SHIP -> SHIPPED
+            (4, 5) => true,  // SHIPPED -> DELIVERED
+            (5, 6) => true,  // DELIVERED -> COMPLETED
+            (_, 7) => true,  // Any -> CANCELLED
+            _ => false
+        };
+    }
     //public async Task<ErrorOr<Guid>> CreateAsync(CreateOrderRequest request)
     //{
     //    // Generate order code
@@ -308,69 +372,5 @@ public class OrderService : IOrderService
 
     //    return await _orderRepository.CancelAsync(request.OrderId, request.CancelReason);
     //}
-
-    private Dictionary<string, bool> GetButtonPermissions()
-    {
-        return new Dictionary<string, bool>
-        {
-            {
-                ButtonShow.IsVisitTab,
-                _roleService.HasFunction(_user.Id!, Category.Order, ButtonShow.IsVisitTab, out var isVisitTab)
-                    .Length <= 0 && isVisitTab
-            },
-            {
-                ButtonShow.IsCreate,
-                _roleService.HasFunction(_user.Id!, Category.Order, ButtonShow.IsCreate, out var isCreate)
-                    .Length <= 0 && isCreate
-            },
-            {
-                ButtonShow.IsDetail,
-                _roleService.HasFunction(_user.Id!, Category.Order, ButtonShow.IsDetail, out var isDetail)
-                    .Length <= 0 && isDetail
-            }
-        };
-    }
-
-    private Dictionary<string, bool> GetDetailButtonPermissions(Order order)
-    {
-        return new Dictionary<string, bool>
-        {
-            {
-                ButtonShow.IsUpdate,
-                _roleService.HasFunction(_user.Id!, Category.Order, ButtonShow.IsUpdate, out var isUpdate)
-                    .Length <= 0 && isUpdate
-            },
-            {
-                "CanCancel",
-                order.OrderStatusId != 5 && order.OrderStatusId != 6
-            },
-            {
-                "CanUpdateShipping",
-                order.OrderStatusId == 3 || order.OrderStatusId ==4
-            }
-        };
-    }
-
-    private static string GenerateOrderCode()
-    {
-        // Format: YYMMDD + Random 8 chars (210125ABCDEFGH)
-        var date = DateTime.Now.ToString("yyMMdd");
-        var random = Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper();
-        return $"{date}{random}";
-    }
-
-    private static bool IsValidStatusTransition(int currentStatusId, int nextStatusId)
-    {
-        return (currentStatusId, nextStatusId) switch
-        {
-            (1, 2) => true,  // PENDING_PAYMENT -> PROCESSING
-            (2, 3) => true,  // PROCESSING -> READY_TO_SHIP
-            (3, 4) => true,  // READY_TO_SHIP -> SHIPPED
-            (4, 5) => true,  // SHIPPED -> DELIVERED
-            (5, 6) => true,  // DELIVERED -> COMPLETED
-            (_, 7) => true,  // Any -> CANCELLED
-            _ => false
-        };
-    }
 
 }
