@@ -26,7 +26,7 @@ public class UnitOfWork(DBMA dbm, IServiceProvider provider) : IUnitOfWork
     private IAttributeValueRepository? _attributeValues;
     private IOrderRepository? _orders;
     private IProductCommentRepository? _productComments;
-
+    private IUserLikeRepository? _userLikes;
     public IRoleRepository Roles => _roles ??= provider.GetRequiredService<IRoleRepository>();
     public IUserRepository Users => _users ??= provider.GetRequiredService<IUserRepository>();
     public ISystemKeyRepository SystemKeys => _systemKeys ??= provider.GetRequiredService<ISystemKeyRepository>();
@@ -54,6 +54,9 @@ public class UnitOfWork(DBMA dbm, IServiceProvider provider) : IUnitOfWork
 
     public IProductCommentRepository ProductComments
         => _productComments ??= provider.GetRequiredService<IProductCommentRepository>();
+
+    public IUserLikeRepository UserLike 
+        => _userLikes ??= provider.GetRequiredService<IUserLikeRepository>();
 
     public async Task Begin() => await dbm.BeginAsync();
 

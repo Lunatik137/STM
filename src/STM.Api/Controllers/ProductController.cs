@@ -298,4 +298,21 @@ public class ProductController : ControllerBase
            );
     }
 
+    /// <summary>
+    /// thích bình  luận
+    /// </summary>
+
+    /// <param name="Type">type = 1 thích type = 2 bỏ thích</param>
+    /// <returns></returns>
+    [HttpPut("comments/{id}/likeItemRating")]
+    [Authorize]
+    public async Task<Result> LikeItemRatingAsync(Guid id, int Type)
+    {
+        var msg = await _productService.LikeItemRatingAsync(id.ToString(), Type);
+        return msg.Match(
+           value => "Thành công".ToResultOk(),
+           errors => errors.ToResultError()
+           );
+    }
+
 }

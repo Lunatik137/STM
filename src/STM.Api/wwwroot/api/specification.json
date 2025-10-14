@@ -3446,6 +3446,54 @@
         ]
       }
     },
+    "/api/products/comments/{id}/likeItemRating": {
+      "put": {
+        "tags": [
+          "Product"
+        ],
+        "summary": "thích bình  luận",
+        "operationId": "Product_LikeItemRating",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          },
+          {
+            "name": "Type",
+            "in": "query",
+            "description": "type = 1 thích type = 2 bỏ thích",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "x-position": 2
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
     "/api/roles/create": {
       "post": {
         "tags": [

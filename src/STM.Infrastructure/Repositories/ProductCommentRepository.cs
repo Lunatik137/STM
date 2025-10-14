@@ -24,6 +24,13 @@ namespace STM.Infrastructure.Repositories
             if (result.IsError) return result.Errors;
             return "";
         }
+
+        public async Task<ErrorOr<ProductComment>> GetOneById(string v)
+        {
+            var result = await DBMA.GetOneAsync<ProductComment>("usp_ProductComment_GetOneByID", new { Id = v });
+            if (result.IsError) return result.Errors;
+            return result.Value!;
+        }
     }
 }
 

@@ -1,6 +1,7 @@
 
 using Azure;
 using BSS;
+using BSSA.Common.Data;
 using ErrorOr;
 using Microsoft.VisualBasic;
 using MySqlConnector;
@@ -37,6 +38,7 @@ public interface IProductService
     Task<ErrorOr<string>> ChangeStatus(Guid productId, int v, string? text);
     Task<ErrorOr<ProductCommentVM>> GetAllCommentOfProduct(Guid id, int p, int pageSize, int? ratingstar, int? commentType);
     Task<ErrorOr<CreateCommentResponse>> CreateCommentOfProduct(string pId, CreateCommentRequest request);
+    Task<ErrorOr<string>> LikeItemRatingAsync(string v, int Type);
 }
 
 public class ProductService : IProductService
@@ -50,6 +52,7 @@ public class ProductService : IProductService
     private readonly IShopService _shopService;
     private readonly IUserService _userService;
     private readonly IShopRepository _shopRepository;
+    private readonly IProductCommentRepository _productCommentRepository;
 
     public ProductService(
         IProductRepository productRepository,
@@ -61,7 +64,8 @@ public class ProductService : IProductService
         IProductCategoryRepository categoryRepository,
         IShopService shopService,
         IUserService userService,
-        IShopRepository shopRepository
+        IShopRepository shopRepository,
+        IProductCommentRepository productCommentRepository
         )
     {
         _productRepository = productRepository;
@@ -73,6 +77,7 @@ public class ProductService : IProductService
         _shopService = shopService;
         _userService = userService;
         _shopRepository = shopRepository;
+        _productCommentRepository = productCommentRepository;
     }
 
     public Task CreateAsync(Product product, CancellationToken cancellationToken = default)
@@ -656,5 +661,67 @@ public class ProductService : IProductService
         }
 
         return new CreateCommentResponse(newComment.Id);
+    }
+
+    public async Task<ErrorOr<string>> LikeItemRatingAsync(string v, int Type)
+    {
+        DateTime date = DateTime.UtcNow;
+        var msg = await _productCommentRepository.GetOneById(v);
+        if(msg.IsError) return msg.Errors;
+        var request = msg.Value!;
+        if (request is null) return ErrorOr.Error.NotFound("Không tìm thấy bình luận".ToUserError());
+        if (Type != 1 && Type != 2) return  ErrorOr.Error.Failure("Không tồn tại chức vụ".ToUserError());
+
+        ErrorOr<string> result = "";
+        if (Type == 1)
+        {
+
+            try
+            {
+                await _unitOfWork.Begin();
+                request.NumberLike += 1;
+                
+
+                result = await _unitOfWork.ProductComments.Upsert(request);
+                if (result.IsError) return result.Errors;
+
+                result = await _unitOfWork.UserLike.Upsert(new UserLike
+                {
+                    UserID = Guid.Parse(_user.Id!),
+                    ProductCommentID = request.Id,
+                });
+                if (result.IsError) return result.Errors;
+
+                await _unitOfWork.Commit();
+            }
+            finally
+            {
+                if (result.IsError) await _unitOfWork.Rollback();
+            }
+        }
+
+        if (Type == 2)
+        {
+            try
+            {
+                await _unitOfWork.Begin();
+                if (request.NumberLike > 0) request.NumberLike -= 1;
+
+                result = await _unitOfWork.ProductComments.Upsert(request);
+                if (result.IsError) return result.Errors;
+
+                UserLike userLike = new UserLike { UserID = Guid.Parse(_user.Id!), ProductCommentID = request.Id };
+                result = await _unitOfWork.UserLike.Delete(userLike);
+                if (result.IsError) return result.Errors;
+
+                await _unitOfWork.Commit();
+            }
+            finally
+            {
+                if (result.IsError) await _unitOfWork.Rollback();
+            }
+        }
+
+        return string.Empty;
     }
 }
