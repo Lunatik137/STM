@@ -527,7 +527,18 @@ public class ProductService : IProductService
         Product product = result.Value!;
         if (product is null || product.IsDeleted) return ErrorOr.Error.NotFound("Không tìm thấy sản phầm".ToUserError());
 
-        var commentsResult = await _productRepository.GetAllCommentOfProduct(productId.ToString(), p, pageSize, ratingstar, commentType);
+        ErrorOr<List<ProductComment>> commentsResult = new List<ProductComment>();
+        if (_user.Id == null)
+        {
+            commentsResult = await _productRepository.GetAllCommentOfProduct(productId.ToString(), p, pageSize, ratingstar, commentType, null);
+        }
+        else if (_user.Id != null)
+        {
+            commentsResult = await _productRepository.GetAllCommentOfProduct(productId.ToString(), p, pageSize, ratingstar, commentType, Guid.Parse(_user.Id));
+        }
+
+        
+        
         if (commentsResult.IsError) return commentsResult.Errors;
         List<ProductCommentDetailVm> response = new List<ProductCommentDetailVm>();
 
@@ -537,7 +548,9 @@ public class ProductService : IProductService
             var shop = await _shopRepository.GetByUserId(Guid.Parse(_user.Id!));
             if (shop.IsError) return shop.Errors;
 
-            if (product.Shop_Id == shop.Value!.Id)
+            if (shop.Value == null)  isOwnerShop = false;
+            
+            else if (product.Shop_Id == shop.Value!.Id)
             {
                 isOwnerShop = true;
             }
@@ -581,6 +594,8 @@ public class ProductService : IProductService
                         comment.LastUpdatedAt,
                         new UserCommentVM(user.Id, user.FullName!, user.Avatar),
                         images.Select(p => p.Url).ToList(),
+                        comment.NumberLike,
+                        comment.IsLike,
                         buttonShow
                         ));
 

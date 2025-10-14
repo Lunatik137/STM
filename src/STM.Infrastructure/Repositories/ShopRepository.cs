@@ -62,7 +62,7 @@ namespace STM.Infrastructure.Repositories
         {
             return DBMA.GetOneAsync<Shop>(
             "usp_Shop_GetById",
-            new { UserId = userId }
+            new { Id = userId }
         );
         }
 

@@ -49,8 +49,27 @@ internal static class DependencyInjection
 
                 options.Events = new JwtBearerEvents
                 {
+                    OnMessageReceived = context =>
+                    {
+                        // Cho phép đọc token nếu có
+                        var token = context.Request.Headers["Authorization"]
+                            .FirstOrDefault()?.Split(" ").Last();
+                        if (!string.IsNullOrEmpty(token))
+                            context.Token = token;
+
+                        return Task.CompletedTask;
+                    },
+
+                    OnAuthenticationFailed = context =>
+                    {
+                        // Nếu token sai thì KHÔNG ném lỗi 401, chỉ bỏ qua
+                        context.NoResult();
+                        return Task.CompletedTask;
+                    },
+
                     OnTokenValidated = async context =>
                     {
+                        // Kiểm tra token có bị blacklist không
                         var jti = context.Principal?.FindFirst("jti")?.Value;
                         var cache = context.HttpContext.RequestServices.GetRequiredService<IFusionCache>();
 
@@ -63,6 +82,7 @@ internal static class DependencyInjection
                         }
                     }
                 };
+           
             });
 
         services.Configure<JwtOptions>(configuration.GetSection(JwtOptions.Jwt));

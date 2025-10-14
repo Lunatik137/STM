@@ -1,14 +1,17 @@
 using BSS;
 
 using FluentValidation;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using STM.Api.Extensions;
+using STM.Api.Infrastructure;
 using STM.Application.Common.Constant;
 using STM.Application.Contracts.Product;
 using STM.Application.Contracts.ProductComment;
 using STM.Application.Services;
 using STM.Domain.Entities;
+using System.Runtime.InteropServices;
 
 namespace STM.Api.Controllers;
 
@@ -264,13 +267,14 @@ public class ProductController : ControllerBase
 
 
     /// <summary>
-    /// getall comment of product
+    /// lấy danh sách bình luận của sản phẩm
     /// </summary>
     /// <param name="ratingstar">lọc theo số sao</param>
     /// <param name="commentType">1 là bl có hình ảnh 2 là bl có bình luận</param>
 
-
+    [OptionalJWT]
     [HttpGet("{id}/comments")]
+    
     public async Task<Result> GetAllCommentOfProductAsync(Guid id, int p, int? ratingstar, int? commentType)
     {
         if (p <= 0) p = 1;

@@ -12,6 +12,7 @@ using STM.Application.Common.Interfaces;
 using Serilog;
 using Serilog.Templates;
 using Serilog.Templates.Themes;
+using STM.Api.Infrastructure.Swagger;
 
 namespace STM.Api;
 
@@ -54,6 +55,7 @@ public static class DependencyInjection
             });
 
             options.OperationProcessors.Add(new AspNetCoreOperationSecurityScopeProcessor("Bearer"));
+            options.OperationProcessors.Add(new RequireSecuritySchemeProcessorAlways("Bearer"));
         });
 
         services.Configure<ApiBehaviorOptions>(options => options.SuppressModelStateInvalidFilter = true);

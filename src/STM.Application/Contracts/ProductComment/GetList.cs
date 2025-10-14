@@ -23,6 +23,8 @@ namespace STM.Application.Contracts.ProductComment
         DateTime LastUpdatedAt,
         UserCommentVM User,
         IEnumerable<string> Images,
+        int NumberLike,
+        bool IsLike,
         Dictionary<string, bool> ButtonShow
     );
 
