@@ -29,7 +29,8 @@ public static class DependencyInjection
         services.AddScoped<IOrderService, OrderService>();
         services.AddScoped<ICartService, CartService>();
         services.AddScoped<IShopService, ShopService>();
-
+        services.AddScoped<IVoucherService, VoucherService>();
+        services.AddScoped<IBrandService, BrandService>();
         return services;
     }
 }

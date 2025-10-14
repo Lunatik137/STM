@@ -208,6 +208,267 @@
         ]
       }
     },
+    "/api/brands/getList": {
+      "get": {
+        "tags": [
+          "Brand"
+        ],
+        "summary": "Lấy danh sách thương hiệu",
+        "operationId": "Brand_GetList",
+        "parameters": [
+          {
+            "name": "pageNumber",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            },
+            "x-position": 1
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 10
+            },
+            "x-position": 2
+          },
+          {
+            "name": "searchText",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 3
+          },
+          {
+            "name": "isActive",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "nullable": true
+            },
+            "x-position": 4
+          },
+          {
+            "name": "fromDate",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "nullable": true
+            },
+            "x-position": 5
+          },
+          {
+            "name": "toDate",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "nullable": true
+            },
+            "x-position": 6
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/brands/getDetail": {
+      "get": {
+        "tags": [
+          "Brand"
+        ],
+        "summary": "Lấy chi tiết thương hiệu",
+        "operationId": "Brand_GetDetail",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/brands/create": {
+      "post": {
+        "tags": [
+          "Brand"
+        ],
+        "summary": "Tạo mới thương hiệu",
+        "operationId": "Brand_Create",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "Name": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "Description": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "IsActive": {
+                    "type": "boolean",
+                    "nullable": true
+                  },
+                  "Logo": {
+                    "type": "string",
+                    "format": "binary",
+                    "nullable": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/brands/update": {
+      "put": {
+        "tags": [
+          "Brand"
+        ],
+        "summary": "Cập nhật thương hiệu",
+        "operationId": "Brand_Update",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "Id": {
+                    "type": "string",
+                    "format": "guid"
+                  },
+                  "Name": {
+                    "type": "string"
+                  },
+                  "Description": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "IsActive": {
+                    "type": "boolean",
+                    "nullable": true
+                  },
+                  "Logo": {
+                    "type": "string",
+                    "format": "binary",
+                    "nullable": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/brands/delete": {
+      "delete": {
+        "tags": [
+          "Brand"
+        ],
+        "summary": "Xóa thương hiệu",
+        "operationId": "Brand_Delete",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
     "/api/attributes/getList": {
       "get": {
         "tags": [
@@ -999,7 +1260,7 @@
         "tags": [
           "Cart"
         ],
-        "summary": "Lấy giỏ hàng hiện tại",
+        "summary": "Lấy giỏ hàng hiện tại - Dùng postman nếu test cả guest và user",
         "operationId": "Cart_GetCart",
         "responses": {
           "200": {
@@ -1012,12 +1273,7 @@
               }
             }
           }
-        },
-        "security": [
-          {
-            "Bearer": []
-          }
-        ]
+        }
       }
     },
     "/api/cart/add": {
@@ -1025,7 +1281,7 @@
         "tags": [
           "Cart"
         ],
-        "summary": "Thêm sản phẩm vào giỏ hàng",
+        "summary": "Thêm sản phẩm vào giỏ hàng - Dùng postman nếu test cả guest và user",
         "operationId": "Cart_AddToCart",
         "requestBody": {
           "x-name": "request",
@@ -1050,12 +1306,7 @@
               }
             }
           }
-        },
-        "security": [
-          {
-            "Bearer": []
-          }
-        ]
+        }
       }
     },
     "/api/cart/update": {
@@ -1063,7 +1314,7 @@
         "tags": [
           "Cart"
         ],
-        "summary": "Cập nhật số lượng sản phẩm trong giỏ",
+        "summary": "Cập nhật số lượng sản phẩm trong giỏ - Dùng postman nếu test cả guest và user",
         "operationId": "Cart_UpdateCartItem",
         "requestBody": {
           "x-name": "request",
@@ -1088,12 +1339,7 @@
               }
             }
           }
-        },
-        "security": [
-          {
-            "Bearer": []
-          }
-        ]
+        }
       }
     },
     "/api/cart/remove": {
@@ -1101,7 +1347,7 @@
         "tags": [
           "Cart"
         ],
-        "summary": "Xóa sản phẩm khỏi giỏ hàng",
+        "summary": "Xóa sản phẩm khỏi giỏ hàng - Dùng postman nếu test cả guest và user",
         "operationId": "Cart_RemoveFromCart",
         "parameters": [
           {
@@ -1125,12 +1371,7 @@
               }
             }
           }
-        },
-        "security": [
-          {
-            "Bearer": []
-          }
-        ]
+        }
       }
     },
     "/api/cart/clear": {
@@ -1138,7 +1379,7 @@
         "tags": [
           "Cart"
         ],
-        "summary": "Xóa toàn bộ giỏ hàng",
+        "summary": "Xóa toàn bộ giỏ hàng - Dùng postman nếu test cả guest và user",
         "operationId": "Cart_ClearCart",
         "responses": {
           "200": {
@@ -1151,12 +1392,7 @@
               }
             }
           }
-        },
-        "security": [
-          {
-            "Bearer": []
-          }
-        ]
+        }
       }
     },
     "/api/departments/getList": {
@@ -1828,7 +2064,7 @@
         "tags": [
           "Notification"
         ],
-        "summary": "Gửi thông báo (Promo/System) tới toàn bộ Customer",
+        "summary": "Tạo notification (promo/system) và broadcast tới toàn bộ Customer.\nAdmin (HTTP) thấy payload trong response; Customer (WS) nhận realtime.",
         "operationId": "Notification_BroadcastWithImage",
         "requestBody": {
           "content": {
@@ -2032,7 +2268,7 @@
             "x-position": 3
           },
           {
-            "name": "ShopId",
+            "name": "CustomerId",
             "in": "query",
             "schema": {
               "type": "string",
@@ -2042,6 +2278,16 @@
             "x-position": 4
           },
           {
+            "name": "ShopId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 5
+          },
+          {
             "name": "OrderStatusId",
             "in": "query",
             "schema": {
@@ -2049,7 +2295,7 @@
               "format": "int32",
               "nullable": true
             },
-            "x-position": 5
+            "x-position": 6
           },
           {
             "name": "PaymentStatus",
@@ -2058,7 +2304,7 @@
               "type": "string",
               "nullable": true
             },
-            "x-position": 6
+            "x-position": 7
           },
           {
             "name": "FromDate",
@@ -2068,7 +2314,7 @@
               "format": "date-time",
               "nullable": true
             },
-            "x-position": 7
+            "x-position": 8
           },
           {
             "name": "ToDate",
@@ -2078,7 +2324,7 @@
               "format": "date-time",
               "nullable": true
             },
-            "x-position": 8
+            "x-position": 9
           }
         ],
         "responses": {
@@ -2686,6 +2932,7 @@
         "tags": [
           "ProductCategory"
         ],
+        "summary": "Lấy danh sách danh mục cha",
         "operationId": "ProductCategory_GetListParent",
         "parameters": [
           {
@@ -2717,6 +2964,7 @@
         "tags": [
           "ProductCategory"
         ],
+        "summary": "tạo mới danh mục",
         "operationId": "ProductCategory_Create",
         "requestBody": {
           "x-name": "request",
@@ -2754,6 +3002,7 @@
         "tags": [
           "ProductCategory"
         ],
+        "summary": "cập nhật danh mục",
         "operationId": "ProductCategory_Update",
         "requestBody": {
           "x-name": "request",
@@ -2791,18 +3040,23 @@
         "tags": [
           "ProductCategory"
         ],
+        "summary": "xóa nhiều danh mục",
         "operationId": "ProductCategory_Delete",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "guid"
-            },
-            "x-position": 1
-          }
-        ],
+        "requestBody": {
+          "x-name": "idStrings",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
         "responses": {
           "200": {
             "description": "",
@@ -2827,6 +3081,7 @@
         "tags": [
           "ProductCategory"
         ],
+        "summary": "Lấy danh sách danh mục sản phẩm theo cấu trúc cây",
         "operationId": "ProductCategory_GetTree",
         "parameters": [
           {
@@ -3735,6 +3990,63 @@
         ]
       }
     },
+    "/api/shops/getList": {
+      "get": {
+        "tags": [
+          "Shop"
+        ],
+        "summary": "Lấy danh sách shop (admin)",
+        "operationId": "Shop_GetList",
+        "parameters": [
+          {
+            "name": "pageNumber",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            },
+            "x-position": 1
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 10
+            },
+            "x-position": 2
+          },
+          {
+            "name": "searchText",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 3
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
     "/api/shops/getDetail": {
       "get": {
         "tags": [
@@ -3765,6 +4077,269 @@
             }
           }
         }
+      }
+    },
+    "/api/shops/createBasic": {
+      "post": {
+        "tags": [
+          "Shop"
+        ],
+        "summary": "tạo thông tin cơ bản",
+        "operationId": "Shop_Create",
+        "requestBody": {
+          "x-name": "request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateShopRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/shops/updateBasic": {
+      "put": {
+        "tags": [
+          "Shop"
+        ],
+        "summary": "cập nhật thông tin cơ bản(seller)",
+        "operationId": "Shop_UpdateBasic",
+        "requestBody": {
+          "x-name": "request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateShopBasicRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/shops/updateTax": {
+      "put": {
+        "tags": [
+          "Shop"
+        ],
+        "summary": "cập nhật thuế của shop(seller)",
+        "operationId": "Shop_UpdateTax",
+        "requestBody": {
+          "x-name": "request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateShopTaxRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/shops/updateIdentity": {
+      "put": {
+        "tags": [
+          "Shop"
+        ],
+        "operationId": "Shop_UpdateIdentity",
+        "requestBody": {
+          "x-name": "request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateShopIdentityRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/shops/updateStep": {
+      "put": {
+        "tags": [
+          "Shop"
+        ],
+        "operationId": "Shop_UpdateStep",
+        "requestBody": {
+          "x-name": "request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateShopStepRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/shops/updateApproval": {
+      "put": {
+        "tags": [
+          "Shop"
+        ],
+        "summary": "Admin duyệt hoặc từ chối hồ sơ shop",
+        "operationId": "Shop_UpdateApproval",
+        "requestBody": {
+          "x-name": "request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateShopApprovalRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/shops/delete": {
+      "delete": {
+        "tags": [
+          "Shop"
+        ],
+        "summary": "xóa nhiều danh mục (admin)",
+        "operationId": "Shop_Delete",
+        "requestBody": {
+          "x-name": "idStrings",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/systemKey/getAll": {
@@ -4066,6 +4641,391 @@
             "x-position": 1
           }
         ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/vouchers/getList": {
+      "get": {
+        "tags": [
+          "Voucher"
+        ],
+        "summary": "Lấy danh sách voucher",
+        "operationId": "Voucher_GetList",
+        "parameters": [
+          {
+            "name": "ownerType",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 1
+          },
+          {
+            "name": "shopId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 2
+          },
+          {
+            "name": "pageNumber",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            },
+            "x-position": 3
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 10
+            },
+            "x-position": 4
+          },
+          {
+            "name": "searchText",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 5
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "ALL",
+              "nullable": true
+            },
+            "x-position": 6
+          },
+          {
+            "name": "voucherType",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 7
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/vouchers/getDetail": {
+      "get": {
+        "tags": [
+          "Voucher"
+        ],
+        "summary": "Lấy chi tiết voucher",
+        "operationId": "Voucher_GetDetail",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/vouchers/create": {
+      "post": {
+        "tags": [
+          "Voucher"
+        ],
+        "summary": "Tạo voucher",
+        "operationId": "Voucher_Create",
+        "requestBody": {
+          "x-name": "request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateVoucherRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/vouchers/update": {
+      "put": {
+        "tags": [
+          "Voucher"
+        ],
+        "summary": "Cập nhật voucher",
+        "operationId": "Voucher_Update",
+        "requestBody": {
+          "x-name": "request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateVoucherRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/vouchers/delete": {
+      "delete": {
+        "tags": [
+          "Voucher"
+        ],
+        "summary": "Xóa voucher",
+        "operationId": "Voucher_Delete",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/vouchers/claim": {
+      "post": {
+        "tags": [
+          "Voucher"
+        ],
+        "summary": "Nhận voucher (ví voucher)",
+        "operationId": "Voucher_Claim",
+        "parameters": [
+          {
+            "name": "voucherId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/vouchers/apply": {
+      "post": {
+        "tags": [
+          "Voucher"
+        ],
+        "summary": "Áp dụng voucher",
+        "operationId": "Voucher_ApplyByOrder",
+        "requestBody": {
+          "x-name": "req",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplyVoucherByOrderRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/vouchers/confirm-usage": {
+      "post": {
+        "tags": [
+          "Voucher"
+        ],
+        "summary": "Xác nhận dùng voucher (dành cho ví voucher)",
+        "operationId": "Voucher_ConfirmUsage",
+        "requestBody": {
+          "x-name": "req",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmVoucherUsageRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/vouchers/apply-many": {
+      "post": {
+        "tags": [
+          "Voucher"
+        ],
+        "summary": "Áp dụng nhiều voucher",
+        "operationId": "Voucher_ApplyManyByOrder",
+        "requestBody": {
+          "x-name": "req",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplyManyByOrderIdsRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
         "responses": {
           "200": {
             "description": "",
@@ -4967,6 +5927,157 @@
           }
         }
       },
+      "CreateShopRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "guid"
+          },
+          "shopName": {
+            "type": "string"
+          },
+          "logoUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "addressId": {
+            "type": "string",
+            "format": "guid",
+            "nullable": true
+          }
+        }
+      },
+      "UpdateShopBasicRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "guid"
+          },
+          "shopName": {
+            "type": "string"
+          },
+          "logoUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "addressId": {
+            "type": "string",
+            "format": "guid",
+            "nullable": true
+          }
+        }
+      },
+      "UpdateShopTaxRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "guid"
+          },
+          "businessType": {
+            "type": "string",
+            "nullable": true
+          },
+          "businessName": {
+            "type": "string",
+            "nullable": true
+          },
+          "businessAddress": {
+            "type": "string",
+            "nullable": true
+          },
+          "emailForInvoice": {
+            "type": "string",
+            "nullable": true
+          },
+          "taxCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "licenseFileUrl": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "UpdateShopIdentityRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "guid"
+          },
+          "nationality": {
+            "type": "string",
+            "nullable": true
+          },
+          "identityType": {
+            "type": "string",
+            "nullable": true
+          },
+          "identityNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "fullName": {
+            "type": "string",
+            "nullable": true
+          },
+          "identityImageUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "faceRecognitionUrl": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "UpdateShopStepRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "guid"
+          },
+          "stepCompleted": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "UpdateShopApprovalRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "guid"
+          },
+          "approvalStatus": {
+            "type": "string"
+          },
+          "approvalNote": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
       "AccountStatus": {
         "type": "integer",
         "description": "",
@@ -5129,6 +6240,175 @@
           "userId": {
             "type": "string",
             "format": "guid"
+          }
+        }
+      },
+      "CreateVoucherRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "voucherType": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "shopId": {
+            "type": "string",
+            "nullable": true
+          },
+          "discountType": {
+            "type": "string"
+          },
+          "discountValue": {
+            "type": "number",
+            "format": "decimal"
+          },
+          "maxDiscount": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true
+          },
+          "minOrderAmount": {
+            "type": "number",
+            "format": "decimal"
+          },
+          "totalQuota": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "perUserQuota": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "visibility": {
+            "type": "string"
+          },
+          "startAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "UpdateVoucherRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "voucherType": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "shopId": {
+            "type": "string",
+            "nullable": true
+          },
+          "discountType": {
+            "type": "string"
+          },
+          "discountValue": {
+            "type": "number",
+            "format": "decimal"
+          },
+          "maxDiscount": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true
+          },
+          "minOrderAmount": {
+            "type": "number",
+            "format": "decimal"
+          },
+          "totalQuota": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "perUserQuota": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "visibility": {
+            "type": "string"
+          },
+          "startAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "nullable": true
+          },
+          "isDeleted": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ApplyVoucherByOrderRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "orderId": {
+            "type": "string"
+          },
+          "voucherId": {
+            "type": "string",
+            "nullable": true
+          },
+          "code": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "ConfirmVoucherUsageRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "voucherId": {
+            "type": "string"
+          }
+        }
+      },
+      "ApplyManyByOrderIdsRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "orderId": {
+            "type": "string"
+          },
+          "shopVoucherId": {
+            "type": "string",
+            "nullable": true
+          },
+          "systemVoucherId": {
+            "type": "string",
+            "nullable": true
+          },
+          "shippingVoucherId": {
+            "type": "string",
+            "nullable": true
           }
         }
       }

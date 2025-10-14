@@ -47,6 +47,7 @@ public class OrderService : IOrderService
             request.PageNumber,
             request.PageSize,
             request.SearchText,
+            request.CustomerId,
             request.ShopId,
             request.OrderStatusId,
             request.PaymentStatus,
@@ -58,6 +59,7 @@ public class OrderService : IOrderService
 
         var countResult = await _orderRepository.CountAllAsync(
             request.SearchText,
+            request.CustomerId,
             request.ShopId,
             request.OrderStatusId,
             request.PaymentStatus,
@@ -74,8 +76,8 @@ public class OrderService : IOrderService
             ordersResult.Value.Select(x => new OrderVm(
                 x.Id,
                 x.OrderCode,
-                x.BuyerName,
-                x.BuyerPhone,
+                x.ShippingName,
+                x.ShippingPhone,
                 x.OrderStatusId,
                 x.OrderStatusName ?? "Unknown",
                 x.PaymentMethodId,
@@ -113,9 +115,6 @@ public class OrderService : IOrderService
             order.OrderCode,
             order.ShopId,
             order.CustomerId,
-            order.BuyerName,
-            order.BuyerPhone,
-            order.BuyerEmail,
             order.BuyerNote,
             order.ShippingName,
             order.ShippingPhone,
@@ -137,7 +136,7 @@ public class OrderService : IOrderService
             order.TotalAmount,
             order.OrderCreatedAt,
             order.PaidAt,
-            order.ShippedAt,
+            order.ShippedAt, // Ensure this argument is passed
             order.DeliveredAt,
             itemsResult.Value.Select(i => new OrderItemVm(
                 i.Id,
@@ -170,9 +169,6 @@ public class OrderService : IOrderService
             OrderCode = orderCode,
             ShopId = request.ShopId,
             CustomerId = request.CustomerId,
-            BuyerName = request.BuyerName,
-            BuyerPhone = request.BuyerPhone,
-            BuyerEmail = request.BuyerEmail,
             BuyerNote = request.BuyerNote,
             ShippingName = request.ShippingName,
             ShippingPhone = request.ShippingPhone,

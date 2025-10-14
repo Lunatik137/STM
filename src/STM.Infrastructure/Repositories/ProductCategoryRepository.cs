@@ -14,14 +14,17 @@ public class ProductCategoryRepository(DBMA dbm) :
     RepositoryBase<ProductCategory, Guid>(dbm, "product_categories"),
     IProductCategoryRepository
 {
-    public string Upsert(ProductCategory productCategory)
+    public async Task<ErrorOr<string>> Upsert(ProductCategory productCategory)
     {
-        return UpsertRange([productCategory]);
+        return await Upsert([productCategory]);
     }
 
-    public string UpsertRange(List<ProductCategory> productCategories)
+    public async Task<ErrorOr<string>> Upsert(List<ProductCategory> productCategories)
     {
-        return DBM.BulkMerge( productCategories.ToDataTable(), "product_categories");
+
+        var result = await dbm.BulkMergeAsync(productCategories.ToDataTable(), "product_categories");
+        if (result.IsError) return result.Errors;
+        return "";
     }
 
     public Task<ErrorOr<List<ProductCategory>>> GetAll(int pageNumber, int pageSize, string? searchText, int? level, Guid? parentId)
@@ -47,12 +50,14 @@ public class ProductCategoryRepository(DBMA dbm) :
         );
     }
 
-    public Task<ErrorOr<ProductCategory?>> GetById(Guid id)
+    public async Task<ErrorOr<ProductCategory?>> GetById(Guid id)
     {
-        return DBMA.GetOneAsync<ProductCategory>(
+        var result = await DBMA.GetOneAsync<ProductCategory>(
             "usp_ProductCategory_GetById",
             new { Id = id }
         );
+        if (result.IsError) return result.Errors;
+        return result.Value;
     }
 
     public Task Create(ProductCategory category)
@@ -65,11 +70,19 @@ public class ProductCategoryRepository(DBMA dbm) :
         return DBMA.ExecStoreAsync("usp_ProductCategory_Update", category);
     }
 
-    public Task Delete(Guid id, string lastUpdatedBy)
+    //public Task Delete(Guid id, string lastUpdatedBy)
+    //{
+    //    return DBMA.ExecStoreAsync("usp_ProductCategory_Delete", new
+    //    {
+    //        Id = id,
+    //        LastUpdatedBy = lastUpdatedBy
+    //    });
+    //}
+    public Task DeleteMany(List<Guid> ids, string lastUpdatedBy)
     {
-        return DBMA.ExecStoreAsync("usp_ProductCategory_Delete", new
+        return DBMA.ExecStoreAsync("usp_ProductCategory_DeleteMany", new
         {
-            Id = id,
+            Ids = string.Join(",", ids),
             LastUpdatedBy = lastUpdatedBy
         });
     }
