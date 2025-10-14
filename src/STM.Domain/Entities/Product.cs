@@ -39,6 +39,12 @@ public sealed class Product : AuditableEntity<Guid>
 
     public int  Number_comment { get; set; }
     public DateTime? Violation_time { get; set; } = null;
+    public int NumberLike { get; set; } = 0;
+    public bool IsFavorite { get; set; } = false;
+
+    public int NumberView { get; set; } = 0;
+
+    
 }
 
 public enum ProductStatus

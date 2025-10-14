@@ -28,7 +28,7 @@ namespace STM.Infrastructure.Repositories
             var result = await dbm.ExecStoreAsync("usp_UserLike_Delete", new
             {
                 UserID = userLike.UserID,
-                ProductCommentID = userLike.ProductCommentID
+                LinkedEntityID = userLike.LinkedEntityID
             } );
             if (result.IsError) return result.Errors;
             return "";

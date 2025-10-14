@@ -245,9 +245,10 @@ public class ProductController : ControllerBase
             sortBy, order, status, 0))).ToResult();
     }
     /// <summary>
-    /// 
+    /// có thêm jwt nếu cần check like, favorite
     /// </summary>
-    [HttpGet("detail")]
+    [OptionalAuthorize]
+    [HttpGet("/detail")]
 
     public async Task<Result> GetDetail(Guid id, CancellationToken cancellationToken = default)
     {
@@ -265,6 +266,17 @@ public class ProductController : ControllerBase
 
     }
 
+
+    [Authorize]
+    [HttpPut("{id}/favorite")]
+    public async Task<Result> FavoriteProductAsync(Guid id, int Type)
+    {
+        var msg = await _productService.FavoriteProductAsync(id.ToString(), Type);
+        return msg.Match(
+           value => "Thành công".ToResultOk(),
+           errors => errors.ToResultError()
+           );
+    }
 
     /// <summary>
     /// lấy danh sách bình luận của sản phẩm
