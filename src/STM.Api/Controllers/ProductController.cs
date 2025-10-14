@@ -272,7 +272,7 @@ public class ProductController : ControllerBase
     /// <param name="ratingstar">lọc theo số sao</param>
     /// <param name="commentType">1 là bl có hình ảnh 2 là bl có bình luận</param>
 
-    [OptionalJWT]
+    [OptionalAuthorize]
     [HttpGet("{id}/comments")]
     
     public async Task<Result> GetAllCommentOfProductAsync(Guid id, int p, int? ratingstar, int? commentType)
