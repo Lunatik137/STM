@@ -1,5 +1,6 @@
 
 using Azure;
+using Azure.Core;
 using BSS;
 using BSSA.Common.Data;
 using ErrorOr;
@@ -39,6 +40,7 @@ public interface IProductService
     Task<ErrorOr<ProductCommentVM>> GetAllCommentOfProduct(Guid id, int p, int pageSize, int? ratingstar, int? commentType);
     Task<ErrorOr<CreateCommentResponse>> CreateCommentOfProduct(string pId, CreateCommentRequest request);
     Task<ErrorOr<string>> LikeItemRatingAsync(string v, int Type);
+    Task<ErrorOr<string>> FavoriteProductAsync(string v, int type);
 }
 
 public class ProductService : IProductService
@@ -140,10 +142,10 @@ public class ProductService : IProductService
 
     public async Task<ErrorOr<string>> DeleteProductAsync(Guid productId)
     {
-        var result = await _unitOfWork.Products.FindById(productId.ToString());
+        var result = await _unitOfWork.Products.FindById(productId.ToString(), null);
         if (result.IsError) return result.Errors;
         Product product = result.Value!;
-        if (product is null || product.IsDeleted) return ErrorOr.Error.NotFound("Không tìm thấy sản phầm".ToUserError());
+        if (product is null || product.IsDeleted) return ErrorOr.Error.NotFound(description: "Không tìm thấy sản phầm".ToUserError());
         product.IsDeleted = true;
         product.Last_Updated_By = _user.Id!;
         return await _unitOfWork.Products.Upsert(product);
@@ -308,10 +310,10 @@ public class ProductService : IProductService
 
     public async Task<ErrorOr<string>> Update(UpdateProductRequest request)
     {
-        var result = await _unitOfWork.Products.FindById(request.Id.ToString());
+        var result = await _unitOfWork.Products.FindById(request.Id.ToString(), null);
         if (result.IsError) return result.Errors;
         Product product = result.Value!;
-        if (product is null || product.IsDeleted) return ErrorOr.Error.NotFound("Không tìm thấy sản phầm".ToUserError());
+        if (product is null || product.IsDeleted) return ErrorOr.Error.NotFound(description: "Không tìm thấy sản phầm".ToUserError());
 
         product.Name = request.Name;
         product.Description = request.Description;
@@ -368,11 +370,11 @@ public class ProductService : IProductService
 
     async Task<ErrorOr<(ProductDetailVM, Dictionary<string, bool>)>> IProductService.GetDetails(Guid id)
     {
-        var result = await _productRepository.FindById(id.ToString());
+        var result = await _productRepository.FindById(id.ToString(), null);
         if (result.IsError) return result.Errors;
 
         Product product = result.Value!;
-        if (product is null || product.IsDeleted) return ErrorOr.Error.NotFound("Không tìm thấy sản phẩm".ToUserError());
+        if (product is null || product.IsDeleted) return ErrorOr.Error.NotFound(description: "Không tìm thấy sản phẩm".ToUserError());
 
 
         var buttonShow = new Dictionary<string, bool>
@@ -414,6 +416,8 @@ public class ProductService : IProductService
             product.SalesCount,
             product.Rating,
             product.Number_comment,
+            product.IsFavorite,
+            product.NumberLike,
             product.Status,
             shop.Value,
             images.Select(p => p.Url),
@@ -429,11 +433,20 @@ public class ProductService : IProductService
 
     async Task<ErrorOr<(ProductDetailVM, Dictionary<string, bool>)>> IProductService.GetDetailsForGuest(Guid id)
     {
-        var result = await _productRepository.FindById(id.ToString());
+        ErrorOr<Product> result = new Product();
+        if (_user.Id == null)
+        {
+            result = await _productRepository.FindById(id.ToString(), null);
+        }
+        if (_user.Id != null)
+        {
+            result = await _productRepository.FindById(id.ToString(), Guid.Parse(_user.Id));
+        }
+
         if (result.IsError) return result.Errors;
 
         Product product = result.Value!;
-        if (product is null || product.IsDeleted) return ErrorOr.Error.NotFound("Không tìm thấy sản phẩm".ToUserError());
+        if (product is null || product.IsDeleted) return ErrorOr.Error.NotFound(description: "Không tìm thấy sản phẩm".ToUserError());
 
 
         var buttonShow = new Dictionary<string, bool>
@@ -475,6 +488,8 @@ public class ProductService : IProductService
             product.SalesCount,
             product.Rating,
             product.Number_comment,
+            product.IsFavorite,
+            product.NumberLike,
             product.Status,
             shop.Value,
             images.Select(p => p.Url),
@@ -491,10 +506,10 @@ public class ProductService : IProductService
 
     public async Task<ErrorOr<string>> ChangeStatus(Guid productId, int v, string? text)
     {
-        var result = await _unitOfWork.Products.FindById(productId.ToString());
+        var result = await _unitOfWork.Products.FindById(productId.ToString(), null);
         if (result.IsError) return result.Errors;
         Product product = result.Value!;
-        if (product is null || product.IsDeleted) return ErrorOr.Error.NotFound("Không tìm thấy sản phầm".ToUserError());
+        if (product is null || product.IsDeleted) return ErrorOr.Error.NotFound(description: "Không tìm thấy sản phầm".ToUserError());
         product.Violation_note = text;
         product.Status = (ProductStatus)v;
         product.Last_Updated_By = _user.Id!;
@@ -522,10 +537,10 @@ public class ProductService : IProductService
     public async Task<ErrorOr<ProductCommentVM>> GetAllCommentOfProduct(Guid productId, int p, int pageSize, int? ratingstar, int? commentType)
     {
         DateTime date = DateTime.UtcNow;
-        var result = await _productRepository.FindById(productId.ToString());
+        var result = await _productRepository.FindById(productId.ToString(), null   );
         if (result.IsError) return result.Errors;
         Product product = result.Value!;
-        if (product is null || product.IsDeleted) return ErrorOr.Error.NotFound("Không tìm thấy sản phầm".ToUserError());
+        if (product is null || product.IsDeleted) return ErrorOr.Error.NotFound(description:"Không tìm thấy sản phầm".ToUserError());
 
         ErrorOr<List<ProductComment>> commentsResult = new List<ProductComment>();
         if (_user.Id == null)
@@ -537,10 +552,13 @@ public class ProductService : IProductService
             commentsResult = await _productRepository.GetAllCommentOfProduct(productId.ToString(), p, pageSize, ratingstar, commentType, Guid.Parse(_user.Id));
         }
 
-        
-        
+        var countRatingStar = await _productRepository.GetAllCommentOfProduct(productId.ToString(), 0, 0, null, null, null);
+
+
+
         if (commentsResult.IsError) return commentsResult.Errors;
         List<ProductCommentDetailVm> response = new List<ProductCommentDetailVm>();
+        List<ProductCommentDetailVm> count = new List<ProductCommentDetailVm>();
 
         bool isOwnerShop = false;
         if (!string.IsNullOrEmpty(_user.Id))
@@ -601,15 +619,57 @@ public class ProductService : IProductService
 
 
         }
-        if (commentType == 1) response = response.Where(x => x.Images != null && x.Images.Any()).ToList();
-        else if (commentType == 2) response = response.Where(x => !string.IsNullOrEmpty(x.Content)).ToList();
-        var numberOf5Star = commentsResult.Value.Count(c => c.Rating == 5);
-        var numberOf4Star = commentsResult.Value.Count(c => c.Rating == 4);
-        var numberOf3Star = commentsResult.Value.Count(c => c.Rating == 3);
-        var numberOf2Star = commentsResult.Value.Count(c => c.Rating == 2);
-        var numberOf1Star = commentsResult.Value.Count(c => c.Rating == 1);
-        var numberHasImages = response.Count(x => x.Images != null && x.Images.Any());
-        var numberHasContent = commentsResult.Value.Count(c => !string.IsNullOrWhiteSpace(c.Content));
+        for (int i = 0; i < countRatingStar.Value.Count; i++)
+        {
+            var comment = countRatingStar.Value[i];
+            string msg = _fileManager.FindFiles([comment.Id.ToString()], out var images);
+            if (!string.IsNullOrEmpty(msg)) return ErrorOr.Error.Failure(description: msg).ToErrorOr<ProductCommentVM>();
+
+            // get user
+            string msg2 = _userService.GetDetail(comment.User_Id, out var user);
+            if (!string.IsNullOrEmpty(msg2)) return ErrorOr.Error.Failure(description: msg2).ToErrorOr<ProductCommentVM>();
+
+            var buttonShow = new Dictionary<string, bool>();
+
+
+            if (isOwnerShop || comment.User_Id.ToString() == _user.Id)
+            {
+                buttonShow[ButtonShow.IsUpdate] = true;
+                buttonShow[ButtonShow.IsDelete] = true;
+            }
+            else
+            {
+                buttonShow[ButtonShow.IsUpdate] = false;
+                buttonShow[ButtonShow.IsDelete] = false;
+            }
+
+
+            count.Add(new ProductCommentDetailVm(
+                        comment.Id,
+                        comment.Product_Id,
+                        comment.Content,
+                        comment.Rating,
+                        ConvertDateTimeToTimeExstence(date, comment.CreatedAt),
+                        comment.LastUpdatedAt,
+                        new UserCommentVM(user.Id, user.FullName!, user.Avatar),
+                        images.Select(p => p.Url).ToList(),
+                        comment.NumberLike,
+                        comment.IsLike,
+                        buttonShow
+                        ));
+
+
+        }
+
+        if (commentType == 1) count = count.Where(x => x.Images != null && x.Images.Any()).ToList();
+        else if (commentType == 2) count = count.Where(x => !string.IsNullOrEmpty(x.Content)).ToList();
+        var numberOf5Star = countRatingStar.Value.Count(c => c.Rating == 5);
+        var numberOf4Star = countRatingStar.Value.Count(c => c.Rating == 4);
+        var numberOf3Star = countRatingStar.Value.Count(c => c.Rating == 3);
+        var numberOf2Star = countRatingStar.Value.Count(c => c.Rating == 2);
+        var numberOf1Star = countRatingStar.Value.Count(c => c.Rating == 1);
+        var numberHasImages = count.Count(x => x.Images != null && x.Images.Any());
+        var numberHasContent = countRatingStar.Value.Count(c => !string.IsNullOrWhiteSpace(c.Content));
         return new ProductCommentVM(numberOf5Star, numberOf4Star, numberOf3Star, numberOf2Star, numberOf1Star, numberHasImages, numberHasContent, response);
 
 
@@ -635,10 +695,10 @@ public class ProductService : IProductService
     public async Task<ErrorOr<CreateCommentResponse>> CreateCommentOfProduct(string pId, CreateCommentRequest request)
     {
         DateTime date = DateTime.UtcNow;
-        var result = await _productRepository.FindById(pId);
+        var result = await _productRepository.FindById(pId, null);
         if (result.IsError) return result.Errors;
         Product product = result.Value!;
-        if (product is null || product.IsDeleted) return ErrorOr.Error.NotFound("Không tìm thấy sản phầm".ToUserError());
+        if (product is null || product.IsDeleted) return ErrorOr.Error.NotFound(description: "Không tìm thấy sản phầm".ToUserError());
 
         var newComment = new ProductComment
         {
@@ -684,8 +744,8 @@ public class ProductService : IProductService
         var msg = await _productCommentRepository.GetOneById(v);
         if(msg.IsError) return msg.Errors;
         var request = msg.Value!;
-        if (request is null) return ErrorOr.Error.NotFound("Không tìm thấy bình luận".ToUserError());
-        if (Type != 1 && Type != 2) return  ErrorOr.Error.Failure("Không tồn tại chức vụ".ToUserError());
+        if (request is null) return ErrorOr.Error.NotFound(description: "Không tìm thấy bình luận".ToUserError());
+        if (Type != 1 && Type != 2) return  ErrorOr.Error.Failure(description: "Không tồn tại chức vụ".ToUserError());
 
         ErrorOr<string> result = "";
         if (Type == 1)
@@ -703,7 +763,7 @@ public class ProductService : IProductService
                 result = await _unitOfWork.UserLike.Upsert(new UserLike
                 {
                     UserID = Guid.Parse(_user.Id!),
-                    ProductCommentID = request.Id,
+                    LinkedEntityID = request.Id,
                 });
                 if (result.IsError) return result.Errors;
 
@@ -725,7 +785,7 @@ public class ProductService : IProductService
                 result = await _unitOfWork.ProductComments.Upsert(request);
                 if (result.IsError) return result.Errors;
 
-                UserLike userLike = new UserLike { UserID = Guid.Parse(_user.Id!), ProductCommentID = request.Id };
+                UserLike userLike = new UserLike { UserID = Guid.Parse(_user.Id!), LinkedEntityID = request.Id };
                 result = await _unitOfWork.UserLike.Delete(userLike);
                 if (result.IsError) return result.Errors;
 
@@ -738,5 +798,64 @@ public class ProductService : IProductService
         }
 
         return string.Empty;
+    }
+
+    public async Task<ErrorOr<string>> FavoriteProductAsync(string v, int type)
+    {
+        var msg = await _productRepository.FindById(v, null);
+        if(msg.IsError) return msg.Errors;
+
+        var product = msg.Value!;
+        if (product is null) return ErrorOr.Error.NotFound(description: "Sản phẩm không tồn tại".ToUserError());
+
+        if (type != 1 && type != 2) return ErrorOr.Error.Failure(description: "Không tồn tại chức vụ".ToUserError());
+
+        ErrorOr<string> result = "";
+        if (type == 1)
+        {
+            try
+            {
+                await _unitOfWork.Begin();
+                product.NumberLike += 1;
+                result = await _unitOfWork.Products.Upsert(product);
+                if (result.IsError) return result.Errors;
+
+                result = await _unitOfWork.UserLike.Upsert(new UserLike
+                {
+                    UserID = Guid.Parse(_user.Id!),
+                    LinkedEntityID = product.Id,
+                });
+                if (result.IsError) return result.Errors;
+
+                await _unitOfWork.Commit();
+            }
+            finally
+            {
+                if (result.IsError) await _unitOfWork.Rollback();
+            }
+        }
+
+        if (type == 2)
+        {
+            try
+            {
+                await _unitOfWork.Begin();
+                product.NumberLike -= 1;
+                result = await _unitOfWork.Products.Upsert(product);
+                if (result.IsError) return result.Errors;
+
+                UserLike userLike = new UserLike { UserID = Guid.Parse(_user.Id!), LinkedEntityID = product.Id };
+                result = await _unitOfWork.UserLike.Delete(userLike);
+                if (result.IsError) return result.Errors;
+
+                await _unitOfWork.Commit();
+            }
+            finally
+            {
+                if (result.IsError) await _unitOfWork.Rollback();
+            }
+        }
+        return string.Empty;
+
     }
 }

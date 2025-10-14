@@ -9,6 +9,6 @@ namespace STM.Domain.Entities
     public class UserLike : AuditableEntity<Guid>
     {
         public Guid UserID { get; set; }
-        public Guid ProductCommentID { get; set; }
+        public Guid LinkedEntityID { get; set; }
     }
 }

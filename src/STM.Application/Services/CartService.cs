@@ -75,7 +75,7 @@ public class CartService : ICartService
     public async Task<ErrorOr<Success>> AddToCartAsync(AddToCartRequest request)
     {
         // Validate product exists and get price
-        var productResult = await _productRepository.FindById(request.ProductId.ToString());
+        var productResult = await _productRepository.FindById(request.ProductId.ToString(), null);
         if (productResult.IsError)
             return productResult.Errors;
 

@@ -20,13 +20,14 @@ public class ProductRepository(DBMA dbm) :
         return DBMA.ExecStoreScalarAsync<int>("usp_Product_CountAll", new { Name = searchText, Status = status, Category_Id = categoryId, StockFilter = stockFilter, Content_quanlity = content_quanlity, Issue = issue, IsDeleted = isDeleted });
     }
 
-    public async Task<ErrorOr<Product>> FindById(string v)
+    public async Task<ErrorOr<Product>> FindById(string v, Guid? UserID)
     {
         var result = await DBMA.GetOneAsync<Product>(
              "usp_Product_GetById",
              new
              {
                  Id = v,
+                 UserID = UserID
              }
          );
         if (result.IsError) return result.Errors;

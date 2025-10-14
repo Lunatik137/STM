@@ -3558,11 +3558,12 @@
         }
       }
     },
-    "/api/products/detail": {
+    "/detail": {
       "get": {
         "tags": [
           "Product"
         ],
+        "summary": "có thêm jwt nếu cần check like, favorite",
         "operationId": "Product_GetDetail",
         "parameters": [
           {
@@ -3586,7 +3587,58 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/products/{id}/favorite": {
+      "put": {
+        "tags": [
+          "Product"
+        ],
+        "operationId": "Product_FavoriteProduct",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          },
+          {
+            "name": "Type",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "x-position": 2
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/products/{id}/comments": {

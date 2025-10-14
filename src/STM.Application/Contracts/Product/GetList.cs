@@ -69,6 +69,8 @@ namespace STM.Application.Contracts.Product
         int SalesCount,
         double Rating,
         int NumberComment,
+        bool IsFavorite,
+        int NumberLike,
         ProductStatus Status,
         ShopDetailVm Shop,
         IEnumerable<string> Images,
