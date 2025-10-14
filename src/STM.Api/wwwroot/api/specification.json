@@ -3594,7 +3594,7 @@
         "tags": [
           "Product"
         ],
-        "summary": "getall comment of product",
+        "summary": "lấy danh sách bình luận của sản phẩm",
         "operationId": "Product_GetAllCommentOfProduct",
         "parameters": [
           {
@@ -3650,7 +3650,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       },
       "post": {
         "tags": [

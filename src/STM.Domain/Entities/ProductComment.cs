@@ -20,6 +20,8 @@ namespace STM.Domain.Entities
         //public DateTime? Reply_At { get; set; }
         //public string? Reply_By { get; set; }
         public int NumberLike { get; set; } = 0;
+
+        public bool IsLike { get; set; } = false;
         public bool IsDeleted { get; set; }
     }
 }

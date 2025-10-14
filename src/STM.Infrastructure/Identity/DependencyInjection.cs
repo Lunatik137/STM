@@ -49,6 +49,8 @@ internal static class DependencyInjection
 
                 options.Events = new JwtBearerEvents
                 {
+
+                    
                     OnMessageReceived = ctx =>
                     {
                         var path = ctx.HttpContext.Request.Path;
@@ -58,11 +60,13 @@ internal static class DependencyInjection
                         {
                             ctx.Token = t;
                         }
+
                         return Task.CompletedTask;
                     },
 
                     OnTokenValidated = async context =>
                     {
+                        
                         var jti = context.Principal?.FindFirst("jti")?.Value;
                         var cache = context.HttpContext.RequestServices.GetRequiredService<IFusionCache>();
 
@@ -75,6 +79,7 @@ internal static class DependencyInjection
                         }
                     }
                 };
+           
             });
 
         services.Configure<JwtOptions>(configuration.GetSection(JwtOptions.Jwt));

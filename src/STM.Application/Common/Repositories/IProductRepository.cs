@@ -16,5 +16,5 @@ public interface IProductRepository : IRepository<Product, Guid>
 
     Task<ErrorOr<string>> Upsert(List<Product> products);
 
-    Task<ErrorOr<List<ProductComment>>> GetAllCommentOfProduct(string productId, int p, int pageSize, int? ratingStar, int? commentType);
+    Task<ErrorOr<List<ProductComment>>> GetAllCommentOfProduct(string productId, int p, int pageSize, int? ratingStar, int? commentType, Guid? UserID);
 }

@@ -99,7 +99,7 @@ public class ProductRepository(DBMA dbm) :
         return "";
     }
 
-    public Task<ErrorOr<List<ProductComment>>> GetAllCommentOfProduct(string productId, int p, int pageSize, int? ratingStar, int? commentType)
+    public Task<ErrorOr<List<ProductComment>>> GetAllCommentOfProduct(string productId, int p, int pageSize, int? ratingStar, int? commentType, Guid? UserID)
     {
        return DBMA.GetListAsync<ProductComment>(
              "usp_ProductComment_GetAll",
@@ -109,7 +109,8 @@ public class ProductRepository(DBMA dbm) :
                  PageNumber = p,
                  PageSize = pageSize,
                  RatingStar = ratingStar,
-                 CommentType = commentType
+                 CommentType = commentType,
+                 UserID = UserID
              }
          );
     }
