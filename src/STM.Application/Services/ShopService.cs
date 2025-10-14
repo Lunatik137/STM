@@ -20,7 +20,7 @@ namespace STM.Application.Services
 
         Task<ErrorOr<PaginatedListWithPermissions<ShopVm>>> GetAll(GetAllShopRequest req);
         Task<ErrorOr<ShopDetailVm>> GetDetail(GetShopDetailRequest request);
-        Task<ErrorOr<Shop>> GetByUserId(Guid userId);
+        Task<ErrorOr<ShopDetailVm>> GetByUserId(GetShopByUserIdRequest request);
 
         Task<ErrorOr<Success>> CreateBasic(CreateShopRequest request);
         Task<ErrorOr<Success>> UpdateBasic(UpdateShopBasicRequest request);
@@ -97,14 +97,22 @@ namespace STM.Application.Services
             return response;
         }
 
-        public async Task<ErrorOr<Shop>> GetByUserId(Guid userId)
+        public async Task<ErrorOr<ShopDetailVm>> GetByUserId(GetShopByUserIdRequest request)
         {
-            var result = await _repository.GetByUserId(userId);
+            var result = await _repository.GetByUserId(request.UserId);
             if (result.Value == null)
             {
                 return Error.NotFound("Không tìm thấy shop".ToUserError());
             }
-            return result.Value;
+            var response = new ShopDetailVm(
+                result.Value.Id,
+                result.Value.ShopName,
+                result.Value.Description,
+                result.Value.LogoUrl,
+                result.Value.CreatedAt
+            );
+
+            return response;
         }
 
         // Tạo mới shop (Step 1)

@@ -42,7 +42,7 @@ namespace STM.Infrastructure.Repositories
         }
         public Task<ErrorOr<Shop?>> GetByUserId(Guid userId)
        => DBMA.GetOneAsync<Shop>("usp_Shop_GetByUserId",
-           new { p_UserId = userId.ToString() });
+           new { UserId = userId.ToString() });
 
         // 🟢 Tạo Shop cơ bản (Step 1)
         public Task<ErrorOr<Success>> Create(Shop shop)
