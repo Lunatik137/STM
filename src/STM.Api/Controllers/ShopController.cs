@@ -149,7 +149,26 @@ namespace STM.Api.Controllers
                 errors => errors.ToResultError());
         }
 
+        /// <summary>
+        /// Admin duyệt hoặc từ chối hồ sơ shop
+        /// </summary>
+        [HttpPut("updateApproval")]
+        [Authorize(Policy = Policies.EndpointAccess)]
+        public async Task<IActionResult> UpdateApprovalAsync(
+            [FromBody] UpdateShopApprovalRequest request,
+            [FromServices] IValidator<UpdateShopApprovalRequest> validator)
+        {
+            var validation = validator.Validate(request);
+            if (!validation.IsValid)
+                return BadRequest(validation.Errors.Select(e => e.ErrorMessage));
 
+            var result = await _service.UpdateApprovalAsync(request);
+
+            return result.Match<IActionResult>(
+                _ => Ok(new { message = "Cập nhật trạng thái duyệt thành công!" }),
+                errors => BadRequest(errors.Select(e => e.Description))
+            );
+        }
         /// <summary>
         /// xóa nhiều danh mục (admin)
         /// </summary>

@@ -27,7 +27,7 @@ namespace STM.Application.Services
         Task<ErrorOr<Success>> UpdateTax(UpdateShopTaxRequest request);
         Task<ErrorOr<Success>> UpdateIdentity(UpdateShopIdentityRequest request);
         Task<ErrorOr<Success>> UpdateStep(UpdateShopStepRequest request);
-
+        Task<ErrorOr<Success>> UpdateApprovalAsync(UpdateShopApprovalRequest request);
         Task<ErrorOr<string>> Delete(List<Guid> ids);
     }
 
@@ -190,6 +190,22 @@ namespace STM.Application.Services
                 StepCompleted = request.StepCompleted
             };
             return await _repository.UpdateStepCompleted(entity);
+        }
+        // duyệt shop
+        public async Task<ErrorOr<Success>> UpdateApprovalAsync(UpdateShopApprovalRequest request)
+        {
+            var shop = new Shop
+            {
+                Id = request.Id,
+                ApprovalStatus = request.ApprovalStatus,
+                ApprovalNote = request.ApprovalNote
+            };
+
+            var result = await _repository.UpdateApprovalAsync(shop);
+            if (result.IsError)
+                return result.Errors;
+
+            return Result.Success;
         }
 
         // Xóa nhiều

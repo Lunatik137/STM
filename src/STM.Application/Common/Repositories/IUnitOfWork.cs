@@ -17,8 +17,14 @@ public interface IUnitOfWork : IDisposable
     IProductRepository Products { get; }
     IProductAttributeRepository ProductAttributes { get; }
     IAttributeValueRepository AttributeValues { get; }
+
+
+    IProductCommentRepository ProductComments { get; }
+    IUserLikeRepository UserLike { get; }
+
     IProductCategoryRepository ProductCategories { get; }
     IShopRepository Shops { get; }
+
     Task Begin();
     Task Commit();
     Task Rollback();

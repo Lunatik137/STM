@@ -11,10 +11,14 @@ using OpenTelemetry.Trace;
 using Serilog;
 using Serilog.Templates;
 using Serilog.Templates.Themes;
+
+using STM.Api.Infrastructure.Swagger;
+
 using STM.Api.Infrastructure;
 using STM.Application.Common.Constant;
 using STM.Application.Common.Interfaces;
 using System.Text;
+
 
 namespace STM.Api;
 
@@ -58,6 +62,7 @@ public static class DependencyInjection
             });
 
             options.OperationProcessors.Add(new AspNetCoreOperationSecurityScopeProcessor("Bearer"));
+            options.OperationProcessors.Add(new RequireSecuritySchemeProcessorAlways("Bearer"));
         });
 
         services.Configure<ApiBehaviorOptions>(options => options.SuppressModelStateInvalidFilter = true);

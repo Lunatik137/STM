@@ -22,7 +22,10 @@ namespace STM.Application.Contracts.ProductComment
         string TimeExistance,
         DateTime LastUpdatedAt,
         UserCommentVM User,
-        IEnumerable<string> Images
+        IEnumerable<string> Images,
+        int NumberLike,
+        bool IsLike,
+        Dictionary<string, bool> ButtonShow
     );
 
     public sealed record UserCommentVM(

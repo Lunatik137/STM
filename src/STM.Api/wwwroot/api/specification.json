@@ -3594,7 +3594,7 @@
         "tags": [
           "Product"
         ],
-        "summary": "getall comment of product",
+        "summary": "lấy danh sách bình luận của sản phẩm",
         "operationId": "Product_GetAllCommentOfProduct",
         "parameters": [
           {
@@ -3650,7 +3650,108 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Product"
+        ],
+        "summary": "đăng comment cho sản phẩm",
+        "operationId": "Product_CreateCommentOfProduct",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          }
+        ],
+        "requestBody": {
+          "x-name": "request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCommentRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 2
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/products/comments/{id}/likeItemRating": {
+      "put": {
+        "tags": [
+          "Product"
+        ],
+        "summary": "thích bình  luận",
+        "operationId": "Product_LikeItemRating",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          },
+          {
+            "name": "Type",
+            "in": "query",
+            "description": "type = 1 thích type = 2 bỏ thích",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "x-position": 2
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/roles/create": {
@@ -4180,6 +4281,45 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/shops/updateApproval": {
+      "put": {
+        "tags": [
+          "Shop"
+        ],
+        "summary": "Admin duyệt hoặc từ chối hồ sơ shop",
+        "operationId": "Shop_UpdateApproval",
+        "requestBody": {
+          "x-name": "request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateShopApprovalRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
                 }
               }
             }
@@ -4828,56 +4968,19 @@
           "Voucher"
         ],
         "summary": "Áp dụng voucher",
-        "operationId": "Voucher_Apply",
-        "parameters": [
-          {
-            "name": "voucherId",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "guid",
-              "nullable": true
-            },
-            "x-position": 1
+        "operationId": "Voucher_ApplyByOrder",
+        "requestBody": {
+          "x-name": "req",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplyVoucherByOrderRequest"
+              }
+            }
           },
-          {
-            "name": "code",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "nullable": true
-            },
-            "x-position": 2
-          },
-          {
-            "name": "shopId",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "guid",
-              "nullable": true
-            },
-            "x-position": 3
-          },
-          {
-            "name": "orderAmount",
-            "in": "query",
-            "schema": {
-              "type": "number",
-              "format": "decimal"
-            },
-            "x-position": 4
-          },
-          {
-            "name": "eligibleAmount",
-            "in": "query",
-            "schema": {
-              "type": "number",
-              "format": "decimal"
-            },
-            "x-position": 5
-          }
-        ],
+          "required": true,
+          "x-position": 1
+        },
         "responses": {
           "200": {
             "description": "",
@@ -4904,17 +5007,18 @@
         ],
         "summary": "Xác nhận dùng voucher (dành cho ví voucher)",
         "operationId": "Voucher_ConfirmUsage",
-        "parameters": [
-          {
-            "name": "voucherId",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "guid"
-            },
-            "x-position": 1
-          }
-        ],
+        "requestBody": {
+          "x-name": "req",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmVoucherUsageRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
         "responses": {
           "200": {
             "description": "",
@@ -4940,13 +5044,13 @@
           "Voucher"
         ],
         "summary": "Áp dụng nhiều voucher",
-        "operationId": "Voucher_ApplyMany",
+        "operationId": "Voucher_ApplyManyByOrder",
         "requestBody": {
           "x-name": "req",
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ApplyManyReq"
+                "$ref": "#/components/schemas/ApplyManyByOrderIdsRequest"
               }
             }
           },
@@ -5754,6 +5858,30 @@
           }
         }
       },
+      "CreateCommentRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "guid",
+            "nullable": true
+          },
+          "content": {
+            "type": "string"
+          },
+          "rating": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
       "CreateRoleRequest": {
         "type": "object",
         "additionalProperties": false,
@@ -5961,6 +6089,23 @@
           "stepCompleted": {
             "type": "integer",
             "format": "int32"
+          }
+        }
+      },
+      "UpdateShopApprovalRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "guid"
+          },
+          "approvalStatus": {
+            "type": "string"
+          },
+          "approvalNote": {
+            "type": "string",
+            "nullable": true
           }
         }
       },
@@ -6251,36 +6396,48 @@
           }
         }
       },
-      "ApplyManyReq": {
+      "ApplyVoucherByOrderRequest": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "shopId": {
-            "type": "string",
-            "format": "guid",
-            "nullable": true
+          "orderId": {
+            "type": "string"
           },
-          "orderAmount": {
-            "type": "number",
-            "format": "decimal"
-          },
-          "itemsEligible": {
-            "type": "number",
-            "format": "decimal"
-          },
-          "shippingEligible": {
-            "type": "number",
-            "format": "decimal"
-          },
-          "shopCode": {
+          "voucherId": {
             "type": "string",
             "nullable": true
           },
-          "systemCode": {
+          "code": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "ConfirmVoucherUsageRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "voucherId": {
+            "type": "string"
+          }
+        }
+      },
+      "ApplyManyByOrderIdsRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "orderId": {
+            "type": "string"
+          },
+          "shopVoucherId": {
             "type": "string",
             "nullable": true
           },
-          "shippingCode": {
+          "systemVoucherId": {
+            "type": "string",
+            "nullable": true
+          },
+          "shippingVoucherId": {
             "type": "string",
             "nullable": true
           }

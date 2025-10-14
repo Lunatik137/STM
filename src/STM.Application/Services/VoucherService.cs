@@ -18,12 +18,10 @@ public interface IVoucherService
 
     // ví / áp dụng
     Task<ErrorOr<Success>> Claim(Guid voucherId);
-    Task<ErrorOr<(Guid voucherId, string voucherType, decimal discount)>> Apply(
-        Guid? voucherId, string? code, Guid? shopId, decimal orderAmount, decimal eligibleAmount);
+    Task<ErrorOr<(Guid voucherId, string voucherType, decimal discount)>> ApplyByOrder(Guid orderId, Guid? voucherId, string? code);
+    public Task<ErrorOr<ApplyManyResult>> ApplyManyByOrderIds(
+    Guid orderId, Guid? shopVoucherId, Guid? systemVoucherId, Guid? shippingVoucherId);
     Task<ErrorOr<Success>> ConfirmUsage(Guid voucherId);
-    Task<ErrorOr<ApplyManyResult>> ApplyMany(
-        Guid? shopId, decimal orderAmount, decimal itemsEligible, decimal shippingEligible,
-        string? shopCode, string? systemCode, string? shippingCode);
 }
 
 public class VoucherService : IVoucherService
@@ -134,27 +132,15 @@ public class VoucherService : IVoucherService
 
     public Task<ErrorOr<Success>> Claim(Guid voucherId) => _repo.Claim(voucherId, Guid.Parse(_user.Id!));
 
-    public Task<ErrorOr<(Guid voucherId, string voucherType, decimal discount)>> Apply(
-    Guid? voucherId, string? code, Guid? shopId, decimal orderAmount, decimal eligibleAmount)
+    public Task<ErrorOr<(Guid voucherId, string voucherType, decimal discount)>> ApplyByOrder(Guid orderId, Guid? voucherId, string? code)
+        => _repo.ApplyByOrder(orderId, voucherId, code);
+
+    public Task<ErrorOr<ApplyManyResult>> ApplyManyByOrderIds(
+    Guid orderId, Guid? shopVoucherId, Guid? systemVoucherId, Guid? shippingVoucherId)
     {
-        if ((voucherId is null || voucherId == Guid.Empty) && string.IsNullOrWhiteSpace(code))
-            return Task.FromResult<ErrorOr<(Guid, string, decimal)>>(Error.Validation("Input", "Cần voucherId hoặc code."));
-
-        return _repo.Apply(voucherId, code, shopId, Guid.Parse(_user.Id!), orderAmount, eligibleAmount);
+        return _repo.ApplyManyByOrderIdsAsync(orderId, shopVoucherId, systemVoucherId, shippingVoucherId);
     }
-
 
     public Task<ErrorOr<Success>> ConfirmUsage(Guid voucherId)
         => _repo.ConfirmUsage(voucherId, Guid.Parse(_user.Id!));
-    public Task<ErrorOr<ApplyManyResult>> ApplyMany(
-        Guid? shopId, decimal orderAmount, decimal itemsEligible, decimal shippingEligible,
-        string? shopCode, string? systemCode, string? shippingCode)
-    {
-        if (string.IsNullOrWhiteSpace(_user?.Id))
-            return Task.FromResult<ErrorOr<ApplyManyResult>>(Error.Unauthorized("AuthRequired", "Vui lòng đăng nhập."));
-
-        return _repo.ApplyManyAsync(
-            shopId, Guid.Parse(_user.Id!), orderAmount, itemsEligible, shippingEligible,
-            shopCode, systemCode, shippingCode);
-    }
 }
