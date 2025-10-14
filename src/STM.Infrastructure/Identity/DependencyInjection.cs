@@ -49,6 +49,18 @@ internal static class DependencyInjection
 
                 options.Events = new JwtBearerEvents
                 {
+                    OnMessageReceived = ctx =>
+                    {
+                        var path = ctx.HttpContext.Request.Path;
+                        if (path.StartsWithSegments("/ws/notifications") &&
+                            string.IsNullOrEmpty(ctx.Token) &&
+                            ctx.Request.Query.TryGetValue("access_token", out var t))
+                        {
+                            ctx.Token = t;
+                        }
+                        return Task.CompletedTask;
+                    },
+
                     OnTokenValidated = async context =>
                     {
                         var jti = context.Principal?.FindFirst("jti")?.Value;

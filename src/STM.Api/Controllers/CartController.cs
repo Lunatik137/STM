@@ -10,7 +10,7 @@ namespace STM.Api.Controllers;
 
 [ApiController]
 [Route("api/cart")]
-[Authorize(Policy = Policies.EndpointAccess)]
+//[Authorize(Policy = Policies.EndpointAccess)]
 public class CartController : ControllerBase
 {
     private readonly ICartService _cartService;
@@ -20,7 +20,7 @@ public class CartController : ControllerBase
     }
 
     /// <summary>
-    /// Lấy giỏ hàng hiện tại
+    /// Lấy giỏ hàng hiện tại - Dùng postman nếu test cả guest và user
     /// </summary>
     [HttpGet]
     public async Task<Result> GetCartAsync()
@@ -29,7 +29,7 @@ public class CartController : ControllerBase
     }
 
     /// <summary>
-    /// Thêm sản phẩm vào giỏ hàng
+    /// Thêm sản phẩm vào giỏ hàng - Dùng postman nếu test cả guest và user
     /// </summary>
     [HttpPost("add")]
     public async Task<Result> AddToCartAsync([FromBody] AddToCartRequest request)
@@ -41,7 +41,7 @@ public class CartController : ControllerBase
     }
 
     /// <summary>
-    /// Cập nhật số lượng sản phẩm trong giỏ
+    /// Cập nhật số lượng sản phẩm trong giỏ - Dùng postman nếu test cả guest và user
     /// </summary>
     [HttpPut("update")]
     public async Task<Result> UpdateCartItemAsync([FromBody] UpdateCartItemRequest request)
@@ -53,7 +53,7 @@ public class CartController : ControllerBase
     }
 
     /// <summary>
-    /// Xóa sản phẩm khỏi giỏ hàng
+    /// Xóa sản phẩm khỏi giỏ hàng - Dùng postman nếu test cả guest và user
     /// </summary>
     [HttpDelete("remove")]
     public async Task<Result> RemoveFromCartAsync([FromQuery] Guid cartItemId)
@@ -65,7 +65,7 @@ public class CartController : ControllerBase
     }
 
     /// <summary>
-    /// Xóa toàn bộ giỏ hàng
+    /// Xóa toàn bộ giỏ hàng - Dùng postman nếu test cả guest và user
     /// </summary>
     [HttpDelete("clear")]
     public async Task<Result> ClearCartAsync()

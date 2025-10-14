@@ -1,4 +1,5 @@
-﻿using System.Net.Http.Headers;
+using STM.Domain.Entities;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 
@@ -105,7 +106,7 @@ public class SeaweedClient : ISeaweedClient
         var fileContent = new StreamContent(stream);
         fileContent.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
         content.Add(fileContent, "file", fileName);
-
+        if (!uploadUrl.StartsWith("http")) uploadUrl = "http://" + uploadUrl;
         var response = await _httpClient.PostAsync(uploadUrl, content, cancellationToken);
         response.EnsureSuccessStatusCode();
 

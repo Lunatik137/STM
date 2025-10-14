@@ -70,7 +70,6 @@ public class NotificationService : INotificationService
             CreatedBy = _user.Id,
             CreatedAt = now
         };
-
         await _repo.CreateAsync(n);
 
         await _repo.BroadcastToCustomersAsync(n.Id, CustomerRoleId);

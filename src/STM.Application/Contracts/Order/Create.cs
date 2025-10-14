@@ -70,9 +70,6 @@ namespace STM.Application.Contracts.Order
 
         // Customer
         Guid? CustomerId,
-        string BuyerName,
-        string BuyerPhone,
-        string? BuyerEmail,
         string? BuyerNote,
 
         // Shipping

@@ -17,24 +17,18 @@ namespace STM.Application.Services
 {
     public interface IShopService
     {
-        //Task<ErrorOr<PaginatedListWithPermissions<ProductCategoryVm>>> GetAll(GetAllProductCategoryRequest request);
-        //Task<ErrorOr<(ProductCategoryDetailVm, Dictionary<string, bool> ButtonShow)>> GetDetail(GetProductCategoryDetailRequest request);
-        //Task<ErrorOr<Success>> Create(CreateProductCategoryRequest request);
-        //Task<ErrorOr<Success>> Update(UpdateProductCategoryRequest request);
-        //Task<ErrorOr<Success>> Delete(Guid id);
-        //Task<ErrorOr<List<LookupVm>>> GetCombobox();
-        //Task<ErrorOr<List<ProductCategoryVm>>> GetListParent(string? name);
-        //Task<ErrorOr<List<ProductCategoryTreeVm>>> GetTree();
 
-        //Task<ErrorOr<PaginatedListWithPermissions<ShopVm>>> GetAll(GetAllShopRequest req);
+        Task<ErrorOr<PaginatedListWithPermissions<ShopVm>>> GetAll(GetAllShopRequest req);
         Task<ErrorOr<ShopDetailVm>> GetDetail(GetShopDetailRequest request);
-        //Task<ErrorOr<Shop>> GetByUserId(Guid userId);
+        Task<ErrorOr<Shop>> GetByUserId(Guid userId);
 
-        //Task<ErrorOr<Success>> Create(Shop input);
-        //Task<ErrorOr<Success>> UpdateBasic(Shop input);
-        //Task<ErrorOr<Success>> UpdateTax(Shop input);
-        //Task<ErrorOr<Success>> UpdateIdentity(Shop input);
-        //Task<ErrorOr<Success>> Delete(Guid shopId);
+        Task<ErrorOr<Success>> CreateBasic(CreateShopRequest request);
+        Task<ErrorOr<Success>> UpdateBasic(UpdateShopBasicRequest request);
+        Task<ErrorOr<Success>> UpdateTax(UpdateShopTaxRequest request);
+        Task<ErrorOr<Success>> UpdateIdentity(UpdateShopIdentityRequest request);
+        Task<ErrorOr<Success>> UpdateStep(UpdateShopStepRequest request);
+        Task<ErrorOr<Success>> UpdateApprovalAsync(UpdateShopApprovalRequest request);
+        Task<ErrorOr<string>> Delete(List<Guid> ids);
     }
 
     public class ShopService : IShopService
@@ -42,12 +36,47 @@ namespace STM.Application.Services
         private readonly IShopRepository _repository;
         private readonly IRoleService _roleService;
         private readonly IUser _user;
+        private readonly IUnitOfWork _unitOfWork;
 
-        public ShopService(IShopRepository repository, IRoleService roleService, IUser user)
+        public ShopService(IShopRepository repository, IRoleService roleService, IUser user, IUnitOfWork unitOfWorkAsync)
         {
             _repository = repository;
             _roleService = roleService;
             _user = user;
+            _unitOfWork = unitOfWorkAsync;
+        }
+        public async Task<ErrorOr<PaginatedListWithPermissions<ShopVm>>> GetAll(GetAllShopRequest request)
+        {
+            var result = await _repository.GetAll(request.PageNumber, request.PageSize, request.SearchText);
+            if (result.IsError) return result.Errors;
+
+            var count = await _repository.CountAll(request.SearchText);
+            if (count.IsError) return count.Errors;
+
+            var buttonShow = new Dictionary<string, bool>
+            {
+                { ButtonShow.IsVisitTab, _roleService.HasFunction(_user.Id!, Category.Shop, ButtonShow.IsVisitTab, out var isVisitTab).Length <= 0 && isVisitTab },
+                { ButtonShow.IsCreate, _roleService.HasFunction(_user.Id!, Category.Shop, ButtonShow.IsCreate, out var isCreate).Length <= 0 && isCreate },
+                { ButtonShow.IsUpdate, _roleService.HasFunction(_user.Id!, Category.Shop, ButtonShow.IsUpdate, out var isUpdate).Length <= 0 && isUpdate },
+                { ButtonShow.IsDelete, _roleService.HasFunction(_user.Id!, Category.Shop, ButtonShow.IsDelete, out var isDelete).Length <= 0 && isDelete },
+                { ButtonShow.IsDetail, _roleService.HasFunction(_user.Id!, Category.Shop, ButtonShow.IsDetail, out var isDetail).Length <= 0 && isDetail }
+            };
+
+            var response = new PaginatedListWithPermissions<ShopVm>(
+                count.Value,
+                result.Value.Select(x => new ShopVm(
+                    x.Id,
+                    x.ShopName,
+                    x.LogoUrl,
+                    x.Description,
+                    x.TaxCode,
+                    x.FullName,
+                    x.StepCompleted
+                )).ToList(),
+                buttonShow
+            );
+
+            return response;
         }
         public async Task<ErrorOr<ShopDetailVm>> GetDetail(GetShopDetailRequest request)
         {
@@ -66,6 +95,126 @@ namespace STM.Application.Services
             );
 
             return response;
+        }
+
+        public async Task<ErrorOr<Shop>> GetByUserId(Guid userId)
+        {
+            var result = await _repository.GetByUserId(userId);
+            if (result.Value == null)
+            {
+                return Error.NotFound("Không tìm thấy shop".ToUserError());
+            }
+            return result.Value;
+        }
+
+        // Tạo mới shop (Step 1)
+        public async Task<ErrorOr<Success>> CreateBasic(CreateShopRequest request)
+        {
+            var entity = new Shop
+            {
+                Id = Guid.CreateVersion7(),
+                UserId = request.UserId,
+                ShopName = request.ShopName,
+                LogoUrl = request.LogoUrl,
+                Description = request.Description,
+                AddressId = request.AddressId
+                
+            };
+
+            var result = await _repository.Create(entity);
+            if (result.IsError) return result.Errors;
+            return Result.Success;
+        }
+
+        // Update thông tin cơ bản
+        public async Task<ErrorOr<Success>> UpdateBasic(UpdateShopBasicRequest request)
+        {
+            var entity = new Shop
+            {
+                Id = request.Id,
+                ShopName = request.ShopName,
+                LogoUrl = request.LogoUrl,
+                Description = request.Description,
+                AddressId = request.AddressId
+                
+            };
+            return await _repository.UpdateBasic(entity);
+        }
+
+        // Update thông tin thuế
+        public async Task<ErrorOr<Success>> UpdateTax(UpdateShopTaxRequest request)
+        {
+            var entity = new Shop
+            {
+                Id = request.Id,
+                BusinessType = request.BusinessType,
+                BusinessName = request.BusinessName,
+                BusinessAddress = request.BusinessAddress,
+                EmailForInvoice = request.EmailForInvoice,
+                TaxCode = request.TaxCode,
+                LicenseFileUrl = request.LicenseFileUrl
+            };
+            return await _repository.UpdateTax(entity);
+        }
+
+        // Update thông tin định danh
+        public async Task<ErrorOr<Success>> UpdateIdentity(UpdateShopIdentityRequest request)
+        {
+            var entity = new Shop
+            {
+                Id = request.Id,
+                Nationality = request.Nationality,
+                IdentityType = request.IdentityType,
+                IdentityNumber = request.IdentityNumber,
+                FullName = request.FullName,
+                IdentityImageUrl = request.IdentityImageUrl,
+                FaceRecognitionUrl = request.FaceRecognitionUrl
+            };
+            return await _repository.UpdateIdentity(entity);
+        }
+
+        // Update StepCompleted
+        public async Task<ErrorOr<Success>> UpdateStep(UpdateShopStepRequest request)
+        {
+            var entity = new Shop
+            {
+                Id = request.Id,
+                StepCompleted = request.StepCompleted
+            };
+            return await _repository.UpdateStepCompleted(entity);
+        }
+        // duyệt shop
+        public async Task<ErrorOr<Success>> UpdateApprovalAsync(UpdateShopApprovalRequest request)
+        {
+            var shop = new Shop
+            {
+                Id = request.Id,
+                ApprovalStatus = request.ApprovalStatus,
+                ApprovalNote = request.ApprovalNote
+            };
+
+            var result = await _repository.UpdateApprovalAsync(shop);
+            if (result.IsError)
+                return result.Errors;
+
+            return Result.Success;
+        }
+
+        // Xóa nhiều
+        public async Task<ErrorOr<string>> Delete(List<Guid> ids)
+        {
+            foreach (var id in ids)
+            {
+                var result = await _unitOfWork.Shops.GetById(id);
+                if (result.IsError) return result.Errors;
+                Shop? shop = result.Value;
+                if (shop == null || shop.IsDeleted)
+                    return Error.NotFound($"Không tìm thấy cửa hàng {id}".ToUserError());
+
+                shop.IsDeleted = true;
+                await _unitOfWork.Shops.Upsert(shop);
+            }
+            return "";
         }
 
     }

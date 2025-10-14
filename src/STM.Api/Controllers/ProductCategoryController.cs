@@ -51,7 +51,9 @@ namespace STM.Api.Controllers
             return (await _service.GetCombobox()).ToResult();
         }
 
-
+        /// <summary>
+        /// Lấy danh sách danh mục cha
+        /// </summary>
         [HttpGet("getListParent")]
         [AllowAnonymous]
         public async Task<Result> GetListParentAsync(string? name)
@@ -61,7 +63,9 @@ namespace STM.Api.Controllers
                 value => value.ToResultOk(),
                 errors => errors.ToResultError());
         }
-
+        /// <summary>
+        /// tạo mới danh mục
+        /// </summary>
         [HttpPost("create")]
         [Authorize(Policy = Policies.EndpointAccess)]
         public async Task<Result> CreateAsync(
@@ -76,7 +80,9 @@ namespace STM.Api.Controllers
                 _ => "Tạo danh mục thành công".ToResultOk(),
                 errors => errors.ToResultError());
         }
-
+        /// <summary>
+        /// cập nhật danh mục
+        /// </summary>
         [HttpPut("update")]
         [Authorize(Policy = Policies.EndpointAccess)]
         public async Task<Result> UpdateAsync(
@@ -91,17 +97,32 @@ namespace STM.Api.Controllers
                 _ => "Cập nhật danh mục thành công".ToResultOk(),
                 errors => errors.ToResultError());
         }
-
+        /// <summary>
+        /// xóa nhiều danh mục
+        /// </summary>
         [HttpDelete("delete")]
         [Authorize(Policy = Policies.EndpointAccess)]
-        public async Task<Result> DeleteAsync(Guid id)
+        public async Task<Result> DeleteAsync([FromBody] List<string> idStrings)
         {
-            var result = await _service.Delete(id);
+            if (idStrings == null || !idStrings.Any())
+                return "Danh sách Id không được rỗng".ToResultError();
+
+            var ids = new List<Guid>();
+            foreach (var s in idStrings)
+            {
+                if (!Guid.TryParse(s, out var parsed))
+                    return $"Id không hợp lệ: {s}".ToResultError();
+                ids.Add(parsed);
+            }
+            var result = await _service.DeleteMany(ids);
             return result.Match(
-                _ => "Xoá danh mục thành công".ToResultOk(),
+                _ => "Xoá nhiều danh mục thành công".ToResultOk(),
                 errors => errors.ToResultError());
         }
 
+        /// <summary>
+        /// Lấy danh sách danh mục sản phẩm theo cấu trúc cây
+        /// </summary>
         [HttpGet("getTree")]
         [AllowAnonymous]
         public async Task<Result> GetTreeAsync(int pageNumber = 1, int pageSize = 10)

@@ -7,11 +7,12 @@ using System.Threading.Tasks;
 
 namespace STM.Application.Common.Repositories;
 public interface IOrderRepository
-{
+{   Task<ErrorOr<OrderCoreInfo?>> GetCoreInfoAsync(Guid orderId);
     Task<ErrorOr<List<Order>>> GetAllAsync(
         int pageNumber,
         int pageSize,
         string? searchText = null,
+        Guid? customerId = null,
         Guid? shopId = null,
         int? orderStatusId = null,
         string? paymentStatus = null,
@@ -21,6 +22,7 @@ public interface IOrderRepository
 
     Task<ErrorOr<int>> CountAllAsync(
         string? searchText = null,
+        Guid? customerId = null,
         Guid? shopId = null,
         int? orderStatusId = null,
         string? paymentStatus = null,
@@ -39,4 +41,12 @@ public interface IOrderRepository
     // Order items
     Task<ErrorOr<List<OrderItem>>> GetOrderItemsAsync(Guid orderId);
     Task<ErrorOr<Success>> AddOrderItemsAsync(List<OrderItem> items);
+}
+public sealed class OrderCoreInfo
+{
+    public string ShopId { get; set; } = default!;
+    public string CustomerId { get; set; } = default!;
+    public decimal MerchandiseSubtotal { get; set; }
+    public decimal ShippingFee { get; set; }
+    public decimal TotalAmount { get; set; }
 }
