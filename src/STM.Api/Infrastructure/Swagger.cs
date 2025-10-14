@@ -6,9 +6,7 @@ using NSwag.Generation.Processors.Contexts;
 
 namespace STM.Api.Infrastructure.Swagger
 {
-    /// <summary>
-    /// Chỉ ép Swagger hiển thị khóa cho API có [RequireJwtInSwagger]
-    /// </summary>
+    
     public class RequireSecuritySchemeProcessorAlways : IOperationProcessor
     {
         private readonly string _schemeName;
@@ -20,15 +18,15 @@ namespace STM.Api.Infrastructure.Swagger
 
         public bool Process(OperationProcessorContext context)
         {
-            // 🔹 Chỉ áp dụng nếu action hoặc controller có attribute [RequireJwtInSwagger]
+            
             var hasAttr =
                 context.MethodInfo.DeclaringType?.GetCustomAttributes(true)
-                    .OfType<OptionalJWT>().Any() == true
+                    .OfType<OptionalAuthorize>().Any() == true
                 || context.MethodInfo.GetCustomAttributes(true)
-                    .OfType<OptionalJWT>().Any();
+                    .OfType<OptionalAuthorize>().Any();
 
             if (!hasAttr)
-                return true; // bỏ qua API không có attribute
+                return true;
 
             context.OperationDescription.Operation.Security ??= new List<OpenApiSecurityRequirement>();
 
