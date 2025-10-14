@@ -47,6 +47,9 @@ namespace STM.Api.Controllers
                 errors => errors.ToResultError());
         }
 
+        /// <summary>
+        /// Lấy chi tiết shop theo UserId
+        /// </summary>
         [HttpGet("getByUserId")]
         public async Task<Result> GetByUserId(Guid userId)
         {
