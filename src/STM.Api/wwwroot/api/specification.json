@@ -4079,6 +4079,37 @@
         }
       }
     },
+    "/api/shops/getByUserId": {
+      "get": {
+        "tags": [
+          "Shop"
+        ],
+        "operationId": "Shop_GetByUserId",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/shops/createBasic": {
       "post": {
         "tags": [

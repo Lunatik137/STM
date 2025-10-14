@@ -9,6 +9,11 @@ namespace STM.Application.Contracts.Shop
     public sealed record GetShopDetailRequest(
      Guid Id
     );
+
+    public sealed record GetShopByUserIdRequest(
+     Guid UserId
+    );
+
     public sealed record ShopDetailVm(
      Guid Id,
      string ShopName,

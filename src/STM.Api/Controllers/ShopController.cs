@@ -47,6 +47,19 @@ namespace STM.Api.Controllers
                 errors => errors.ToResultError());
         }
 
+        [HttpGet("getByUserId")]
+        public async Task<Result> GetByUserId(Guid userId)
+        {
+            var result = await _service.GetByUserId(new GetShopByUserIdRequest(userId));
+            return result.Match(
+                value =>
+                {
+                    var response = value;
+                    return new { Data = response}.ToResultOk();
+                },
+                errors => errors.ToResultError());
+        }
+
         /// <summary>
         /// tạo thông tin cơ bản
         /// </summary>
@@ -177,7 +190,6 @@ namespace STM.Api.Controllers
             return result.Match(
                 _ => "Xoá nhiều danh mục thành công".ToResultOk(),
                 errors => errors.ToResultError());
-        }
-        
+        } 
     }
 }
