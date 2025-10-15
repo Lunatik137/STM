@@ -42,6 +42,9 @@ public interface IProductService
     Task<ErrorOr<string>> LikeItemRatingAsync(string v, int Type);
     Task<ErrorOr<string>> FavoriteProductAsync(string v, int type);
     Task<ErrorOr<List<ProductGuestVM>>> GetRelatedItem(RelatedItemRequest request, int pageSize);
+    Task<ErrorOr<List<ProductGuestVM>>> GetHotsItem(RelatedItemRequest request, int v);
+
+    Task<ErrorOr<List<ProductGuestVM>>> GetRelatedShopItem(RelatedItemRequest request, int pageSize);
 }
 
 public class ProductService : IProductService
@@ -904,6 +907,40 @@ public class ProductService : IProductService
         if(relatedItemsResult.IsError) return relatedItemsResult.Errors;
 
         var response = relatedItemsResult.Value.Select(p => new ProductGuestVM(p.Id, p.Name, p.Description, p.Price, p.Stock, p.Sku, p.Category_Id, p.Thumbnail, p.SalesCount,p.Status)).ToList();
+
+
+        return response;
+    }
+
+    public async Task<ErrorOr<List<ProductGuestVM>>> GetHotsItem(RelatedItemRequest request, int pageSize)
+    {
+        var productDetail = await _productRepository.FindById(request.ProductId.ToString(), null);
+        if (productDetail.IsError) return productDetail.Errors;
+
+        Product product = productDetail.Value!;
+        if (product is null || product.IsDeleted || product.Status != ProductStatus.Active) return ErrorOr.Error.NotFound(description: "Sản phẩm không tồn tại hoặc đã ngừng bán".ToUserError());
+
+        var relatedItemsResult = await _productRepository.GetRelatedItems(null, product.Shop_Id, request.p, pageSize);
+        if (relatedItemsResult.IsError) return relatedItemsResult.Errors;
+
+        var response = relatedItemsResult.Value.Select(p => new ProductGuestVM(p.Id, p.Name, p.Description, p.Price, p.Stock, p.Sku, p.Category_Id, p.Thumbnail, p.SalesCount, p.Status)).OrderByDescending(p => p.salesCount).ToList();
+
+
+        return response;
+    }
+
+    public async Task<ErrorOr<List<ProductGuestVM>>> GetRelatedShopItem(RelatedItemRequest request, int pageSize)
+    {
+        var productDetail = await _productRepository.FindById(request.ProductId.ToString(), null);
+        if (productDetail.IsError) return productDetail.Errors;
+
+        Product product = productDetail.Value!;
+        if (product is null || product.IsDeleted || product.Status != ProductStatus.Active) return ErrorOr.Error.NotFound(description: "Sản phẩm không tồn tại hoặc đã ngừng bán".ToUserError());
+
+        var relatedItemsResult = await _productRepository.GetRelatedItems(null, product.Shop_Id, request.p, pageSize);
+        if (relatedItemsResult.IsError) return relatedItemsResult.Errors;
+
+        var response = relatedItemsResult.Value.Select(p => new ProductGuestVM(p.Id, p.Name, p.Description, p.Price, p.Stock, p.Sku, p.Category_Id, p.Thumbnail, p.SalesCount, p.Status)).ToList();
 
 
         return response;
