@@ -94,7 +94,7 @@ namespace STM.Application.Services
             if (result.IsError) return result.Errors;
 
             if (result.Value is null)
-                return Error.NotFound("Không tìm thấy danh mục".ToUserError());
+                return Error.NotFound(description:"Không tìm thấy danh mục".ToUserError());
 
             var buttonShow = new Dictionary<string, bool>
         {
@@ -209,7 +209,7 @@ namespace STM.Application.Services
                 if (result.IsError) return result.Errors;
                 ProductCategory? category = result.Value;
                 if (category == null || category.IsDeleted)
-                    return Error.NotFound($"Không tìm thấy danh mục {id}".ToUserError());
+                    return Error.NotFound(description:$"Không tìm thấy danh mục {id}".ToUserError());
 
                 category.IsDeleted = true;
                 category.LastUpdatedBy = _user.Id;

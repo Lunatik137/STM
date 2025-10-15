@@ -75,7 +75,7 @@ public class ProductRepository(DBMA dbm) :
          );
     }
 
-    
+
 
     public Task<ErrorOr<Product?>> GetByIdAsync(Guid id)
     {
@@ -102,18 +102,31 @@ public class ProductRepository(DBMA dbm) :
 
     public Task<ErrorOr<List<ProductComment>>> GetAllCommentOfProduct(string productId, int p, int pageSize, int? ratingStar, int? commentType, Guid? UserID)
     {
-       return DBMA.GetListAsync<ProductComment>(
-             "usp_ProductComment_GetAll",
+        return DBMA.GetListAsync<ProductComment>(
+              "usp_ProductComment_GetAll",
+              new
+              {
+                  ProductId = productId,
+                  PageNumber = p,
+                  PageSize = pageSize,
+                  RatingStar = ratingStar,
+                  CommentType = commentType,
+                  UserID = UserID
+              }
+          );
+    }
+
+    public Task<ErrorOr<List<Product>>> GetRelatedItems(Guid? category_Id, Guid? shopId, int p, int pageSize)
+    {
+        return DBMA.GetListAsync<Product>(
+             "usp_Product_GetRelatedItems",
              new
              {
-                 ProductId = productId,
+                 CategoryId = category_Id,
+                 ShopId = shopId,
                  PageNumber = p,
-                 PageSize = pageSize,
-                 RatingStar = ratingStar,
-                 CommentType = commentType,
-                 UserID = UserID
+                 PageSize = pageSize
              }
          );
     }
-
 }
