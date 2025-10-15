@@ -70,7 +70,7 @@ public class VoucherService : IVoucherService
     {
         var got = await _repo.GetById(request.Id);
         if (got.IsError) return got.Errors;
-        if (got.Value is null) return Error.NotFound("Không tìm thấy voucher");
+        if (got.Value is null) return Error.NotFound(description:"Không tìm thấy voucher");
 
         var e = got.Value;
         var vm = new VoucherDetailVm(

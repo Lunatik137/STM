@@ -84,7 +84,7 @@ namespace STM.Application.Services
             if (result.IsError) return result.Errors;
 
             if (result.Value == null)
-                return Error.NotFound("Không tìm thấy shop".ToUserError());
+                return Error.NotFound(description: "Không tìm thấy shop".ToUserError());
 
             var response = new ShopDetailVm(
                 result.Value.Id,
@@ -102,7 +102,7 @@ namespace STM.Application.Services
             var result = await _repository.GetByUserId(request.UserId);
             if (result.Value == null)
             {
-                return Error.NotFound("Không tìm thấy shop".ToUserError());
+                return Error.NotFound(description: "Không tìm thấy shop".ToUserError());
             }
             var response = new ShopDetailVm(
                 result.Value.Id,
@@ -217,7 +217,7 @@ namespace STM.Application.Services
                 if (result.IsError) return result.Errors;
                 Shop? shop = result.Value;
                 if (shop == null || shop.IsDeleted)
-                    return Error.NotFound($"Không tìm thấy cửa hàng {id}".ToUserError());
+                    return Error.NotFound(description: $"Không tìm thấy cửa hàng {id}".ToUserError());
 
                 shop.IsDeleted = true;
                 await _unitOfWork.Shops.Upsert(shop);

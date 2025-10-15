@@ -41,6 +41,7 @@ public interface IProductService
     Task<ErrorOr<CreateCommentResponse>> CreateCommentOfProduct(string pId, CreateCommentRequest request);
     Task<ErrorOr<string>> LikeItemRatingAsync(string v, int Type);
     Task<ErrorOr<string>> FavoriteProductAsync(string v, int type);
+    Task<ErrorOr<List<ProductGuestVM>>> GetRelatedItem(RelatedItemRequest request, int pageSize);
 }
 
 public class ProductService : IProductService
@@ -243,7 +244,7 @@ public class ProductService : IProductService
         };
         var response = new PaginatedListWithPermissions<ProductUserVM>(
             countResult.Value,
-            productsResult.Value.Select(p => new ProductUserVM(p.Id, p.Name, p.Description, p.Price, p.Stock, p.Sku, p.Category_Id, p.Thumbnail, p.Status, buttonShow)).ToList()
+            productsResult.Value.Select(p => new ProductUserVM(p.Id, p.Name, p.Description, p.Price, p.Stock, p.Sku, p.Category_Id, p.Thumbnail,p.SalesCount, p.Status, buttonShow)).ToList()
             , buttonShow
             );
         return response;
@@ -403,6 +404,22 @@ public class ProductService : IProductService
 
         var result2 = await _productCategoryRepository.GetById((Guid)product.Category_Id!);
         if (result2.IsError) return result2.Errors;
+
+        var commentsResult = await _productRepository.GetAllCommentOfProduct(product.Id.ToString(), 0, 0, null, null, null);
+        int totalRating = 0;
+        for (int i = 0; i < commentsResult.Value.Count; i++)
+        {
+            totalRating += commentsResult.Value[i].Rating;
+            product.Number_comment += 1;
+        }
+        if (commentsResult.Value.Count != 0)
+        {
+            product.Rating = Math.Round((double)totalRating / commentsResult.Value.Count, 1);
+        }
+        else
+        {
+            product.Rating = 0;
+        }
         var response = new ProductDetailVM(
             product.Id,
             product.Name,
@@ -472,6 +489,22 @@ public class ProductService : IProductService
         var attributes = await _unitOfWork.ProductAttributes.GetByProductId(result.Value.Id);
         GetShopDetailRequest request = new GetShopDetailRequest((Guid)product.Shop_Id!);
         var shop = await _shopService.GetDetail(request);
+
+        var commentsResult = await _productRepository.GetAllCommentOfProduct(product.Id.ToString(), 0, 0, null, null, null);
+        int totalRating = 0;
+        for (int i = 0; i < commentsResult.Value.Count; i++)
+        {
+            totalRating += commentsResult.Value[i].Rating;
+            product.Number_comment += 1;
+        }
+        if (commentsResult.Value.Count != 0)
+        {
+            product.Rating = Math.Round((double)totalRating / commentsResult.Value.Count, 1);
+        }
+        else
+        {
+            product.Rating = 0;
+        }
 
         var result2 = await _productCategoryRepository.GetById((Guid)product.Category_Id!);
         if (result2.IsError) return result2.Errors;
@@ -857,5 +890,22 @@ public class ProductService : IProductService
         }
         return string.Empty;
 
+    }
+
+    public async Task<ErrorOr<List<ProductGuestVM>>> GetRelatedItem(RelatedItemRequest request, int pageSize)
+    {
+        var productDetail = await _productRepository.FindById(request.ProductId.ToString(), null);
+        if (productDetail.IsError) return productDetail.Errors;
+
+        Product product = productDetail.Value!;
+        if (product is null || product.IsDeleted || product.Status != ProductStatus.Active) return ErrorOr.Error.NotFound(description: "Sản phẩm không tồn tại hoặc đã ngừng bán".ToUserError());
+
+        var relatedItemsResult = await _productRepository.GetRelatedItems(product.Category_Id, product.Shop_Id, request.p, pageSize);
+        if(relatedItemsResult.IsError) return relatedItemsResult.Errors;
+
+        var response = relatedItemsResult.Value.Select(p => new ProductGuestVM(p.Id, p.Name, p.Description, p.Price, p.Stock, p.Sku, p.Category_Id, p.Thumbnail, p.SalesCount,p.Status)).ToList();
+
+
+        return response;
     }
 }
