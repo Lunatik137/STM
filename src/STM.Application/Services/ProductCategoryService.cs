@@ -189,18 +189,6 @@ namespace STM.Application.Services
             return Result.Success;
         }
 
-        //public async Task<ErrorOr<string>> Delete(Guid id)
-        //{
-        //    var result = await _unitOfWork.ProductCategories.GetById(id);
-        //    if (result.IsError) return result.Errors;
-        //    ProductCategory? category = result.Value;
-        //    if (category == null || category.IsDeleted)
-        //        return Error.NotFound("Không tìm thấy danh mục".ToUserError());
-        //   category.IsDeleted = true;
-        //    category.LastUpdatedBy = _user.Id;
-        //    return await _unitOfWork.ProductCategories.Upsert(category);
-        //}
-
         public async Task<ErrorOr<string>> DeleteMany(List<Guid> ids)
         {
             foreach (var id in ids)
@@ -217,7 +205,6 @@ namespace STM.Application.Services
             }
             return "";
         }
-
 
         public Task<ErrorOr<List<LookupVm>>> GetCombobox()
         {

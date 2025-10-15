@@ -4193,7 +4193,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/shops/updateBasic": {
@@ -4390,7 +4395,7 @@
         "tags": [
           "Shop"
         ],
-        "summary": "xóa nhiều danh mục (admin)",
+        "summary": "xóa nhiều shop (admin)",
         "operationId": "Shop_Delete",
         "requestBody": {
           "x-name": "idStrings",

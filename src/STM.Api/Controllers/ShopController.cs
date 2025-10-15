@@ -67,7 +67,7 @@ namespace STM.Api.Controllers
         /// tạo thông tin cơ bản
         /// </summary>
         [HttpPost("createBasic")]
-        //[Authorize(Policy = Policies.EndpointAccess)]
+        [Authorize]
         public async Task<Result> CreateAsync(
            [FromBody] CreateShopRequest request,
            [FromServices] IValidator<CreateShopRequest> validator)
@@ -173,7 +173,7 @@ namespace STM.Api.Controllers
             );
         }
         /// <summary>
-        /// xóa nhiều danh mục (admin)
+        /// xóa nhiều shop (admin)
         /// </summary>
         [HttpDelete("delete")]
         [Authorize(Policy = Policies.EndpointAccess)]
@@ -191,7 +191,7 @@ namespace STM.Api.Controllers
             }
             var result = await _service.Delete(ids);
             return result.Match(
-                _ => "Xoá nhiều danh mục thành công".ToResultOk(),
+                _ => "Xoá nhiều shop thành công".ToResultOk(),
                 errors => errors.ToResultError());
         } 
     }
