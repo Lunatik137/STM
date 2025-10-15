@@ -26,5 +26,26 @@ namespace STM.Api.Controllers
                 value => new { Data = value }.ToResultOk(),
                 errors => errors.ToResultError());
         }
+
+        [HttpGet("relatedShopItem")]
+        public async Task<Result> RelatedShopItem([FromQuery] RelatedItemRequest request)
+        {
+            if (request.p <= 0) request = request with { p = 1 };
+            var result = await _productService.GetRelatedShopItem(request, 8);
+            return result.Match(
+                value => new { Data = value }.ToResultOk(),
+                errors => errors.ToResultError());
+        }
+
+        
+        [HttpGet("topSellingItem")]
+        public async Task<Result> TopSellingItem([FromQuery] RelatedItemRequest request)
+        {
+            if (request.p <= 0) request = request with { p = 1 };
+            var result = await _productService.GetHotsItem(request, 8);
+            return result.Match(
+                value => new { Data = value }.ToResultOk(),
+                errors => errors.ToResultError());
+        }
     }
 }

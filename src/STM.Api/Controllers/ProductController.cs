@@ -320,7 +320,7 @@ public class ProductController : ControllerBase
 
     /// <param name="Type">type = 1 thích type = 2 bỏ thích</param>
     /// <returns></returns>
-    [HttpPut("comments/{id}/likeItemRating")]
+    [HttpPost("comments/{id}/likeItemRating")]
     [Authorize]
     public async Task<Result> LikeItemRatingAsync(Guid id, int Type)
     {

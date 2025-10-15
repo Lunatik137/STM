@@ -3759,7 +3759,7 @@
       }
     },
     "/api/products/comments/{id}/likeItemRating": {
-      "put": {
+      "post": {
         "tags": [
           "Product"
         ],
@@ -3812,6 +3812,46 @@
           "Recommend"
         ],
         "operationId": "Recommend_RelatedCategoryItem",
+        "parameters": [
+          {
+            "name": "ProductId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          },
+          {
+            "name": "p",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "x-position": 2
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/recommend/hotsItem": {
+      "get": {
+        "tags": [
+          "Recommend"
+        ],
+        "operationId": "Recommend_HotsItem",
         "parameters": [
           {
             "name": "ProductId",
