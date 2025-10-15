@@ -3846,12 +3846,52 @@
         }
       }
     },
-    "/api/recommend/hotsItem": {
+    "/api/recommend/relatedShopItem": {
       "get": {
         "tags": [
           "Recommend"
         ],
-        "operationId": "Recommend_HotsItem",
+        "operationId": "Recommend_RelatedShopItem",
+        "parameters": [
+          {
+            "name": "ProductId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          },
+          {
+            "name": "p",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "x-position": 2
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/recommend/topSellingItem": {
+      "get": {
+        "tags": [
+          "Recommend"
+        ],
+        "operationId": "Recommend_TopSellingItem",
         "parameters": [
           {
             "name": "ProductId",
