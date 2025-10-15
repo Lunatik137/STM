@@ -25,12 +25,22 @@ namespace STM.Infrastructure.Repositories
 
         public async Task<ErrorOr<string>> Delete(UserLike userLike)
         {
-            var result = await dbm.ExecStoreAsync("usp_UserLike_Delete", new
-            {
-                UserID = userLike.UserID,
-                LinkedEntityID = userLike.LinkedEntityID
-            } );
-            if (result.IsError) return result.Errors;
+            var rs = await dbm.BulkDeleteAsync(
+                  new[]
+                  {
+                    new { UserID = userLike.UserID, LinkedEntityID = userLike.LinkedEntityID }
+                  }.ToDataTable(),
+                  "user_like",
+                  new List<string> { "UserID", "LinkedEntityID" }
+              );
+
+
+            //var result = await dbm.ExecStoreAsync("usp_UserLike_Delete", new
+            //{
+            //    UserID = userLike.UserID,
+            //    LinkedEntityID = userLike.LinkedEntityID
+            //} );
+            if (rs.IsError) return rs.Errors;
             return "";
         }
     }

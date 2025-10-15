@@ -12,7 +12,7 @@
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="BSSA.Common.Core" Version="1.0.2" />
-    <PackageReference Include="BSSA.Common.Data" Version="1.0.7" />
+    <PackageReference Include="BSSA.Common.Data" Version="1.0.10" />
 
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="9.0.6" />
 
