@@ -248,7 +248,7 @@ public class ProductController : ControllerBase
     /// có thêm jwt nếu cần check like, favorite
     /// </summary>
     [OptionalAuthorize]
-    [HttpGet("/detail")]
+    [HttpGet("detail")]
 
     public async Task<Result> GetDetail(Guid id, CancellationToken cancellationToken = default)
     {

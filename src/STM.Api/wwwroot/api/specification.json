@@ -3558,7 +3558,7 @@
         }
       }
     },
-    "/detail": {
+    "/api/products/detail": {
       "get": {
         "tags": [
           "Product"
