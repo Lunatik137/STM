@@ -40,5 +40,6 @@ namespace STM.Domain.Entities
         public string ApprovalStatus { get; set; } = "Draft";
         public string? ApprovalNote { get; set; }
         public bool IsDeleted { get; set; } = false;
+        public bool IsActive { get; set; } = true;
     }
 }
