@@ -21,14 +21,14 @@ namespace STM.Infrastructure.Repositories
         public Task<ErrorOr<List<Shop>>> GetAll(int pageNumber, int pageSize, string? searchText)
          => DBMA.GetListAsync<Shop>("usp_Shop_GetAll", new
          {
-             SearchText = searchText,
              PageNumber = pageNumber,
-             PageSize = pageSize
+             PageSize = pageSize,
+             SearchText = searchText
          });
 
         public async Task<ErrorOr<int>> CountAll(string? searchText)
         {
-            var rs = await DBMA.ExecStoreScalarAsync<int>("usp_Shop_CountAll", new { p_Name = searchText });
+            var rs = await DBMA.ExecStoreScalarAsync<int>("usp_Shop_CountAll", new { SearchText = searchText });
             return rs;
         }
         
@@ -70,6 +70,7 @@ namespace STM.Infrastructure.Repositories
                 LogoUrl = shop.LogoUrl,
                 Description = shop.Description,
                 AddressId = shop.AddressId?.ToString(),
+                IsActive = shop.IsActive,
                 LastUpdatedBy = shop.LastUpdatedBy
             });
 

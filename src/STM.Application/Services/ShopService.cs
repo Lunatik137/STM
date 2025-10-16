@@ -66,12 +66,14 @@ namespace STM.Application.Services
                 count.Value,
                 result.Value.Select(x => new ShopVm(
                     x.Id,
+                    x.UserId,
                     x.ShopName,
                     x.LogoUrl,
                     x.Description,
                     x.TaxCode,
                     x.FullName,
-                    x.StepCompleted
+                    x.StepCompleted,
+                    x.IsActive
                 )).ToList(),
                 buttonShow
             );
@@ -143,8 +145,9 @@ namespace STM.Application.Services
                 ShopName = request.ShopName,
                 LogoUrl = request.LogoUrl,
                 Description = request.Description,
-                AddressId = request.AddressId
-                
+                AddressId = request.AddressId,
+                IsActive = (bool)request.IsActive
+
             };
             return await _repository.UpdateBasic(entity);
         }

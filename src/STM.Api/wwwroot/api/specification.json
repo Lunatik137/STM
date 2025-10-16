@@ -6185,6 +6185,10 @@
             "type": "string",
             "format": "guid",
             "nullable": true
+          },
+          "isActive": {
+            "type": "boolean",
+            "nullable": true
           }
         }
       },
