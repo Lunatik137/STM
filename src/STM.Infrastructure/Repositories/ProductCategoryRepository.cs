@@ -70,11 +70,19 @@ public class ProductCategoryRepository(DBMA dbm) :
         return DBMA.ExecStoreAsync("usp_ProductCategory_Update", category);
     }
 
-    public Task Delete(Guid id, string lastUpdatedBy)
+    //public Task Delete(Guid id, string lastUpdatedBy)
+    //{
+    //    return DBMA.ExecStoreAsync("usp_ProductCategory_Delete", new
+    //    {
+    //        Id = id,
+    //        LastUpdatedBy = lastUpdatedBy
+    //    });
+    //}
+    public Task DeleteMany(List<Guid> ids, string lastUpdatedBy)
     {
-        return DBMA.ExecStoreAsync("usp_ProductCategory_Delete", new
+        return DBMA.ExecStoreAsync("usp_ProductCategory_DeleteMany", new
         {
-            Id = id,
+            Ids = string.Join(",", ids),
             LastUpdatedBy = lastUpdatedBy
         });
     }

@@ -11,7 +11,9 @@ public interface IProductCategoryRepository : IRepository<ProductCategory, Guid>
     Task<ErrorOr<ProductCategory?>> GetById(Guid id);
     Task Create(ProductCategory category);
     Task Update(ProductCategory category);
-    Task Delete(Guid id, string lastUpdatedBy);
+    //Task Delete(Guid id, string lastUpdatedBy);
+
+    Task DeleteMany(List<Guid> ids, string lastUpdatedBy);
     Task<ErrorOr<List<LookupVm>>> GetCombobox();
 
     Task<ErrorOr<List<ProductCategory>>> GetListParent(string? name);

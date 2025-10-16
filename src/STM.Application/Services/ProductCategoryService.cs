@@ -20,7 +20,9 @@ namespace STM.Application.Services
         Task<ErrorOr<(ProductCategoryDetailVm, Dictionary<string, bool> ButtonShow)>> GetDetail(GetProductCategoryDetailRequest request);
         Task<ErrorOr<Success>> Create(CreateProductCategoryRequest request);
         Task<ErrorOr<Success>> Update(UpdateProductCategoryRequest request);
-        Task<ErrorOr<string>> Delete(Guid id);
+        //Task<ErrorOr<string>> Delete(Guid id);
+        Task<ErrorOr<string>> DeleteMany(List<Guid> ids);
+
         Task<ErrorOr<List<LookupVm>>> GetCombobox();
         Task<ErrorOr<List<ProductCategoryVm>>> GetListParent(string? name);
         Task<ErrorOr<List<ProductCategoryTreeVm>>> GetTree(GetTreeProductCategoryRequest request);
@@ -33,8 +35,7 @@ namespace STM.Application.Services
         private readonly IUser _user;
         private readonly IUnitOfWork _unitOfWork;
 
-        public ProductCategoryService(IProductCategoryRepository repository, IRoleService roleService, IUser user, IUnitOfWork unitOfWorkAsync
-            )
+        public ProductCategoryService(IProductCategoryRepository repository, IRoleService roleService, IUser user, IUnitOfWork unitOfWorkAsync)
         {
             _repository = repository;
             _roleService = roleService;
@@ -93,7 +94,7 @@ namespace STM.Application.Services
             if (result.IsError) return result.Errors;
 
             if (result.Value is null)
-                return Error.NotFound("Không tìm thấy danh mục".ToUserError());
+                return Error.NotFound(description:"Không tìm thấy danh mục".ToUserError());
 
             var buttonShow = new Dictionary<string, bool>
         {
@@ -146,6 +147,16 @@ namespace STM.Application.Services
 
         public async Task<ErrorOr<Success>> Create(CreateProductCategoryRequest request)
         {
+            if (request.Level == 1)
+            {
+                var existing = await _repository.GetAll(1, 1, request.Name, 1, null);
+                if (!existing.IsError && existing.Value.Any(x =>
+                    string.Equals(x.Name, request.Name, StringComparison.OrdinalIgnoreCase)))
+                {
+                    return Error.Conflict("Danh mục đã tồn tại".ToUserError());
+                }
+            }
+
             var category = new ProductCategory
             {
                 Id = Guid.CreateVersion7(),
@@ -178,16 +189,21 @@ namespace STM.Application.Services
             return Result.Success;
         }
 
-        public async Task<ErrorOr<string>> Delete(Guid id)
+        public async Task<ErrorOr<string>> DeleteMany(List<Guid> ids)
         {
-            var result = await _unitOfWork.ProductCategories.GetById(id);
-            if (result.IsError) return result.Errors;
-            ProductCategory? category = result.Value;
-            if (category == null || category.IsDeleted)
-                return Error.NotFound("Không tìm thấy danh mục".ToUserError());
-           category.IsDeleted = true;
-            category.LastUpdatedBy = _user.Id;
-            return await _unitOfWork.ProductCategories.Upsert(category);
+            foreach (var id in ids)
+            {
+                var result = await _unitOfWork.ProductCategories.GetById(id);
+                if (result.IsError) return result.Errors;
+                ProductCategory? category = result.Value;
+                if (category == null || category.IsDeleted)
+                    return Error.NotFound(description:$"Không tìm thấy danh mục {id}".ToUserError());
+
+                category.IsDeleted = true;
+                category.LastUpdatedBy = _user.Id;
+                await _unitOfWork.ProductCategories.Upsert(category);
+            }
+            return "";
         }
 
         public Task<ErrorOr<List<LookupVm>>> GetCombobox()

@@ -14,4 +14,7 @@ public static class Category
     public const int Notification = 16;
     public const int Cart = 17;
     public const int Order = 18;
+    public const int Voucher = 23;
+    public const int Brand = 21;
+    public const int Shop = 19;
 }

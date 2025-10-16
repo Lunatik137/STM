@@ -16,3 +16,8 @@ public sealed record ProductVm(
     string Thumbnail,
     ProductStatus Status,
     List<FileMetadataVm> Images);
+
+public sealed record RelatedItemRequest(
+    Guid ProductId,
+    int p
+    );

@@ -8,8 +8,12 @@
   </PropertyGroup>
 
   <ItemGroup>
+<<<<<<< HEAD
      <PackageReference Include="AutoMapper" Version="12.0.1" />
     <PackageReference Include="AutoMapper.Extensions.Microsoft.DependencyInjection" Version="12.0.1" />
+=======
+    <PackageReference Include="BSSA.Common.Data" Version="1.0.10" />
+>>>>>>> eaac6017a6f48bcd512b824311f22a20824d1202
     <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" Version="9.0.9" />
     <PackageReference Include="payOS" Version="1.0.9" />
   </ItemGroup>

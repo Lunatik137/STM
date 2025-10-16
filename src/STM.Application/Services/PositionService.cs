@@ -86,7 +86,7 @@ public class PositionService : IPositionService
             return result.Errors;
 
         if (result.Value is null)
-            return Error.NotFound("Không tìm thấy vị trí".ToUserError());
+            return Error.NotFound(description:"Không tìm thấy vị trí".ToUserError());
 
         var buttonShow = new Dictionary<string, bool>
         {

@@ -36,6 +36,33 @@ public class OrderRepository(DBMA dbm) : BaseRepository(dbm), IOrderRepository
     //    });
     //}
 
+    public Task<ErrorOr<OrderCoreInfo?>> GetCoreInfoAsync(Guid orderId)
+        => DBMA.GetOneAsync<OrderCoreInfo>("usp_Order_GetCoreInfo", new { Id = orderId });
+    public Task<ErrorOr<List<Order>>> GetAllAsync(
+        int pageNumber,
+        int pageSize,
+        string? searchText = null,
+        Guid? customerId = null,
+        Guid? shopId = null,
+        int? orderStatusId = null,
+        string? paymentStatus = null,
+        DateTime? fromDate = null,
+        DateTime? toDate = null)
+    {
+        return DBMA.GetListAsync<Order>("usp_Order_GetAll", new
+        {
+            _PageNumber = pageNumber,
+            _PageSize = pageSize,
+            _SearchText = searchText,
+            _CustomerId  = customerId?.ToString(),
+            _ShopId = shopId?.ToString(),
+            _OrderStatusId = orderStatusId,
+            _PaymentStatus = paymentStatus,
+            _FromDate = fromDate,
+            _ToDate = toDate
+        });
+    }
+
     public Task<ErrorOr<int>> CountAllOrderAsync(
         string? searchText = null,
         Guid? customerId = null,

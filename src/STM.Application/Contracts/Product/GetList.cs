@@ -53,6 +53,7 @@ namespace STM.Application.Contracts.Product
         string Sku,
         Guid? CategoryId,
         string Thumbnail,
+        int SalesCount,
         ProductStatus Status,
         Dictionary<string, bool> ButtonShow
         );
@@ -69,6 +70,8 @@ namespace STM.Application.Contracts.Product
         int SalesCount,
         double Rating,
         int NumberComment,
+        bool IsFavorite,
+        int NumberLike,
         ProductStatus Status,
         ShopDetailVm Shop,
         IEnumerable<string> Images,
@@ -85,6 +88,7 @@ namespace STM.Application.Contracts.Product
         string Sku,
         Guid? CategoryId,
         string Thumbnail,
+        int salesCount,
         ProductStatus Status
         );
 }

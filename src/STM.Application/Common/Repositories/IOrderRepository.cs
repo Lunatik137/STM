@@ -47,8 +47,16 @@ public interface IOrderRepository
     //Task<ErrorOr<Success>> UpdateStatusAsync(Guid orderId, int newStatusId);
     //Task<ErrorOr<Success>> UpdatePaymentStatusAsync(Guid orderId, string newStatus);
     //Task<ErrorOr<Success>> CancelAsync(Guid orderId, string cancelReason);
-
+    public Task<ErrorOr<OrderCoreInfo?>> GetCoreInfoAsync(Guid orderId);
     //// Order items
     //Task<ErrorOr<List<OrderItem>>> GetOrderItemsAsync(Guid orderId);
     //Task<ErrorOr<Success>> AddOrderItemsAsync(List<OrderItem> items);
+}
+public sealed class OrderCoreInfo
+{
+    public string ShopId { get; set; } = default!;
+    public string CustomerId { get; set; } = default!;
+    public decimal MerchandiseSubtotal { get; set; }
+    public decimal ShippingFee { get; set; }
+    public decimal TotalAmount { get; set; }
 }

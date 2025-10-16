@@ -27,8 +27,23 @@ public class FileManager : IFileManager
         await _seaweedClient.UploadAsync(
             stream,
             fileName: $"{Guid.CreateVersion7()}{Path.GetExtension(fileName)}",
-            uploadUrl: $"{assign.PublicUrl}/{assign.Fid}",
+            uploadUrl: $"{assign.Url}/{assign.Fid}",
             cancellationToken);
+
+        var fileMetadataList = new FileMetadata[1];
+        fileMetadataList[0] = new FileMetadata
+        {
+            LinkedEntityId = Guid.CreateVersion7(),
+            OriginalFileName = fileName,
+            StoredFileName = null,
+            MimeType = null,
+            Url = $"{assign.PublicUrl}/{assign.Fid}",
+            FileSize = 0
+        };
+
+        var msg = _fileRepository.AddRange(fileMetadataList);
+        if (msg.Length > 0) throw new Exception(msg);
+
         return $"{assign.PublicUrl}/{assign.Fid}";
     }
 
@@ -61,7 +76,7 @@ public class FileManager : IFileManager
             uploadTasks[i] = _seaweedClient.UploadAsync(
                 files[i].Stream,
                 fileName: fileMetadataList[i].StoredFileName,
-                uploadUrl: $"{assign.PublicUrl}/{fId}",
+                uploadUrl: $"{assign.Url}/{fId}",
                 cancellationToken);
         }
 
