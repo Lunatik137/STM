@@ -2397,6 +2397,80 @@
         ]
       }
     },
+    "/api/payment/zalopay/create": {
+      "post": {
+        "tags": [
+          "Payment"
+        ],
+        "summary": "Tạo đơn thanh toán ZaloPay (test)",
+        "operationId": "Payment_CreatePayment",
+        "parameters": [
+          {
+            "name": "amount",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "x-position": 1
+          },
+          {
+            "name": "description",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "Thanh toán đơn hàng"
+            },
+            "x-position": 2
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/payment/zalopay/callback": {
+      "post": {
+        "tags": [
+          "Payment"
+        ],
+        "summary": "Callback từ ZaloPay (sau khi người dùng thanh toán xong)",
+        "operationId": "Payment_Callback",
+        "requestBody": {
+          "x-name": "body",
+          "content": {
+            "application/json": {
+              "schema": {}
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/positions/getList": {
       "get": {
         "tags": [

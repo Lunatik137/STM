@@ -17,12 +17,6 @@ namespace STM.Application.Contracts.Order
 
     // Payment
     int PaymentMethodId,
-
-    // Shipping
-    string? ShippingCarrier,
-    string? ShippingServiceName,
-    decimal ShippingFee,
-
     // Items
     List<CreateOrderItemRequest> Items,
 

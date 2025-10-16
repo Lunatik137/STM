@@ -18,7 +18,6 @@ public interface IOrderService
     Task<ErrorOr<(BuyerOrderDetailVm, Dictionary<string, bool> ButtonShow)>> GetBuyerOrderDetailAsync(GetOrderDetailRequest request);
     Task<ErrorOr<(SellerOrderDetailVm, Dictionary<string, bool> ButtonShow)>> GetSellerOrderDetailAsync(GetOrderDetailRequest request);
     Task<ErrorOr<(OrderDetailVm, Dictionary<string, bool> ButtonShow)>> GetAdminOrderDetailAsync(GetOrderDetailRequest request);
-
     //Task<ErrorOr<Guid>> CreateAsync(CreateOrderRequest request);
     //Task<ErrorOr<Success>> UpdateStatusAsync(UpdateOrderStatusRequest request);
     //Task<ErrorOr<Success>> UpdatePaymentStatusAsync(UpdatePaymentStatusRequest request);
@@ -28,7 +27,6 @@ public interface IOrderService
 public class OrderService : IOrderService
 {
     private readonly IOrderRepository _orderRepository;
-    private readonly IProductRepository _productRepository;
     private readonly IRoleService _roleService;
     private readonly IShopRepository _shopRepository;
     private readonly IUser _user;
@@ -36,14 +34,12 @@ public class OrderService : IOrderService
 
     public OrderService(
         IOrderRepository orderRepository,
-        IProductRepository productRepository,
         IRoleService roleService,
         IShopRepository shopRepository,
         IUser user,
         IMapper mapper)
     {
         _orderRepository = orderRepository;
-        _productRepository = productRepository;
         _roleService = roleService;
         _shopRepository = shopRepository;
         _user = user;
@@ -88,9 +84,8 @@ public class OrderService : IOrderService
         if (result.IsError)
             return result.Errors;
 
-        var (orders, items) = result.Value; // Đã có cả Orders & OrderItems
+        var (orders, items) = result.Value; 
 
-        // 🔹 (Không cần foreach gán items nữa — repo đã gán sẵn)
         // 🔹 Tính tổng số record để phân trang
         var countResult = await _orderRepository.CountAllOrderAsync(
             request.SearchText,
@@ -104,6 +99,8 @@ public class OrderService : IOrderService
         if (countResult.IsError)
             return countResult.Errors;
 
+
+       
         // 🔹 Áp dụng mapping sang VM (Customer hoặc Seller)
         var mapped = mapper(orders);
 
@@ -255,7 +252,7 @@ public class OrderService : IOrderService
     //        ShopId = request.ShopId,
     //        CustomerId = request.CustomerId,
     //        BuyerNote = request.BuyerNote,
-    //        AddressId = request.AddressId,
+    //        DeliveryAddressId = request.AddressId,
     //        PaymentMethodId = request.PaymentMethodId,
     //        PaymentStatus = "UNPAID",
     //        OrderStatusId = pendingPaymentStatusId,

@@ -19,7 +19,7 @@ namespace STM.Application.Common.Mappings
             CreateMap<Order, OrderSellerVm>()     
                 .ForMember(dest => dest.ItemCount, opt => opt.MapFrom(src => src.OrderItems.Count))    
                 .ForMember(dest => dest.Items, opt => opt.MapFrom(src => src.OrderItems));
-
+           
 
             CreateMap<OrderItem, OrderItemCustomerVm>();
 

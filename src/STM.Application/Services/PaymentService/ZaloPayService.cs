@@ -1,0 +1,110 @@
+using Microsoft.Extensions.Options;
+using Newtonsoft.Json;
+using STM.Application.Common.Repositories;
+using STM.Application.Contracts.Payment;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace STM.Application.Services.PaymentService
+{
+    public interface IZaloPayService
+    {
+        Task<(bool isSuccess, string messageOrUrl)> CreatePaymentAsync(long amount, string description);
+        Task<(int returnCode, string returnMessage)> CallbackPaymentAsync(string data, string mac);
+    }
+
+    public class ZaloPayService : IZaloPayService
+    {
+        private readonly ConfigZaloPay _config;
+        private readonly HttpClient _httpClient;
+        private readonly IOrderRepository _orderRepository;
+        public ZaloPayService(IOptions<ConfigZaloPay> options, IOrderRepository orderRepository)
+        {
+            _config = options.Value;
+            _httpClient = new HttpClient();
+            _orderRepository = orderRepository;
+        }
+
+        public async Task<(bool isSuccess, string messageOrUrl)> CreatePaymentAsync(long amount, string description)
+        {
+            try
+            {
+                // 1️⃣ Tạo dữ liệu request
+                string appTransId = $"{DateTime.Now:yyMMdd}_{new Random().Next(100000, 999999)}";
+                long appTime = DateTimeOffset.Now.ToUnixTimeMilliseconds();
+                var request = new CreateZaloPayRequest
+                {
+                    AppId = int.Parse(_config.AppId),
+                    AppUser = _config.AppUser,
+                    AppTime = appTime,
+                    Amount = amount,
+                    AppTransId = appTransId,
+                    Description = description,
+                    BankCode = "zalopayapp",
+                    CallbackUrl = $"{_config.RedirectUrl}/api/payment/zalopay/callback",
+                    EmbedData = "{}",
+                    Item = "[]"
+                };
+
+                // 2️⃣ Tạo chữ ký
+                request.MakeSignature(_config.Key1);
+
+                // 3️⃣ Gửi request đến API ZaloPay
+                var content = new FormUrlEncodedContent(request.GetContent());
+                var response = await _httpClient.PostAsync(_config.PaymentUrl, content);
+                var responseContent = await response.Content.ReadAsStringAsync();
+
+                if (!response.IsSuccessStatusCode)
+                    return (false, $"Lỗi HTTP: {response.StatusCode}");
+
+                var zaloResponse = JsonConvert.DeserializeObject<CreateZaloPayResponse>(responseContent);
+
+                if (zaloResponse != null && zaloResponse.ReturnCode == 1)
+                    return (true, zaloResponse.OrderUrl);
+
+                return (false, zaloResponse?.ReturnMessage ?? "Không rõ lỗi từ ZaloPay");
+            }
+            catch (Exception ex)
+            {
+                return (false, $"Exception: {ex.Message}");
+            }
+        }
+
+        public async Task<(int returnCode, string returnMessage)> CallbackPaymentAsync(string data, string mac)
+        {
+            try
+            {
+                // 1️⃣ Kiểm tra MAC
+                using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(_config.key2));
+                string calculatedMac = BitConverter
+                    .ToString(hmac.ComputeHash(Encoding.UTF8.GetBytes(data)))
+                    .Replace("-", "").ToLower();
+
+                if (mac != calculatedMac)
+                    return (-1, "mac not equal");
+
+                // 2️⃣ Parse dữ liệu callback
+                var callbackData = JsonConvert.DeserializeObject<ZaloPayCallbackData>(data);
+                if (callbackData == null)
+                    return (0, "invalid data");
+
+                // 3️⃣ Cập nhật đơn hàng (demo)
+                Console.WriteLine($"✅ Đơn hàng {callbackData.AppTransId} đã thanh toán thành công (Số tiền: {callbackData.Amount}).");
+
+                // 👉 TODO: Gọi repository để update order status (Paid)
+                // await _orderRepository.MarkAsPaidAsync(callbackData.AppTransId);
+
+                return (1, "OK");
+            }
+            catch (Exception ex)
+            {
+                return (0, $"Exception: {ex.Message}");
+            }
+        }
+    }
+
+}

@@ -13,6 +13,7 @@
     <PackageReference Include="BSSA.Common.Data" Version="1.0.7" />
     <PackageReference Include="Microsoft.AspNetCore.Session" Version="2.3.0" />
     <PackageReference Include="MiniSqlParser" Version="1.0.8" />
+    <PackageReference Include="payOS" Version="1.0.9" />
   </ItemGroup>
 
 </Project>

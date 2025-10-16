@@ -9,7 +9,7 @@ using STM.Application.Services;
 namespace STM.Api.Controllers;
 [ApiController]
 [Route("api")]
-[Authorize(Policy = Policies.EndpointAccess)]
+[Authorize]
 public class OrderController : ControllerBase
 {
     private readonly IOrderService _orderService;

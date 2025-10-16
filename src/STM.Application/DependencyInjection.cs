@@ -1,6 +1,7 @@
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using STM.Application.Services;
+using STM.Application.Services.PaymentService;
 using System.Reflection;
 
 namespace STM.Application;
@@ -29,7 +30,7 @@ public static class DependencyInjection
         services.AddScoped<IOrderService, OrderService>();
         services.AddScoped<ICartService, CartService>();
         services.AddScoped<IShopService, ShopService>();
-
+        services.AddScoped<IZaloPayService, ZaloPayService>();
         return services;
     }
 }
