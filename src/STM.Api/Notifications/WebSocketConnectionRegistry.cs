@@ -8,7 +8,7 @@ namespace STM.Api.Notifications;
 
 public interface IWebSocketConnectionRegistry
 {
-    Task AddAsync(string id, WebSocket socket, string userId, string? role);
+    Task AddAsync(string id, WebSocket socket, string userId, IEnumerable<string> roles);
     Task RemoveAsync(string id);
     Task BroadcastAllAsync(object payload, CancellationToken ct = default);
     Task BroadcastRoleAsync(string role, object payload, CancellationToken ct = default);
@@ -27,15 +27,19 @@ public sealed class WebSocketConnectionRegistry : IWebSocketConnectionRegistry
         DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
     };
 
-    public Task AddAsync(string id, WebSocket socket, string userId, string? role)
+    public Task AddAsync(string id, WebSocket socket, string userId, IEnumerable<string> roles)
     {
         _sockets[id] = socket;
 
         if (!string.IsNullOrWhiteSpace(userId))
             _byUser.GetOrAdd(userId, _ => new())[id] = 1;
 
-        if (!string.IsNullOrWhiteSpace(role))
-            _byRole.GetOrAdd(role.ToLowerInvariant(), _ => new())[id] = 1;
+        foreach (var r in roles ?? Enumerable.Empty<string>())
+        {
+            if (string.IsNullOrWhiteSpace(r)) continue;
+            var key = r.ToLowerInvariant();
+            _byRole.GetOrAdd(key, _ => new())[id] = 1;
+        }
 
         return Task.CompletedTask;
     }

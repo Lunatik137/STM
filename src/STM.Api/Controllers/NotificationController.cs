@@ -63,28 +63,28 @@ public class NotificationController : ControllerBase
         var req = new CreateAndBroadcastRequest(
             Title: form.Title,
             Message: form.Message,
-            ImageUrl: null,             
+            ImageUrl: null,
             LinkUrl: form.LinkUrl,
             TypeId: form.TypeId,
-            Priority: form.Priority
+            Priority: form.Priority,
+            UserId: string.IsNullOrWhiteSpace(form.UserId) ? null : form.UserId  
         );
 
         var res = await _svc.CreateForBroadcastToCustomersAsync(req, stream, fileName, ct);
-
         return await res.MatchAsync(
             async payload =>
             {
-                await _pusher.PushRoleAsync("Customer", payload, ct);
+                if (!string.IsNullOrWhiteSpace(form.UserId))
+                    await _pusher.PushUserAsync(form.UserId!, payload, ct);  
+                else
+                    await _pusher.PushRoleAsync("Customer", payload, ct);    
 
-                return new
-                {
-                    message = "Đã tạo & gửi thông báo tới toàn bộ khách hàng",
-                    payload
-                }.ToResultOk();
+                return new { message = "Đã tạo & gửi thông báo", payload }.ToResultOk();
             },
             errors => Task.FromResult(errors.ToResultError())
         );
     }
+
 
 
     /// <summary>
@@ -92,12 +92,10 @@ public class NotificationController : ControllerBase
     /// </summary>
     [HttpGet("inbox")]
     [Authorize(Policy = Policies.EndpointAccess)]
-    public async Task<Result> Inbox([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10)
+    public async Task<Result> Inbox([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10, [FromQuery] int? typeId = null)
     {
-        var res = await _svc.GetInboxAsync(new GetInboxRequest(pageNumber, pageSize));
-        return res.Match(
-            v => new { total = v.total, items = v.items }.ToResultOk(),
-            e => e.ToResultError());
+        var res = await _svc.GetInboxAsync(new GetInboxRequest(pageNumber, pageSize, typeId));
+        return res.Match(v => new { total = v.total, items = v.items }.ToResultOk(), e => e.ToResultError());
     }
 
     /// <summary>
@@ -121,4 +119,71 @@ public class NotificationController : ControllerBase
         var res = await _svc.MarkReadAsync(notificationUserId);
         return res.Match(_ => Result.ResultOk, e => e.ToResultError());
     }
+
+    /// <summary>
+    /// Cập nhật thông báo (chỉ Admin)
+    /// </summary>
+    [HttpPut("update")]
+    [Authorize(Policy = Policies.EndpointAccess)]
+    [RequestSizeLimit(20_000_000)]
+    public async Task<Result> UpdateWithImageAsync([FromForm] UpdateNotificationForm form, CancellationToken ct)
+    {
+        Stream? stream = null; string? fileName = null;
+
+        if (form.Image is not null && form.Image.Length > 0)
+        {
+            stream = form.Image.OpenReadStream();
+            fileName = form.Image.FileName;
+        }
+
+        var req = new UpdateNotificationRequest(
+            form.Title,
+            form.Message,
+            ImageUrl:null,      
+            form.LinkUrl,
+            form.TypeId,
+            form.Priority
+        );
+
+        var res = await _svc.UpdateAsync(form.Id, req, stream, fileName, ct);
+        return res.Match(
+            _ => "Cập nhật thông báo thành công".ToResultOk(),
+            e => e.ToResultError());
+    }
+
+    /// <summary>
+    /// Xóa thông báo (chỉ Admin)
+    /// </summary>
+    [HttpDelete("delete")]
+    [Authorize(Policy = Policies.EndpointAccess)]
+    public async Task<Result> Delete(Guid id)
+    {
+        var res = await _svc.DeleteAsync(id);
+        return res.Match(
+            _ => "Xóa thông báo thành công".ToResultOk(),
+            e => e.ToResultError());
+    }
+
+    /// <summary>
+    /// Lấy danh sách thông báo đã gửi bởi Admin (chỉ Admin)
+    /// </summary>
+    [HttpGet("sent")]
+    [Authorize(Policy = Policies.EndpointAccess)]
+    public async Task<Result> Sent(
+    [FromQuery] DateTime? from = null,
+    [FromQuery] DateTime? to = null,
+    [FromQuery] int? typeId = null,
+    [FromQuery] string? search = null,
+    [FromQuery] int pageNumber = 1,
+    [FromQuery] int pageSize = 10)
+    {
+        var res = await _svc.GetSentByAdminAsync(new GetSentByAdminRequest(
+            From: from, To: to, TypeId: typeId, Search: search,
+            PageNumber: pageNumber, PageSize: pageSize));
+
+        return res.Match(
+            v => new { total = v.total, items = v.items }.ToResultOk(),
+            e => e.ToResultError());
+    }
+
 }

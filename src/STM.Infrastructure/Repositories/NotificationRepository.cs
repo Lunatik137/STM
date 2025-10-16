@@ -1,6 +1,7 @@
 using BSSA.Common.Data;
 using ErrorOr;
 using STM.Application.Common.Repositories;
+using STM.Application.Contracts.Notification;
 using STM.Domain.Entities;
 using System;
 using System.Collections.Generic;
@@ -33,9 +34,9 @@ namespace STM.Infrastructure.Repositories
                 CustomerRoleId = customerRoleId
             });
 
-        public Task<ErrorOr<List<NotificationVm>>> GetInboxAsync(string userId, int page, int size)
-            => DBMA.GetListAsync<NotificationVm>("usp_Notification_GetInbox",
-                new { UserId = userId, PageNumber = page, PageSize = size });
+        public Task<ErrorOr<List<NotificationVm>>> GetInboxAsync(string userId, int page, int size, int? typeId)
+  => DBMA.GetListAsync<NotificationVm>("usp_Notification_GetInbox",
+      new { UserId = userId, PageNumber = page, PageSize = size, TypeId = typeId });
 
         public Task<ErrorOr<int>> GetUnreadCountAsync(string userId)
             => DBMA.ExecStoreScalarAsync<int>("usp_Notification_CountUnread", new { UserId = userId });
@@ -52,5 +53,63 @@ namespace STM.Infrastructure.Repositories
 
             return res.IsError ? new List<string>() : res.Value.ToList();
         }
+
+        public Task BroadcastToUserAsync(Guid notificationId, string userId)
+            => DBMA.ExecStoreAsync("usp_Notification_BroadcastToUser",
+            new { NotificationId = notificationId, UserId = userId });
+
+        public Task UpdateAsync(Notification n)
+            => DBMA.ExecStoreAsync("usp_Notification_Update", new
+                {
+                    Id = n.Id,
+                    n.Title,
+                    n.Message,
+                    n.ImageUrl,
+                    n.LinkUrl,
+                    n.TypeId,
+                    n.Priority,
+                    n.LastUpdatedBy
+            });
+
+        public Task DeleteAsync(Guid id, string lastUpdatedBy)
+          => DBMA.ExecStoreAsync("usp_Notification_Delete", new { Id = id, LastUpdatedBy = lastUpdatedBy});
+
+        public Task<ErrorOr<List<AdminSentNotificationVm>>> GetSentByAdminAsync(
+    string createdBy, DateTime? from, DateTime? to, int? typeId, string? search,
+    int pageNumber, int pageSize)
+    => DBMA.GetListAsync<AdminSentNotificationVm>(
+        "usp_Notification_GetSentByAdmin",
+        new
+        {
+            CreatedBy = createdBy,
+            From = from,
+            To = to,
+            TypeId = typeId,
+            Search = search,
+            PageNumber = pageNumber,
+            PageSize = pageSize
+        });
+
+        public Task<ErrorOr<int>> CountSentByAdminAsync(
+            string createdBy, DateTime? from, DateTime? to, int? typeId, string? search)
+            => DBMA.ExecStoreScalarAsync<int>(
+                "usp_Notification_CountSentByAdmin",
+                new
+                {
+                    CreatedBy = createdBy,
+                    From = from,
+                    To = to,
+                    TypeId = typeId,
+                    Search = search
+                });
+
+        public Task<ErrorOr<List<Notification>>> GetDueScheduledAsync(DateTime nowUtc)
+    => DBMA.GetListAsync<Notification>("usp_Notification_GetDueScheduled", new { Now = nowUtc });
+
+        public Task<ErrorOr<Success>> MarkSentAsync(Guid id)
+            => DBMA.ExecStoreAsync("usp_Notification_MarkSent", new { Id = id })
+                   .ContinueWith<ErrorOr<Success>>(_ => Result.Success);
+
+
     }
 }
