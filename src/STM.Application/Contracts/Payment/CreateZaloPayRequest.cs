@@ -88,4 +88,11 @@ namespace STM.Application.Contracts.Payment
         public string Key1 { get; set; } = string.Empty;
         public string key2 { get; set; } = string.Empty;
     }
+
+
+    public class CreatePaymentRequest
+    {
+        public long Amount { get; set; }
+        public string Description { get; set; } = "Thanh toán đơn hàng";
+    }
 }

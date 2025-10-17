@@ -2703,26 +2703,18 @@
         ],
         "summary": "Tạo đơn thanh toán ZaloPay (test)",
         "operationId": "Payment_CreatePayment",
-        "parameters": [
-          {
-            "name": "amount",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int64"
-            },
-            "x-position": 1
+        "requestBody": {
+          "x-name": "request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePaymentRequest"
+              }
+            }
           },
-          {
-            "name": "description",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "default": "Thanh toán đơn hàng"
-            },
-            "x-position": 2
-          }
-        ],
+          "required": true,
+          "x-position": 1
+        },
         "responses": {
           "200": {
             "description": "",
@@ -5831,6 +5823,19 @@
           "quantity": {
             "type": "integer",
             "format": "int32"
+          }
+        }
+      },
+      "CreatePaymentRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "description": {
+            "type": "string"
           }
         }
       },
