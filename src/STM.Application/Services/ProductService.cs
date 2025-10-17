@@ -572,6 +572,9 @@ public class ProductService : IProductService
 
     // thêm kiểm tra chủ shop có quyền được sửa xóa bình luận
     // và chủ nhân của bình luận có quyền sửa xóa bình luận của mình
+    // sửa theo sitemap admin có quyền sửa xóa thôi và người đăng nữa
+
+
     public async Task<ErrorOr<ProductCommentVM>> GetAllCommentOfProduct(Guid productId, int p, int pageSize, int? ratingstar, int? commentType)
     {
         DateTime date = DateTime.UtcNow;
