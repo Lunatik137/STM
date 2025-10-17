@@ -3483,7 +3483,7 @@
         ]
       }
     },
-    "/update": {
+    "/api/ProductComment/update": {
       "put": {
         "tags": [
           "ProductComment"
@@ -3520,7 +3520,7 @@
         ]
       }
     },
-    "/delete": {
+    "/api/ProductComment/delete": {
       "delete": {
         "tags": [
           "ProductComment"
