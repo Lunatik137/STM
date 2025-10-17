@@ -24,9 +24,9 @@ public class PaymentController :ControllerBase
     /// Tạo đơn thanh toán ZaloPay (test)
     /// </summary>
     [HttpPost("zalopay/create")]
-    public async Task<IActionResult> CreatePayment([FromQuery] long amount, [FromQuery] string description = "Thanh toán đơn hàng")
+    public async Task<IActionResult> CreatePayment([FromBody] CreatePaymentRequest request)
     {
-        var result = await _zaloPayService.CreatePaymentAsync(amount, description);
+        var result = await _zaloPayService.CreatePaymentAsync(request.Amount, request.Description);
         if (result.isSuccess)
         {
             return Ok(new
