@@ -24,7 +24,7 @@ namespace STM.Infrastructure.Repositories
         }
 
         public async Task<ErrorOr<string>> Delete(UserLike userLike)
-        {
+        {   
             var rs = await dbm.BulkDeleteAsync(
                   new[]
                   {
@@ -32,7 +32,7 @@ namespace STM.Infrastructure.Repositories
                   }.ToDataTable(),
                   "user_like",
                   new List<string> { "UserID", "LinkedEntityID" }
-              );
+             );
 
 
             //var result = await dbm.ExecStoreAsync("usp_UserLike_Delete", new

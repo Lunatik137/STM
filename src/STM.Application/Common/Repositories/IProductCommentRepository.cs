@@ -6,6 +6,7 @@ namespace STM.Application.Common.Repositories
 {
     public interface IProductCommentRepository : IRepository<ProductComment, Guid>
     {
+        Task<ErrorOr<string>> Delete(ProductComment[] comment);
         Task<ErrorOr<ProductComment>> GetOneById(string v);
         Task<ErrorOr<string>> Upsert(ProductComment newComment);
 
