@@ -94,17 +94,17 @@ public class OrderController : ControllerBase
             errors => errors.ToResultError());
     }
 
-    ///// <summary>
-    ///// Tạo đơn hàng mới
-    ///// </summary>
-    //[HttpPost("create")]
-    //public async Task<Result> CreateAsync([FromBody] CreateOrderRequest request)
-    //{
-    //    var result = await _orderService.CreateAsync(request);
-    //    return result.Match(
-    //        orderId => new { OrderId = orderId }.ToResultOk(),
-    //        errors => errors.ToResultError());
-    //}
+    /// <summary>
+    /// Tạo đơn hàng mới
+    /// </summary>
+    [HttpPost("create")]
+    public async Task<Result> CreateAsync([FromBody] CreateOrderRequest request)
+    {
+        var result = await _orderService.CreateAsync(request);
+        return result.Match(
+            orderId => new { OrderId = orderId }.ToResultOk(),
+            errors => errors.ToResultError());
+    }
 
     ///// <summary>
     ///// Cập nhật trạng thái đơn hàng

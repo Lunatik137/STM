@@ -1,5 +1,7 @@
 using AutoMapper;
+using Azure.Core;
 using ErrorOr;
+using Microsoft.AspNetCore.Http.HttpResults;
 using MiniSqlParser;
 using STM.Application.Common.Contracts;
 using STM.Application.Common.Extensions;
@@ -7,6 +9,7 @@ using STM.Application.Common.Interfaces;
 using STM.Application.Common.Repositories;
 using STM.Application.Contracts.Order;
 using STM.Domain.Constant;
+using STM.Domain.Entities;
 
 
 namespace STM.Application.Services;
@@ -18,7 +21,7 @@ public interface IOrderService
     Task<ErrorOr<(BuyerOrderDetailVm, Dictionary<string, bool> ButtonShow)>> GetBuyerOrderDetailAsync(GetOrderDetailRequest request);
     Task<ErrorOr<(SellerOrderDetailVm, Dictionary<string, bool> ButtonShow)>> GetSellerOrderDetailAsync(GetOrderDetailRequest request);
     Task<ErrorOr<(OrderDetailVm, Dictionary<string, bool> ButtonShow)>> GetAdminOrderDetailAsync(GetOrderDetailRequest request);
-    //Task<ErrorOr<Guid>> CreateAsync(CreateOrderRequest request);
+    Task<ErrorOr<Guid>> CreateAsync(CreateOrderRequest request);
     //Task<ErrorOr<Success>> UpdateStatusAsync(UpdateOrderStatusRequest request);
     //Task<ErrorOr<Success>> UpdatePaymentStatusAsync(UpdatePaymentStatusRequest request);
     //Task<ErrorOr<Success>> UpdateShippingInfoAsync(UpdateShippingInfoRequest request);
@@ -31,20 +34,25 @@ public class OrderService : IOrderService
     private readonly IShopRepository _shopRepository;
     private readonly IUser _user;
     private readonly IMapper _mapper;
+    private readonly IVoucherRepository _voucherRepository;
+    private readonly IProductRepository _productRepository;
 
     public OrderService(
         IOrderRepository orderRepository,
         IRoleService roleService,
         IShopRepository shopRepository,
         IUser user,
-        IMapper mapper)
+        IMapper mapper,
+        IVoucherRepository voucherRepository,
+        IProductRepository productRepository)
     {
         _orderRepository = orderRepository;
         _roleService = roleService;
         _shopRepository = shopRepository;
         _user = user;
         _mapper = mapper;
-
+        _voucherRepository = voucherRepository;
+        _productRepository = productRepository;
     }
 
     public async Task<ErrorOr<PaginatedListWithPermissions<OrderCustomerVm>>> GetAllBuyerOrdersAsync(GetAllOrderRequest request)
@@ -233,64 +241,128 @@ public class OrderService : IOrderService
             _ => false
         };
     }
-    //public async Task<ErrorOr<Guid>> CreateAsync(CreateOrderRequest request)
-    //{
-    //    // Generate order code
-    //    var orderCode = GenerateOrderCode();
 
-    //    // Calculate totals
-    //    var merchandiseSubtotal = request.Items.Sum(i => i.UnitPrice * i.Quantity - i.DiscountAmount);
-    //    var totalDiscount = request.VoucherDiscount + request.PlatformVoucherDiscount;
-    //    var totalAmount = merchandiseSubtotal + request.ShippingFee - totalDiscount;
+    public async Task<OrderFinancialInfo> CalculateFeesAsync(List<Voucher> listVoucherId, List<CreateOrderItemRequest> productlist )
+    {
+        var result = new OrderFinancialInfo();
+        decimal merchandiseSubtotal = 0;
 
-    //    const int pendingPaymentStatusId = 1;
 
-    //    var order = new Order
-    //    {
-    //        Id = Guid.CreateVersion7(),
-    //        OrderCode = orderCode,
-    //        ShopId = request.ShopId,
-    //        CustomerId = request.CustomerId,
-    //        BuyerNote = request.BuyerNote,
-    //        DeliveryAddressId = request.AddressId,
-    //        PaymentMethodId = request.PaymentMethodId,
-    //        PaymentStatus = "UNPAID",
-    //        OrderStatusId = pendingPaymentStatusId,
-    //        ShippingCarrier = request.ShippingCarrier,
-    //        ShippingServiceName = request.ShippingServiceName,
-    //        ShippingFee = request.ShippingFee,
-    //        ShippingSubtotal = request.ShippingFee,
-    //        MerchandiseSubtotal = merchandiseSubtotal,
-    //        VoucherDiscount = request.VoucherDiscount,
-    //        PlatformVoucherDiscount = request.PlatformVoucherDiscount,
-    //        TotalAmount = totalAmount,
-    //        OrderCreatedAt = DateTime.UtcNow,
-    //        PaymentDeadline = DateTime.UtcNow.AddDays(1),
-    //        CreatedBy = _user.Id
-    //    };
+        // Calculate totals
+        foreach (var item in productlist)
+        {
+            var productResult = await _productRepository.FindById(item.ProductId.ToString(), null);
+            merchandiseSubtotal += productResult.Value!.Price!.Value * item.Quantity;
 
-    //    var createResult = await _orderRepository.CreateAsync(order);
-    //    if (createResult.IsError)
-    //        return createResult.Errors;
+        }
 
-    //    // Create order items
-    //    var orderItems = request.Items.Select(i => new OrderItem
-    //    {
-    //        Id = Guid.CreateVersion7(),
-    //        OrderId = order.Id,
-    //        ProductId = i.ProductId,
-    //        UnitPrice = i.UnitPrice,
-    //        Quantity = i.Quantity,
-    //        TotalPrice = i.UnitPrice * i.Quantity - i.DiscountAmount,
-    //        DiscountAmount = i.DiscountAmount
-    //    }).ToList();
 
-    //    var itemsResult = await _orderRepository.AddOrderItemsAsync(orderItems);
-    //    if (itemsResult.IsError)
-    //        return itemsResult.Errors;
+        foreach (var item in listVoucherId)
+        {
+            if(item.VoucherType == "SHOP")
+            {
+                if (item.DiscountType == "PERCENT") result.VoucherDiscount += (merchandiseSubtotal * item.DiscountValue / 100);
+                else result.VoucherDiscount += item.DiscountValue;
+            }
+            else if(item.VoucherType == "SYSTEM")
+            {
+                if (item.DiscountType == "PERCENT") result.PlatformVoucherDiscount += (merchandiseSubtotal * item.DiscountValue / 100);
+                else result.PlatformVoucherDiscount += item.DiscountValue;
+            }
+        }
+        result.TaxAmount = Math.Round(merchandiseSubtotal * 0.015m, 2); // 1.5% thuế cho cá nhân
+        //result.TaxAmount = Math.Round(merchandiseSubtotal * 0.10m, 2); // 1.5% thuế cho cá nhân
 
-    //    return order.Id;
-    //}
+        result.PlatformFee = (merchandiseSubtotal - result.VoucherDiscount - result.PlatformVoucherDiscount) * (decimal)0.04;
+        result.SellerRevenue = merchandiseSubtotal - result.ShippingFeeByBuyer - result.VoucherDiscount - result.PlatformFee -result.TaxAmount;
+        result.MerchandiseSubtotal = merchandiseSubtotal;
+        return result;
+    }
+
+    public async Task<ErrorOr<Guid>> CreateAsync(CreateOrderRequest request)
+    {
+        // Generate order code
+        var orderCode = GenerateOrderCode();
+        var voucherList = new List<Voucher>();
+
+        foreach (var voucher in request.VoucherId)
+        {
+            var voucherResult = await _voucherRepository.GetById(voucher);
+            if (voucherResult.IsError)
+                return voucherResult.Errors;
+            if (voucherResult.Value is null)
+                return Error.NotFound(description: "Voucher không tồn tại".ToUserError());
+
+            voucherList.Add(voucherResult.Value);
+        }
+
+        var financialInfo = await CalculateFeesAsync(voucherList, request.OrderItems);
+        var totalAmount = financialInfo.MerchandiseSubtotal - financialInfo.VoucherDiscount - financialInfo.PlatformVoucherDiscount 
+             + financialInfo.ShippingFeeByBuyer + financialInfo.InsuranceFee;
+                        
+        var order = new
+        {
+            Id = Guid.CreateVersion7(),
+            OrderCode = orderCode,
+            ShopId = request.ShopId,
+            CustomerId = _user.Id,
+            BuyerNote = request.BuyerNote,
+            DeliveryAddressId = request.DeliveryAddressId,
+            PaymentMethodId = request.PaymentMethodId,
+            //CarrierId = request.CarrierId,
+            PaymentDeadline = DateTime.UtcNow.AddDays(1),
+            TotalAmount = totalAmount,
+            CreatedBy = _user.Id,
+            LastUpdatedBy = _user.Id,
+
+            // 🔹 order_financials
+            MerchandiseSubtotal = financialInfo.MerchandiseSubtotal,
+            VoucherDiscount = financialInfo.VoucherDiscount,
+            PlatformVoucherDiscount = financialInfo.PlatformVoucherDiscount,
+            ShippingFee = financialInfo.ShippingFee,
+            ShippingFeeByBuyer = financialInfo.ShippingFeeByBuyer,
+            InsuranceFee = financialInfo.InsuranceFee,
+            PlatformFee = financialInfo.PlatformFee,
+            TransactionFee = financialInfo.TransactionFee,
+            TaxAmount = financialInfo.TaxAmount,
+            SellerRevenue = financialInfo.SellerRevenue,
+            CodAmount = financialInfo.CodAmount,
+            CodReleased = financialInfo.CodReleased,
+
+            OrderItem = await Task.WhenAll(
+        request.OrderItems.Select(async oi =>
+        {
+            var product = await _productRepository.FindById(oi.ProductId.ToString(), null);
+            var price = product.Value!.Price!.Value;
+            var total = price * oi.Quantity;
+
+            return new OrderItem
+            {
+                Id = Guid.CreateVersion7(),
+                ProductId = oi.ProductId,
+                UnitPrice = price,
+                Quantity = oi.Quantity,
+                TotalPrice = total,
+                DiscountAmount = 0, // tạm thời = 0, sau có thể trừ nếu có voucher theo sản phẩm
+                CreatedAt = DateTime.UtcNow
+            };
+        })
+    ),
+
+            VoucherClaims = voucherList.Select(v => new
+            {
+                Id = Guid.CreateVersion7(),
+                VoucherId = v.Id,
+            }).ToList()
+
+        };
+
+        var createResult = await _orderRepository.CreateAsync(order);
+        if (createResult.IsError)
+            return createResult.Errors;
+
+        return order.Id;
+    }
 
     //public async Task<ErrorOr<Success>> UpdateStatusAsync(UpdateOrderStatusRequest request)
     //{

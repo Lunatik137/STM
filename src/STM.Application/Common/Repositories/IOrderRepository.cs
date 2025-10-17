@@ -42,7 +42,7 @@ public interface IOrderRepository
     Task<ErrorOr<(List<OrderDetailVm>, List<OrderItem>)>> GetByIdWithItemsAsync(Guid id);
     //Task<ErrorOr<OrderDetailVm?>> GetByIdAsync(Guid id);
     //Task<ErrorOr<Order?>> GetByOrderCodeAsync(string orderCode);
-    //Task<ErrorOr<Success>> CreateAsync(Order order);
+    Task<ErrorOr<Success>> CreateAsync(object order);
     //Task<ErrorOr<Success>> UpdateAsync(Order order);
     //Task<ErrorOr<Success>> UpdateStatusAsync(Guid orderId, int newStatusId);
     //Task<ErrorOr<Success>> UpdatePaymentStatusAsync(Guid orderId, string newStatus);

@@ -131,10 +131,25 @@ public class OrderRepository(DBMA dbm) : BaseRepository(dbm), IOrderRepository
     //{
     //    return DBMA.GetOneAsync<OrderRespone>("usp_Order_GetByOrderCode", new { OrderCode = orderCode });
     //}
+    public async Task<ErrorOr<Success>> CreateAsync(object order)
+    {
+        // Chuẩn bị dữ liệu JSON
+        var orderJson = System.Text.Json.JsonSerializer.Serialize(order, new System.Text.Json.JsonSerializerOptions
+        {
+            PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase,
+            WriteIndented = false
+        });
 
-    //public Task<ErrorOr<Success>> CreateAsync(Order order)
+        // Gọi stored procedure tổng
+        return await DBMA.ExecStoreAsync("usp_Order_CreateFull", new
+        {
+            _OrderJson = orderJson
+        });
+    }
+
+    //public Task<ErrorOr<Success>> CreateAsync(object order)
     //{
-    //    return DBMA.ExecStoreAsync("usp_Order_Create", new
+    //    return DBMA.ExecStoreAsync("usp_Order_CreateFull", new
     //    {
     //        _Id = order.Id.ToString(),
     //        _OrderCode = order.OrderCode,
