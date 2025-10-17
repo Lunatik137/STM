@@ -20,7 +20,7 @@ public sealed class Notification : AuditableEntity<Guid>
     public int Priority { get; set; }
     public DateTime? ScheduledAt { get; set; }
     public DateTime? SentAt { get; set; }
-    public Guid? TargetUserId { get; set; } 
+    public string? TargetUserId { get; set; } 
     public bool IsDeleted { get; set; }
 }
 

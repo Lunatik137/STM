@@ -14,7 +14,8 @@ public sealed record CreateAndBroadcastRequest(
     string? LinkUrl,
     int TypeId,
     int? Priority,
-    string? UserId 
+    string? UserId,            
+    DateTime? ScheduledAt     
 );
 
 public sealed record CreateAndBroadcastForm(
@@ -24,7 +25,8 @@ public sealed record CreateAndBroadcastForm(
     int TypeId,
     int Priority = 0,
     IFormFile? Image = null,
-    string? UserId = null     
+    string? UserId = null,
+    DateTime? ScheduledAt = null 
 );
 
 public sealed record GetInboxRequest(int PageNumber = 1, int PageSize = 10, int? TypeId = null);

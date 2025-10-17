@@ -51,9 +51,11 @@ public class NotificationController : ControllerBase
     [HttpPost("broadcast")]
     [Authorize(Policy = Policies.EndpointAccess)]
     [RequestSizeLimit(20_000_000)]
-    public async Task<Result> BroadcastWithImageAsync([FromForm] CreateAndBroadcastForm form, CancellationToken ct)
+    public async Task<Result> ScheduleWithImageAsync([FromForm] CreateAndBroadcastForm form, CancellationToken ct)
     {
         Stream? stream = null; string? fileName = null;
+        DateTime? scheduledAt = form.ScheduledAt is not null && form.ScheduledAt > DateTime.UtcNow
+            ? form.ScheduledAt : null;
         if (form.Image is not null && form.Image.Length > 0)
         {
             stream = form.Image.OpenReadStream();
@@ -67,24 +69,23 @@ public class NotificationController : ControllerBase
             LinkUrl: form.LinkUrl,
             TypeId: form.TypeId,
             Priority: form.Priority,
-            UserId: string.IsNullOrWhiteSpace(form.UserId) ? null : form.UserId  
+            UserId: string.IsNullOrWhiteSpace(form.UserId) ? null : form.UserId,
+            ScheduledAt: scheduledAt 
         );
 
         var res = await _svc.CreateForBroadcastToCustomersAsync(req, stream, fileName, ct);
         return await res.MatchAsync(
             async payload =>
             {
-                if (!string.IsNullOrWhiteSpace(form.UserId))
-                    await _pusher.PushUserAsync(form.UserId!, payload, ct);  
-                else
-                    await _pusher.PushRoleAsync("Customer", payload, ct);    
-
-                return new { message = "Đã tạo & gửi thông báo", payload }.ToResultOk();
+                return new
+                {
+                    message = scheduledAt is null ? "Đã gửi ngay" : $"Đã lên lịch gửi lúc {scheduledAt:O}",
+                    payload
+                }.ToResultOk();
             },
-            errors => Task.FromResult(errors.ToResultError())
+            e => Task.FromResult(e.ToResultError())
         );
     }
-
 
 
     /// <summary>

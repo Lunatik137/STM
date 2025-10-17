@@ -11,6 +11,7 @@ namespace STM.Application.Common.Repositories
 {
     public interface INotificationRepository
     {
+        Task<ErrorOr<Notification?>> GetByIdAsync(Guid id);
         Task<ErrorOr<List<AdminSentNotificationVm>>> GetSentByAdminAsync(
             string createdBy, DateTime? from, DateTime? to, int? typeId, string? search,
             int pageNumber, int pageSize);
@@ -25,7 +26,7 @@ namespace STM.Application.Common.Repositories
         Task<ErrorOr<int>> GetUnreadCountAsync(string userId);
         Task MarkReadAsync(Guid notificationUserId, string userId);
 
-        Task<ErrorOr<Success>> MarkSentAsync(Guid id);
+        Task<ErrorOr<string>> MarkSentAsync(Guid id, string byUserId);
 
         Task<List<string>> GetAllCustomerUserIdsAsync();
         Task BroadcastToUserAsync(Guid notificationId, string userId);

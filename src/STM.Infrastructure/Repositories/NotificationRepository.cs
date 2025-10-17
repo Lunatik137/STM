@@ -24,7 +24,9 @@ namespace STM.Infrastructure.Repositories
             LinkUrl = n.LinkUrl,
             TypeId = n.TypeId,
             Priority = n.Priority,
-            CreatedBy = n.CreatedBy
+            CreatedBy = n.CreatedBy,
+            ScheduledAt = n.ScheduledAt,
+            TargetUserId = n.TargetUserId
         });
 
         public Task BroadcastToCustomersAsync(Guid notificationId, string customerRoleId)
@@ -104,12 +106,12 @@ namespace STM.Infrastructure.Repositories
                 });
 
         public Task<ErrorOr<List<Notification>>> GetDueScheduledAsync(DateTime nowUtc)
-    => DBMA.GetListAsync<Notification>("usp_Notification_GetDueScheduled", new { Now = nowUtc });
+    => DBMA.GetListAsync<Notification>("usp_Notification_GetDueScheduled", new { NowUtc = nowUtc });
 
-        public Task<ErrorOr<Success>> MarkSentAsync(Guid id)
-            => DBMA.ExecStoreAsync("usp_Notification_MarkSent", new { Id = id })
-                   .ContinueWith<ErrorOr<Success>>(_ => Result.Success);
+        public Task<ErrorOr<Notification?>> GetByIdAsync(Guid id)
+    => DBMA.GetOneAsync<Notification>("usp_Notification_GetById", new { Id = id });
 
-
+        public Task<ErrorOr<string>> MarkSentAsync(Guid id, string byUserId)
+    => DBMA.ExecStoreAsync("usp_Notification_MarkSent", new { Id = id, By = byUserId }).ContinueWith<ErrorOr<string>>(_ => "");
     }
 }

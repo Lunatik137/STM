@@ -2065,7 +2065,7 @@
           "Notification"
         ],
         "summary": "Tạo notification (promo/system) và broadcast tới toàn bộ Customer.\nAdmin (HTTP) thấy payload trong response; Customer (WS) nhận realtime.",
-        "operationId": "Notification_BroadcastWithImage",
+        "operationId": "Notification_ScheduleWithImage",
         "requestBody": {
           "content": {
             "multipart/form-data": {
@@ -2097,6 +2097,11 @@
                   },
                   "UserId": {
                     "type": "string",
+                    "nullable": true
+                  },
+                  "ScheduledAt": {
+                    "type": "string",
+                    "format": "date-time",
                     "nullable": true
                   }
                 }
