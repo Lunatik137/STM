@@ -45,6 +45,8 @@ public interface IProductService
     Task<ErrorOr<List<ProductGuestVM>>> GetHotsItem(RelatedItemRequest request, int v);
 
     Task<ErrorOr<List<ProductGuestVM>>> GetRelatedShopItem(RelatedItemRequest request, int pageSize);
+    Task<ErrorOr<string>> UpdateCommentOfProduct(CreateCommentRequest request);
+    Task<ErrorOr<string>> DeleteCommentOfProduct(Guid commentId);
 }
 
 public class ProductService : IProductService
@@ -570,6 +572,9 @@ public class ProductService : IProductService
 
     // thêm kiểm tra chủ shop có quyền được sửa xóa bình luận
     // và chủ nhân của bình luận có quyền sửa xóa bình luận của mình
+    // sửa theo sitemap admin có quyền sửa xóa thôi và người đăng nữa
+
+
     public async Task<ErrorOr<ProductCommentVM>> GetAllCommentOfProduct(Guid productId, int p, int pageSize, int? ratingstar, int? commentType)
     {
         DateTime date = DateTime.UtcNow;
@@ -944,5 +949,58 @@ public class ProductService : IProductService
 
 
         return response;
+    }
+
+    public async Task<ErrorOr<string>> UpdateCommentOfProduct( CreateCommentRequest request)
+    {
+        DateTime date = DateTime.UtcNow;
+        
+
+        var commentFind = await _productCommentRepository.GetOneById(request.Id.ToString()!);
+        if (commentFind.IsError) return commentFind.Errors;
+        var comment = commentFind.Value!;
+        if (comment is null) return ErrorOr.Error.NotFound(description: "Không tìm thấy bình luận".ToUserError());
+
+        comment.Content = request.Content;
+        comment.Rating = request.Rating;
+        var commentImages = request.Images.Select(url => new FileMetadata
+        {
+            LinkedEntityId = comment.Id,
+            Url = url
+        }).ToArray();
+        ErrorOr<string> msg = "";
+        try
+        {
+            await _unitOfWork.Begin();
+
+            msg = await _unitOfWork.ProductComments.Upsert(comment);
+            if (msg.IsError) return msg.Errors;
+
+            msg = await _unitOfWork.Files.DeleteByLinkedEntityIdAsync(comment.Id);
+            if (msg.IsError) return msg.Errors;
+
+            msg = await _unitOfWork.Files.AddRangeAsync(commentImages);
+            if (msg.IsError) return msg.Errors;
+
+            await _unitOfWork.Commit();
+        }
+        finally
+        {
+            if(msg.IsError) await _unitOfWork.Rollback();
+        }
+        return "";
+    }
+
+    public async Task<ErrorOr<string>> DeleteCommentOfProduct(Guid commentId)
+    {
+        var commentFind = await _productCommentRepository.GetOneById(commentId.ToString());
+        if (commentFind.IsError) return commentFind.Errors;
+        var comment = commentFind.Value!;
+        if (comment is null) return ErrorOr.Error.NotFound(description: "Không tìm thấy bình luận".ToUserError());
+
+        comment.IsDeleted = true;
+        var msg = await _unitOfWork.ProductComments.Delete([comment]);
+        if (msg.IsError) return msg.Errors;
+        return "";
     }
 }
