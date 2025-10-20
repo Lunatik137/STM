@@ -1,4 +1,6 @@
-﻿using BSS;
+using BSS;
+using BSSA.Common.Data;
+using ErrorOr;
 using STM.Application.Common.Contracts;
 using STM.Application.Common.Interfaces;
 using STM.Application.Common.Repositories;
@@ -18,6 +20,7 @@ public interface IRoleService
     string GetAll(out List<LookupVm> response);
     string GetDetail(GetRoleDetailRequest request, out RoleDetailVm response);
     string HasFunction(string userId, int categoryId, string type, out bool hasFunction);
+    Task<ErrorOr<List<UserRole>>> GetRolesByUserId(string v);
 }
 
 public class RoleService : IRoleService
@@ -308,5 +311,12 @@ public class RoleService : IRoleService
 
         hasFunction = userFunctions.Any(f => f.CategoryId == categoryId && f.ButtonShow == type);
         return string.Empty;
+    }
+
+    public async Task<ErrorOr<List<UserRole>>> GetRolesByUserId(string v)
+    {
+        var result  = await  DBMA.GetListAsync<UserRole>("usp_UserRole_GetRolesByUserId", new { UserId = v });
+        if (result.IsError) return result.Errors;
+        return result.Value!;
     }
 }

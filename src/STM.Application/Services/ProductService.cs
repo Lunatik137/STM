@@ -584,6 +584,7 @@ public class ProductService : IProductService
         if (product is null || product.IsDeleted) return ErrorOr.Error.NotFound(description:"Không tìm thấy sản phầm".ToUserError());
 
         ErrorOr<List<ProductComment>> commentsResult = new List<ProductComment>();
+        ErrorOr<List<UserRole>> rolesResult = new List<UserRole>();
         if (_user.Id == null)
         {
             commentsResult = await _productRepository.GetAllCommentOfProduct(productId.ToString(), p, pageSize, ratingstar, commentType, null);
@@ -591,16 +592,15 @@ public class ProductService : IProductService
         else if (_user.Id != null)
         {
             commentsResult = await _productRepository.GetAllCommentOfProduct(productId.ToString(), p, pageSize, ratingstar, commentType, Guid.Parse(_user.Id));
+            rolesResult = await _roleService.GetRolesByUserId(_user.Id!);
+
         }
-
         var countRatingStar = await _productRepository.GetAllCommentOfProduct(productId.ToString(), 0, 0, null, null, null);
-
-
-
         if (commentsResult.IsError) return commentsResult.Errors;
+        if (rolesResult.IsError) return rolesResult.Errors;
         List<ProductCommentDetailVm> response = new List<ProductCommentDetailVm>();
         List<ProductCommentDetailVm> count = new List<ProductCommentDetailVm>();
-
+        bool isAdmin = rolesResult.Value.Any(r => r.RoleId.ToString() == IUserService.ADMINISTRATOR);
         bool isOwnerShop = false;
         if (!string.IsNullOrEmpty(_user.Id))
         {
@@ -614,25 +614,18 @@ public class ProductService : IProductService
                 isOwnerShop = true;
             }
         }
-       
-           
-           
-
-
+    
         for (int i = 0; i < commentsResult.Value.Count; i++)
         {
             var comment = commentsResult.Value[i];
             string msg = _fileManager.FindFiles([comment.Id.ToString()], out var images);
             if (!string.IsNullOrEmpty(msg)) return ErrorOr.Error.Failure(description: msg).ToErrorOr<ProductCommentVM>();
 
-            // get user
             string msg2 = _userService.GetDetail(comment.User_Id, out var user);
             if (!string.IsNullOrEmpty(msg2)) return ErrorOr.Error.Failure(description: msg2).ToErrorOr<ProductCommentVM>();
 
             var buttonShow = new Dictionary<string, bool>();
-
-            
-            if (isOwnerShop || comment.User_Id.ToString() == _user.Id)
+            if (isAdmin || isOwnerShop || comment.User_Id.ToString() == _user.Id)
             {
                 buttonShow[ButtonShow.IsUpdate] = true;
                 buttonShow[ButtonShow.IsDelete] = true;
@@ -642,7 +635,6 @@ public class ProductService : IProductService
                 buttonShow[ButtonShow.IsUpdate] = false;
                 buttonShow[ButtonShow.IsDelete] = false;
             }
-
 
             response.Add(new ProductCommentDetailVm(
                         comment.Id,
@@ -658,7 +650,6 @@ public class ProductService : IProductService
                         buttonShow
                         ));
 
-
         }
         for (int i = 0; i < countRatingStar.Value.Count; i++)
         {
@@ -666,14 +657,12 @@ public class ProductService : IProductService
             string msg = _fileManager.FindFiles([comment.Id.ToString()], out var images);
             if (!string.IsNullOrEmpty(msg)) return ErrorOr.Error.Failure(description: msg).ToErrorOr<ProductCommentVM>();
 
-            // get user
+            
             string msg2 = _userService.GetDetail(comment.User_Id, out var user);
             if (!string.IsNullOrEmpty(msg2)) return ErrorOr.Error.Failure(description: msg2).ToErrorOr<ProductCommentVM>();
 
             var buttonShow = new Dictionary<string, bool>();
-
-
-            if (isOwnerShop || comment.User_Id.ToString() == _user.Id)
+            if (isAdmin || isOwnerShop || comment.User_Id.ToString() == _user.Id)
             {
                 buttonShow[ButtonShow.IsUpdate] = true;
                 buttonShow[ButtonShow.IsDelete] = true;
@@ -683,8 +672,6 @@ public class ProductService : IProductService
                 buttonShow[ButtonShow.IsUpdate] = false;
                 buttonShow[ButtonShow.IsDelete] = false;
             }
-
-
             count.Add(new ProductCommentDetailVm(
                         comment.Id,
                         comment.Product_Id,
@@ -698,8 +685,6 @@ public class ProductService : IProductService
                         comment.IsLike,
                         buttonShow
                         ));
-
-
         }
 
         if (commentType == 1) count = count.Where(x => x.Images != null && x.Images.Any()).ToList();
