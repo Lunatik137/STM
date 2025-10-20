@@ -25,13 +25,6 @@ public class NotificationController : ControllerBase
         _pusher = pusher;
     }
 
-    [HttpPost("test-all")]
-    public async Task<IActionResult> TestAll()
-    {
-        await _pusher.PushAllAsync(new { title = "Ping ALL", at = DateTime.UtcNow });
-        return Ok();
-    }
-
     [HttpPost("test-customer")]
     public async Task<IActionResult> TestCustomer()
     {
@@ -41,7 +34,7 @@ public class NotificationController : ControllerBase
             message = "Giảm 20% hôm nay",
             at = DateTime.UtcNow
         });
-        return Ok();
+        return Ok("Đã gửi thông báo đến tất cả Customer");
     }
 
     /// <summary>
@@ -54,8 +47,6 @@ public class NotificationController : ControllerBase
     public async Task<Result> ScheduleWithImageAsync([FromForm] CreateAndBroadcastForm form, CancellationToken ct)
     {
         Stream? stream = null; string? fileName = null;
-        DateTime? scheduledAt = form.ScheduledAt is not null && form.ScheduledAt > DateTime.UtcNow
-            ? form.ScheduledAt : null;
         if (form.Image is not null && form.Image.Length > 0)
         {
             stream = form.Image.OpenReadStream();
@@ -69,17 +60,24 @@ public class NotificationController : ControllerBase
             LinkUrl: form.LinkUrl,
             TypeId: form.TypeId,
             Priority: form.Priority,
-            UserId: string.IsNullOrWhiteSpace(form.UserId) ? null : form.UserId,
-            ScheduledAt: scheduledAt 
+            UserId: string.IsNullOrWhiteSpace(form.UserId) ? null : form.UserId
         );
 
         var res = await _svc.CreateForBroadcastToCustomersAsync(req, stream, fileName, ct);
         return await res.MatchAsync(
             async payload =>
             {
+                if(string.IsNullOrWhiteSpace(form.UserId))
+                {
+                    await _pusher.PushRoleAsync("Customer", payload, ct);
+                }
+                else
+                {
+                    await _pusher.PushUserAsync(form.UserId!, payload, ct);
+                }
                 return new
                 {
-                    message = scheduledAt is null ? "Đã gửi ngay" : $"Đã lên lịch gửi lúc {scheduledAt:O}",
+                    message = "Đã gửi thông báo",
                     payload
                 }.ToResultOk();
             },

@@ -35,15 +35,13 @@ public class NotificationService : INotificationService
     private readonly INotificationRepository _repo;
     private readonly IUser _user;
     private readonly IFileService _fileService;
-    private readonly INotificationQueue _queue;
 
     public const string CustomerRoleId = "f47ac10b-58cc-4372-a567-0e02b2c3d479";
 
-    public NotificationService(INotificationRepository repo, IUser user, IFileService fileService, INotificationQueue queue)
+    public NotificationService(INotificationRepository repo, IUser user, IFileService fileService)
     {
         _repo = repo; _user = user;
         _fileService = fileService;
-        _queue = queue;
     }
 
     public async Task<ErrorOr<(List<AdminSentNotificationVm> items, int total)>> GetSentByAdminAsync(GetSentByAdminRequest req)
@@ -82,12 +80,18 @@ public class NotificationService : INotificationService
             Priority = request.Priority ?? 0,
             CreatedBy = _user.Id,
             CreatedAt = now,
-            ScheduledAt = request.ScheduledAt,
             TargetUserId = request.UserId
         };
         await _repo.CreateAsync(n);
 
-        await _queue.PublishAsync(n.Id, n.ScheduledAt, n.CreatedBy, n.TargetUserId);
+        if (!string.IsNullOrWhiteSpace(request.UserId))
+        {
+            await _repo.BroadcastToUserAsync(n.Id, request.UserId);
+        }
+        else
+        {
+            await _repo.BroadcastToCustomersAsync(n.Id, CustomerRoleId);
+        }
 
         return n.ToBroadcastPayload();
     }

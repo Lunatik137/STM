@@ -2017,27 +2017,6 @@
         }
       }
     },
-    "/api/notifications/test-all": {
-      "post": {
-        "tags": [
-          "Notification"
-        ],
-        "operationId": "Notification_TestAll",
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/octet-stream": {
-                "schema": {
-                  "type": "string",
-                  "format": "binary"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/notifications/test-customer": {
       "post": {
         "tags": [
@@ -2097,11 +2076,6 @@
                   },
                   "UserId": {
                     "type": "string",
-                    "nullable": true
-                  },
-                  "ScheduledAt": {
-                    "type": "string",
-                    "format": "date-time",
                     "nullable": true
                   }
                 }
@@ -2439,7 +2413,7 @@
         ]
       }
     },
-    "/api/orders/getList": {
+    "/api/buyer/orders": {
       "get": {
         "tags": [
           "Order"

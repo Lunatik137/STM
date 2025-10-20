@@ -25,7 +25,6 @@ namespace STM.Infrastructure.Repositories
             TypeId = n.TypeId,
             Priority = n.Priority,
             CreatedBy = n.CreatedBy,
-            ScheduledAt = n.ScheduledAt,
             TargetUserId = n.TargetUserId
         });
 
@@ -105,13 +104,9 @@ namespace STM.Infrastructure.Repositories
                     Search = search
                 });
 
-        public Task<ErrorOr<List<Notification>>> GetDueScheduledAsync(DateTime nowUtc)
-    => DBMA.GetListAsync<Notification>("usp_Notification_GetDueScheduled", new { NowUtc = nowUtc });
 
         public Task<ErrorOr<Notification?>> GetByIdAsync(Guid id)
     => DBMA.GetOneAsync<Notification>("usp_Notification_GetById", new { Id = id });
 
-        public Task<ErrorOr<string>> MarkSentAsync(Guid id, string byUserId)
-    => DBMA.ExecStoreAsync("usp_Notification_MarkSent", new { Id = id, By = byUserId }).ContinueWith<ErrorOr<string>>(_ => "");
     }
 }

@@ -114,7 +114,6 @@ public static class DependencyInjection
         services.AddSingleton<IToken, CurrentToken>();
         services.AddSingleton<IEndpoint, CurrentEndpoint>();
 
-        services.AddHostedService<NotificationConsumer>();
         return services;
     }
 }
