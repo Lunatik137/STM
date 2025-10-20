@@ -3173,33 +3173,13 @@
         "operationId": "ProductCategory_GetList",
         "parameters": [
           {
-            "name": "pageNumber",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32",
-              "default": 1
-            },
-            "x-position": 1
-          },
-          {
-            "name": "pageSize",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32",
-              "default": 10
-            },
-            "x-position": 2
-          },
-          {
             "name": "searchText",
             "in": "query",
             "schema": {
               "type": "string",
               "nullable": true
             },
-            "x-position": 3
+            "x-position": 1
           },
           {
             "name": "level",
@@ -3209,7 +3189,7 @@
               "format": "int32",
               "nullable": true
             },
-            "x-position": 4
+            "x-position": 2
           },
           {
             "name": "parentId",
@@ -3219,7 +3199,7 @@
               "format": "guid",
               "nullable": true
             },
-            "x-position": 5
+            "x-position": 3
           }
         ],
         "responses": {
@@ -3446,50 +3426,7 @@
         ]
       }
     },
-    "/api/productcategories/getTree": {
-      "get": {
-        "tags": [
-          "ProductCategory"
-        ],
-        "summary": "Lấy danh sách danh mục sản phẩm theo cấu trúc cây",
-        "operationId": "ProductCategory_GetTree",
-        "parameters": [
-          {
-            "name": "pageNumber",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32",
-              "default": 1
-            },
-            "x-position": 1
-          },
-          {
-            "name": "pageSize",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32",
-              "default": 10
-            },
-            "x-position": 2
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Result"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/ProductComment/{pId}/getAll": {
+    "/api/ProductComment/getAll": {
       "get": {
         "tags": [
           "ProductComment"
@@ -3499,8 +3436,7 @@
         "parameters": [
           {
             "name": "pId",
-            "in": "path",
-            "required": true,
+            "in": "query",
             "schema": {
               "type": "string",
               "format": "guid"
@@ -3558,7 +3494,7 @@
         ]
       }
     },
-    "/api/ProductComment/{pId}/insert": {
+    "/api/ProductComment/insert": {
       "post": {
         "tags": [
           "ProductComment"
@@ -3568,8 +3504,7 @@
         "parameters": [
           {
             "name": "pId",
-            "in": "path",
-            "required": true,
+            "in": "query",
             "schema": {
               "type": "string",
               "format": "guid"
@@ -3608,7 +3543,7 @@
         ]
       }
     },
-    "/api/ProductComment/{pId}/likeItemRating": {
+    "/api/ProductComment/likeItemRating": {
       "post": {
         "tags": [
           "ProductComment"
@@ -3618,8 +3553,7 @@
         "parameters": [
           {
             "name": "pId",
-            "in": "path",
-            "required": true,
+            "in": "query",
             "schema": {
               "type": "string",
               "format": "guid"
@@ -3667,7 +3601,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreateCommentRequest"
+                "$ref": "#/components/schemas/UpdateCommentRequest"
               }
             }
           },
@@ -3710,6 +3644,55 @@
             "x-position": 1
           }
         ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/ProductComment/reply": {
+      "post": {
+        "tags": [
+          "ProductComment"
+        ],
+        "summary": "reply bình luận",
+        "operationId": "ProductComment_ReplyCommentOfProduct",
+        "parameters": [
+          {
+            "name": "rootCommentId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          }
+        ],
+        "requestBody": {
+          "x-name": "request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCommentRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 2
+        },
         "responses": {
           "200": {
             "description": "",
@@ -4205,7 +4188,7 @@
         ]
       }
     },
-    "/api/products/{id}/favorite": {
+    "/api/products/favorite": {
       "put": {
         "tags": [
           "Product"
@@ -4214,8 +4197,7 @@
         "parameters": [
           {
             "name": "id",
-            "in": "path",
-            "required": true,
+            "in": "query",
             "schema": {
               "type": "string",
               "format": "guid"
@@ -6206,10 +6188,43 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
+          "content": {
+            "type": "string"
+          },
+          "rating": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "level": {
+            "$ref": "#/components/schemas/CommentLevel"
+          }
+        }
+      },
+      "CommentLevel": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "Normal",
+          "Reply"
+        ],
+        "enum": [
+          1,
+          2
+        ]
+      },
+      "UpdateCommentRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
           "id": {
             "type": "string",
-            "format": "guid",
-            "nullable": true
+            "format": "guid"
           },
           "content": {
             "type": "string"

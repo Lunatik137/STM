@@ -26,7 +26,7 @@ namespace STM.Api.Controllers
         /// <param name="commentType">1 là bl có hình ảnh 2 là bl có bình luận</param>
 
         [OptionalAuthorize]
-        [HttpGet("{pId}/getAll")]
+        [HttpGet("getAll")]
 
         public async Task<Result> GetAllCommentOfProductAsync(Guid pId, int p, int? ratingstar, int? commentType)
         {
@@ -44,7 +44,7 @@ namespace STM.Api.Controllers
         /// đăng comment cho sản phẩm cần có productId
         /// </summary>
 
-        [HttpPost("{pId}/insert")]
+        [HttpPost("insert")]
         [Authorize]
         public async Task<Result> CreateCommentOfProductAsync(Guid pId, CreateCommentRequest request)
         {
@@ -62,7 +62,7 @@ namespace STM.Api.Controllers
         /// <param name="pId"></param>
         /// <param name="Type">type = 1 thích type = 2 bỏ thích</param>
         /// <returns></returns>
-        [HttpPost("{pId}/likeItemRating")]
+        [HttpPost("likeItemRating")]
         [Authorize]
         public async Task<Result> LikeItemRatingAsync(Guid pId, int Type)
         {
@@ -76,7 +76,7 @@ namespace STM.Api.Controllers
 
         [HttpPut("update")]
         [Authorize]
-        public async Task<Result> UpdateCommentOfProductAsync(CreateCommentRequest request)
+        public async Task<Result> UpdateCommentOfProductAsync(UpdateCommentRequest request)
         {
             var msg = await _productService.UpdateCommentOfProduct(request);
             return msg.Match(
@@ -99,7 +99,16 @@ namespace STM.Api.Controllers
         /// <summary>
         /// reply bình luận
         /// </summary>
-        
+        [HttpPost("reply")]
+        [Authorize]
+        public async Task<Result> ReplyCommentOfProductAsync(Guid rootCommentId,CreateCommentRequest request)
+        {
+            var msg = await _productService.ReplyCommentOfProduct(rootCommentId, request);
+            return msg.Match(
+               value => "Trả lời bình luận thành công".ToResultOk(),
+               errors => errors.ToResultError()
+               );
+        }
 
     }
 }

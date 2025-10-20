@@ -268,7 +268,7 @@ public class ProductController : ControllerBase
 
 
     [Authorize]
-    [HttpPut("{id}/favorite")]
+    [HttpPut("favorite")]
     public async Task<Result> FavoriteProductAsync(Guid id, int Type)
     {
         var msg = await _productService.FavoriteProductAsync(id.ToString(), Type);

@@ -20,9 +20,7 @@ namespace STM.Application.Services
         Task<ErrorOr<(ProductCategoryDetailVm, Dictionary<string, bool> ButtonShow)>> GetDetail(GetProductCategoryDetailRequest request);
         Task<ErrorOr<Success>> Create(CreateProductCategoryRequest request);
         Task<ErrorOr<Success>> Update(UpdateProductCategoryRequest request);
-        //Task<ErrorOr<string>> Delete(Guid id);
         Task<ErrorOr<string>> DeleteMany(List<Guid> ids);
-
         Task<ErrorOr<List<LookupVm>>> GetCombobox();
         Task<ErrorOr<List<ProductCategoryVm>>> GetListParent(string? name);
         Task<ErrorOr<List<ProductCategoryTreeVm>>> GetTree(GetTreeProductCategoryRequest request);
@@ -45,48 +43,77 @@ namespace STM.Application.Services
 
         public async Task<ErrorOr<PaginatedListWithPermissions<ProductCategoryVm>>> GetAll(GetAllProductCategoryRequest request)
         {
-            var result = await _repository.GetAll(request.PageNumber, request.PageSize, request.SearchText, request.Level, request.ParentId);
-            if (result.IsError) return result.Errors;
+            List<ProductCategory> categories = new();
+            int total = 0;
 
-            var count = await _repository.CountAll(request.SearchText, request.Level, request.ParentId);
-            if (count.IsError) return count.Errors;
+            // Nếu có ParentId → lấy toàn bộ con – cháu – chắt (BFS)
+            if (request.ParentId.HasValue)
+            {
+                var leafResult = await _repository.GetLeafCategories(request.ParentId.Value);
+                if (leafResult.IsError) return leafResult.Errors;
+                categories = leafResult.Value;
 
-            var buttonShow = new Dictionary<string, bool>
-        {
-            {
-                ButtonShow.IsVisitTab,
-                _roleService.HasFunction(_user.Id!, Category.ProductCategory, ButtonShow.IsVisitTab, out var isVisitTab)
-                    .Length <= 0 && isVisitTab
-            },
-            {
-                ButtonShow.IsCreate,
-                _roleService.HasFunction(_user.Id!, Category.ProductCategory, ButtonShow.IsCreate, out var isCreate)
-                    .Length <= 0 && isCreate
-            },
-            {
-                ButtonShow.IsUpdate,
-                _roleService.HasFunction(_user.Id!, Category.ProductCategory, ButtonShow.IsUpdate, out var isUpdate)
-                    .Length <= 0 && isUpdate
-            },
-            {
-                ButtonShow.IsDelete,
-                _roleService.HasFunction(_user.Id!, Category.ProductCategory, ButtonShow.IsDelete, out var isDelete)
-                    .Length <= 0 && isDelete
-            },
-            {
-                ButtonShow.IsDetail,
-                _roleService.HasFunction(_user.Id!, Category.ProductCategory, ButtonShow.IsDetail, out var isDetail)
-                    .Length <= 0 && isDetail
+                // Search theo tên (nếu có)
+                if (!string.IsNullOrWhiteSpace(request.SearchText))
+                {
+                    var keyword = request.SearchText.Trim().ToLower();
+                    categories = categories
+                        .Where(c => c.Name != null && c.Name.ToLower().Contains(keyword))
+                        .ToList();
+                }
+
+                // Lọc theo Level (nếu có)
+                if (request.Level.HasValue)
+                {
+                    categories = categories
+                        .Where(c => c.Level == request.Level.Value)
+                        .ToList();
+                }
+
+                total = categories.Count;
             }
-        };
+            else
+            {
+                // Không có ParentId → gọi store như cũ
+                var dbResult = await _repository.GetAll(
+                    request.SearchText,
+                    request.Level,
+                    request.ParentId
+                );
+                if (dbResult.IsError) return dbResult.Errors;
+
+                categories = dbResult.Value;
+                total = categories.Count;
+            }
+
+            
+            var buttonShow = new Dictionary<string, bool>
+    {
+        { ButtonShow.IsVisitTab, _roleService.HasFunction(_user.Id!, Category.ProductCategory, ButtonShow.IsVisitTab, out var isVisitTab).Length <= 0 && isVisitTab },
+        { ButtonShow.IsCreate, _roleService.HasFunction(_user.Id!, Category.ProductCategory, ButtonShow.IsCreate, out var isCreate).Length <= 0 && isCreate },
+        { ButtonShow.IsUpdate, _roleService.HasFunction(_user.Id!, Category.ProductCategory, ButtonShow.IsUpdate, out var isUpdate).Length <= 0 && isUpdate },
+        { ButtonShow.IsDelete, _roleService.HasFunction(_user.Id!, Category.ProductCategory, ButtonShow.IsDelete, out var isDelete).Length <= 0 && isDelete },
+        { ButtonShow.IsDetail, _roleService.HasFunction(_user.Id!, Category.ProductCategory, ButtonShow.IsDetail, out var isDetail).Length <= 0 && isDetail }
+    };
 
             var response = new PaginatedListWithPermissions<ProductCategoryVm>(
-                count.Value,
-                result.Value.Select(x => new ProductCategoryVm(x.Id, x.Name, x.Description, x.Image, x.Level, x.HasChild, x.Active)).ToList(),
+                total,
+                categories.Select(x => new ProductCategoryVm(
+                    x.Id,
+                    x.Name,
+                    x.Description,
+                    x.Image,
+                    x.Level,
+                    x.HasChild,
+                    x.Active
+                )).ToList(),
                 buttonShow
             );
+
             return response;
         }
+
+
 
         public async Task<ErrorOr<(ProductCategoryDetailVm, Dictionary<string, bool> ButtonShow)>> GetDetail(GetProductCategoryDetailRequest request)
         {
@@ -149,7 +176,7 @@ namespace STM.Application.Services
         {
             if (request.Level == 1)
             {
-                var existing = await _repository.GetAll(1, 1, request.Name, 1, null);
+                var existing = await _repository.GetAll(request.Name, 1, null);
                 if (!existing.IsError && existing.Value.Any(x =>
                     string.Equals(x.Name, request.Name, StringComparison.OrdinalIgnoreCase)))
                 {

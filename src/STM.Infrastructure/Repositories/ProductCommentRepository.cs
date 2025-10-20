@@ -20,7 +20,7 @@ namespace STM.Infrastructure.Repositories
 
         public async Task<ErrorOr<string>> Upsert(List<ProductComment> newComments)
         {
-            var result = await dbm.BulkMergeAsync( newComments.ToDataTable(), "product_comments");
+            var result = await dbm.BulkMergeAsync(newComments.ToDataTable(), "product_comments");
             if (result.IsError) return result.Errors;
             return "";
         }

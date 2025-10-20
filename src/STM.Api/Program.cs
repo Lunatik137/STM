@@ -36,9 +36,6 @@ try
      typeof(OrderMappingProfile).Assembly
     );
 
-    builder.Services.Configure<ConfigZaloPay>(builder.Configuration.GetSection("ZaloPay"));
-
-
 
     var app = builder.Build();
 

@@ -13,6 +13,7 @@ namespace STM.Application.Services;
 
 public interface IUserService
 {
+    public const string ADMINISTRATOR = "8c587de9-1f50-11f0-8bdc-00163e0a2c9c";
     string GetAll(GetAllUserRequest request, out PaginatedListWithPermissions<UserVm> response);
     string GetDetail(Guid id, out UserDetailVm response);
     string GetInfoByCitizenshipId(GetInfoByCitizenshipIdRequest request, out GetInfoByCitizenshipIdResponse? response);
