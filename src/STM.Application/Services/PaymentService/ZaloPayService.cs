@@ -27,6 +27,7 @@ namespace STM.Application.Services.PaymentService
             _config = options.Value;
             _httpClient = new HttpClient();
             _orderRepository = orderRepository;
+            Console.WriteLine("Loaded config: " + JsonConvert.SerializeObject(_config));    
         }
 
         public async Task<(bool isSuccess, string messageOrUrl)> CreatePaymentAsync(long amount, string description)
@@ -36,9 +37,15 @@ namespace STM.Application.Services.PaymentService
                 // 1️⃣ Tạo dữ liệu request
                 string appTransId = $"{DateTime.Now:yyMMdd}_{new Random().Next(100000, 999999)}";
                 long appTime = DateTimeOffset.Now.ToUnixTimeMilliseconds();
+                if (string.IsNullOrWhiteSpace(_config.AppId))
+                    return (false, "AppId bị rỗng hoặc không được cấu hình");
+
+                if (!int.TryParse(_config.AppId, out var appId))
+                    return (false, $"AppId không hợp lệ: '{_config.AppId}'");
+
                 var request = new CreateZaloPayRequest
                 {
-                    AppId = int.Parse(_config.AppId),
+                    AppId = appId,
                     AppUser = _config.AppUser,
                     AppTime = appTime,
                     Amount = amount,
@@ -79,7 +86,7 @@ namespace STM.Application.Services.PaymentService
             try
             {
                 // 1️⃣ Kiểm tra MAC
-                using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(_config.key2));
+                using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(_config.Key2));
                 string calculatedMac = BitConverter
                     .ToString(hmac.ComputeHash(Encoding.UTF8.GetBytes(data)))
                     .Replace("-", "").ToLower();
