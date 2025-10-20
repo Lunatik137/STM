@@ -23,5 +23,9 @@ namespace STM.Domain.Entities
 
         public bool IsLike { get; set; } = false;
         public bool IsDeleted { get; set; }
+
+        public int Level { get; set; }
+
+        public Guid? ParentId { get; set; }
     }
 }

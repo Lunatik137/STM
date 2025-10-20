@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace STM.Application.Contracts.ProductCategory
 {
-    public sealed record GetAllProductCategoryRequest(int PageNumber = 1, int PageSize = 10, string? SearchText = null, int? Level = null, Guid? ParentId = null);
+    public sealed record GetAllProductCategoryRequest(string? SearchText = null, int? Level = null, Guid? ParentId = null);
 
     public sealed record ProductCategoryVm(
         Guid Id,
