@@ -1,9 +1,10 @@
-using System.Net.WebSockets;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
+using System.Net.WebSockets;
+using System.Security.Claims;
 
 namespace STM.Api.Notifications;
 
@@ -36,12 +37,33 @@ public static class NotificationWebSocketExtensions
             var registry = context.RequestServices.GetRequiredService<IWebSocketConnectionRegistry>();
             var id = Guid.NewGuid().ToString("N");
 
-            await registry.AddAsync(id, socket,
-                context.User.FindFirst("nameid")?.Value
-                    ?? context.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value
-                    ?? "",
-                context.User.FindFirst("role")?.Value
-                    ?? context.User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value
+            var roles = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            foreach (var c in context.User.FindAll(ClaimTypes.Role))
+                roles.Add(c.Value);
+
+            foreach (var c in context.User.FindAll("role"))
+            {
+                if (string.IsNullOrWhiteSpace(c.Value)) continue;
+                if (c.Value.TrimStart().StartsWith("["))
+                {
+                    try
+                    {
+                        var arr = System.Text.Json.JsonSerializer.Deserialize<string[]>(c.Value);
+                        if (arr != null) foreach (var v in arr) if (!string.IsNullOrWhiteSpace(v)) roles.Add(v);
+                    }
+                    catch { }
+                }
+                else
+                {
+                    roles.Add(c.Value);
+                }
+            }
+
+            await registry.AddAsync(id,
+                socket,
+                context.User.FindFirst("nameid")?.Value ?? context.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? "",
+                roles
             );
 
             try

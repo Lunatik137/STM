@@ -2017,27 +2017,6 @@
         }
       }
     },
-    "/api/notifications/test-all": {
-      "post": {
-        "tags": [
-          "Notification"
-        ],
-        "operationId": "Notification_TestAll",
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/octet-stream": {
-                "schema": {
-                  "type": "string",
-                  "format": "binary"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/notifications/test-customer": {
       "post": {
         "tags": [
@@ -2065,7 +2044,7 @@
           "Notification"
         ],
         "summary": "Tạo notification (promo/system) và broadcast tới toàn bộ Customer.\nAdmin (HTTP) thấy payload trong response; Customer (WS) nhận realtime.",
-        "operationId": "Notification_BroadcastWithImage",
+        "operationId": "Notification_ScheduleWithImage",
         "requestBody": {
           "content": {
             "multipart/form-data": {
@@ -2073,12 +2052,10 @@
                 "type": "object",
                 "properties": {
                   "Title": {
-                    "type": "string",
-                    "nullable": true
+                    "type": "string"
                   },
                   "Message": {
-                    "type": "string",
-                    "nullable": true
+                    "type": "string"
                   },
                   "LinkUrl": {
                     "type": "string",
@@ -2095,6 +2072,10 @@
                   "Image": {
                     "type": "string",
                     "format": "binary",
+                    "nullable": true
+                  },
+                  "UserId": {
+                    "type": "string",
                     "nullable": true
                   }
                 }
@@ -2148,6 +2129,16 @@
               "default": 10
             },
             "x-position": 2
+          },
+          {
+            "name": "typeId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "nullable": true
+            },
+            "x-position": 3
           }
         ],
         "responses": {
@@ -2211,6 +2202,196 @@
               "format": "guid"
             },
             "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/notifications/update": {
+      "put": {
+        "tags": [
+          "Notification"
+        ],
+        "summary": "Cập nhật thông báo (chỉ Admin)",
+        "operationId": "Notification_UpdateWithImage",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "Id": {
+                    "type": "string",
+                    "format": "guid"
+                  },
+                  "Title": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "Message": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "LinkUrl": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "TypeId": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "Priority": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "Image": {
+                    "type": "string",
+                    "format": "binary",
+                    "nullable": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/notifications/delete": {
+      "delete": {
+        "tags": [
+          "Notification"
+        ],
+        "summary": "Xóa thông báo (chỉ Admin)",
+        "operationId": "Notification_Delete",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/notifications/sent": {
+      "get": {
+        "tags": [
+          "Notification"
+        ],
+        "summary": "Lấy danh sách thông báo đã gửi bởi Admin (chỉ Admin)",
+        "operationId": "Notification_Sent",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "nullable": true
+            },
+            "x-position": 1
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "nullable": true
+            },
+            "x-position": 2
+          },
+          {
+            "name": "typeId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "nullable": true
+            },
+            "x-position": 3
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 4
+          },
+          {
+            "name": "pageNumber",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            },
+            "x-position": 5
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 10
+            },
+            "x-position": 6
           }
         ],
         "responses": {

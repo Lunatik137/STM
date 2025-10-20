@@ -18,6 +18,7 @@ public sealed class Notification : AuditableEntity<Guid>
     public string? LinkUrl { get; set; }
     public int TypeId { get; set; }         
     public int Priority { get; set; }
+    public string? TargetUserId { get; set; } 
     public bool IsDeleted { get; set; }
 }
 

@@ -12,20 +12,23 @@ public sealed record CreateAndBroadcastRequest(
     string Message,
     string? ImageUrl,
     string? LinkUrl,
-    int TypeId,       
-    int? Priority
+    int TypeId,
+    int? Priority,
+    string? UserId   
 );
 
 public sealed record CreateAndBroadcastForm(
     string Title,
     string Message,
     string? LinkUrl,
-    int TypeId,       
+    int TypeId,
     int Priority = 0,
-    IFormFile? Image = null
+    IFormFile? Image = null,
+    string? UserId = null
 );
 
-public sealed record GetInboxRequest(int PageNumber = 1, int PageSize = 10);
+public sealed record GetInboxRequest(int PageNumber = 1, int PageSize = 10, int? TypeId = null);
+
 
 public sealed record NotificationBroadcastPayload(
     Guid NotificationId,
