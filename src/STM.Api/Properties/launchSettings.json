@@ -8,7 +8,7 @@
         "ASPNETCORE_ENVIRONMENT": "Development"
       },
       "dotnetRunMessages": true,
-      "applicationUrl": "http://localhost:8482"
+      "applicationUrl": "http://localhost:8489"
     },
     "https": {
       "commandName": "Project",

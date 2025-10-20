@@ -12,7 +12,8 @@ namespace STM.Application.Contracts.ProductComment
         int  TotalStar1,
         int  TotalHasImage,
         int  TotalHasContent,
-        IEnumerable<ProductCommentDetailVm> list
+        IEnumerable<ProductCommentDetailVm> list,
+        int totalComments
         );
     public sealed record ProductCommentDetailVm(
         Guid Id,
@@ -25,9 +26,28 @@ namespace STM.Application.Contracts.ProductComment
         IEnumerable<string> Images,
         int NumberLike,
         bool IsLike,
-        Dictionary<string, bool> ButtonShow
+        int Level,
+        Guid? ParentId,
+        
+        Dictionary<string, bool> ButtonShow,
+        IEnumerable<ReplyCommentVM> replyComments
     );
 
+    public sealed record ReplyCommentVM(
+        Guid Id,
+        Guid ProductId,
+        string Content,
+        int Rating,
+        string TimeExistance,
+        DateTime LastUpdatedAt,
+        UserCommentVM User,
+        IEnumerable<string> Images,
+        int NumberLike,
+        bool IsLike,
+        int Level,
+        Guid? ParentId,
+        Dictionary<string, bool> ButtonShow
+    );
     public sealed record UserCommentVM(
         Guid UserId,
         string Username,

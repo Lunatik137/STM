@@ -3297,7 +3297,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreateCommentRequest"
+                "$ref": "#/components/schemas/UpdateCommentRequest"
               }
             }
           },
@@ -3340,6 +3340,55 @@
             "x-position": 1
           }
         ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/ProductComment/reply": {
+      "post": {
+        "tags": [
+          "ProductComment"
+        ],
+        "summary": "reply bình luận",
+        "operationId": "ProductComment_ReplyCommentOfProduct",
+        "parameters": [
+          {
+            "name": "rootCommentId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          }
+        ],
+        "requestBody": {
+          "x-name": "request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCommentRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 2
+        },
         "responses": {
           "200": {
             "description": "",
@@ -5904,10 +5953,43 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
+          "content": {
+            "type": "string"
+          },
+          "rating": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "level": {
+            "$ref": "#/components/schemas/CommentLevel"
+          }
+        }
+      },
+      "CommentLevel": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "Normal",
+          "Reply"
+        ],
+        "enum": [
+          1,
+          2
+        ]
+      },
+      "UpdateCommentRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
           "id": {
             "type": "string",
-            "format": "guid",
-            "nullable": true
+            "format": "guid"
           },
           "content": {
             "type": "string"

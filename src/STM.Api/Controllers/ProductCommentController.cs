@@ -76,7 +76,7 @@ namespace STM.Api.Controllers
 
         [HttpPut("update")]
         [Authorize]
-        public async Task<Result> UpdateCommentOfProductAsync(CreateCommentRequest request)
+        public async Task<Result> UpdateCommentOfProductAsync(UpdateCommentRequest request)
         {
             var msg = await _productService.UpdateCommentOfProduct(request);
             return msg.Match(
@@ -99,7 +99,16 @@ namespace STM.Api.Controllers
         /// <summary>
         /// reply bình luận
         /// </summary>
-        
+        [HttpPost("reply")]
+        [Authorize]
+        public async Task<Result> ReplyCommentOfProductAsync(Guid rootCommentId,CreateCommentRequest request)
+        {
+            var msg = await _productService.ReplyCommentOfProduct(rootCommentId, request);
+            return msg.Match(
+               value => "Trả lời bình luận thành công".ToResultOk(),
+               errors => errors.ToResultError()
+               );
+        }
 
     }
 }
