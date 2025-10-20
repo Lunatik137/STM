@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
 using STM.Application.Common.Repositories;
@@ -19,12 +20,12 @@ namespace STM.Application.Services.PaymentService
 
     public class ZaloPayService : IZaloPayService
     {
-        private readonly ConfigZaloPay _config;
+        private readonly IConfiguration _config;
         private readonly HttpClient _httpClient;
         private readonly IOrderRepository _orderRepository;
-        public ZaloPayService(IOptions<ConfigZaloPay> options, IOrderRepository orderRepository)
+        public ZaloPayService(IConfiguration config, IOrderRepository orderRepository)
         {
-            _config = options.Value;
+            _config = config;
             _httpClient = new HttpClient();
             _orderRepository = orderRepository;
             Console.WriteLine("Loaded config: " + JsonConvert.SerializeObject(_config));    
@@ -37,32 +38,39 @@ namespace STM.Application.Services.PaymentService
                 // 1️⃣ Tạo dữ liệu request
                 string appTransId = $"{DateTime.Now:yyMMdd}_{new Random().Next(100000, 999999)}";
                 long appTime = DateTimeOffset.Now.ToUnixTimeMilliseconds();
-                if (string.IsNullOrWhiteSpace(_config.AppId))
+                if (string.IsNullOrWhiteSpace(_config["ZaloPay:AppId"]))
                     return (false, "AppId bị rỗng hoặc không được cấu hình");
 
-                if (!int.TryParse(_config.AppId, out var appId))
-                    return (false, $"AppId không hợp lệ: '{_config.AppId}'");
+                if (!int.TryParse(_config["ZaloPay:AppId"], out var appId))
+                    return (false, $"AppId không hợp lệ: '{_config["ZaloPay:AppId"]}'");
+
+                string appIdStr = _config["ZaloPay:AppId"];
+                string appUser = _config["ZaloPay:AppUser"];
+                string key1 = _config["ZaloPay:Key1"];
+                
+                string paymentUrl = _config["ZaloPay:PaymentUrl"];
+                string redirectUrl = _config["ZaloPay:RedirectUrl"];
 
                 var request = new CreateZaloPayRequest
                 {
                     AppId = appId,
-                    AppUser = _config.AppUser,
+                    AppUser = appUser,
                     AppTime = appTime,
                     Amount = amount,
                     AppTransId = appTransId,
                     Description = description,
                     BankCode = "zalopayapp",
-                    CallbackUrl = $"{_config.RedirectUrl}/api/payment/zalopay/callback",
+                    CallbackUrl = $"{redirectUrl}/api/payment/zalopay/callback",
                     EmbedData = "{}",
                     Item = "[]"
                 };
 
                 // 2️⃣ Tạo chữ ký
-                request.MakeSignature(_config.Key1);
+                request.MakeSignature(key1);
 
                 // 3️⃣ Gửi request đến API ZaloPay
                 var content = new FormUrlEncodedContent(request.GetContent());
-                var response = await _httpClient.PostAsync(_config.PaymentUrl, content);
+                var response = await _httpClient.PostAsync(paymentUrl, content);
                 var responseContent = await response.Content.ReadAsStringAsync();
 
                 if (!response.IsSuccessStatusCode)
@@ -85,8 +93,9 @@ namespace STM.Application.Services.PaymentService
         {
             try
             {
+                string key2 = _config["ZaloPay:Key2"];
                 // 1️⃣ Kiểm tra MAC
-                using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(_config.Key2));
+                using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(key2));
                 string calculatedMac = BitConverter
                     .ToString(hmac.ComputeHash(Encoding.UTF8.GetBytes(data)))
                     .Replace("-", "").ToLower();
