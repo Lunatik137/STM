@@ -21,14 +21,14 @@ namespace STM.Infrastructure.Repositories
         public Task<ErrorOr<List<Shop>>> GetAll(int pageNumber, int pageSize, string? searchText)
          => DBMA.GetListAsync<Shop>("usp_Shop_GetAll", new
          {
-             SearchText = searchText,
              PageNumber = pageNumber,
-             PageSize = pageSize
+             PageSize = pageSize,
+             SearchText = searchText
          });
 
         public async Task<ErrorOr<int>> CountAll(string? searchText)
         {
-            var rs = await DBMA.ExecStoreScalarAsync<int>("usp_Shop_CountAll", new { p_Name = searchText });
+            var rs = await DBMA.ExecStoreScalarAsync<int>("usp_Shop_CountAll", new { SearchText = searchText });
             return rs;
         }
         
@@ -48,7 +48,7 @@ namespace STM.Infrastructure.Repositories
         );
         }
 
-        // 🟢 Tạo Shop cơ bản (Step 1)
+        //Tạo Shop cơ bản (Step 1)
         public Task<ErrorOr<Success>> Create(Shop shop)
             => DBMA.ExecStoreAsync("usp_Shop_Create", new
             {
@@ -61,7 +61,7 @@ namespace STM.Infrastructure.Repositories
                 CreatedBy = shop.CreatedBy
             });
 
-        // 🟢 Cập nhật thông tin cơ bản (Step 1)
+        //Cập nhật thông tin cơ bản (Step 1)
         public Task<ErrorOr<Success>> UpdateBasic(Shop shop)
             => DBMA.ExecStoreAsync("usp_Shop_UpdateBasic", new
             {
@@ -70,10 +70,11 @@ namespace STM.Infrastructure.Repositories
                 LogoUrl = shop.LogoUrl,
                 Description = shop.Description,
                 AddressId = shop.AddressId?.ToString(),
+                IsActive = shop.IsActive,
                 LastUpdatedBy = shop.LastUpdatedBy
             });
 
-        // 🟢 Cập nhật thông tin thuế (Step 2)
+        //Cập nhật thông tin thuế (Step 2)
         public Task<ErrorOr<Success>> UpdateTax(Shop shop)
             => DBMA.ExecStoreAsync("usp_Shop_UpdateTax", new
             {
@@ -87,7 +88,7 @@ namespace STM.Infrastructure.Repositories
                 LastUpdatedBy = shop.LastUpdatedBy
             });
 
-        // 🟢 Cập nhật thông tin định danh (Step 3)
+        //Cập nhật thông tin định danh (Step 3)
         public Task<ErrorOr<Success>> UpdateIdentity(Shop shop)
             => DBMA.ExecStoreAsync("usp_Shop_UpdateIdentity", new
             {
@@ -101,7 +102,7 @@ namespace STM.Infrastructure.Repositories
                LastUpdatedBy = shop.LastUpdatedBy
             });
 
-        // 🟢 Cập nhật bước hoàn tất (Step Completed)
+        //Cập nhật bước hoàn tất (Step Completed)
         public Task<ErrorOr<Success>> UpdateStepCompleted(Shop shop)
             => DBMA.ExecStoreAsync("usp_Shop_UpdateStepCompleted", new
             {

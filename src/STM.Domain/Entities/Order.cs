@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-public  class Order :AuditableEntity<Guid>
+public class Order : AuditableEntity<Guid>
 {
     public Order()
     {
@@ -14,19 +14,13 @@ public  class Order :AuditableEntity<Guid>
     }
 
     public string OrderCode { get; set; } = null!;
+
+    // Liên Kết
     public Guid ShopId { get; set; }
-    // Customer info
-    public Guid? CustomerId { get; set; }
-    public string? BuyerNote { get; set; }
-    // Shipping address
-    public Guid AddressId { get; set; }
-    public string ShippingName { get; set; } = null!;
-    public string ShippingPhone { get; set; } = null!;
-    public string ShippingAddress { get; set; } = null!;
-    public string? ShippingWard { get; set; }
-    public string? ShippingDistrict { get; set; }
-    public string? ShippingProvince { get; set; }
-    public string ShippingCountry { get; set; } = "Vietnam";
+    public Guid CustomerId { get; set; }
+    public Guid DeliveryAddressId { get; set; }
+    public Guid PickupWarehouseId { get; set; }
+
     // Status
     public int OrderStatusId { get; set; }
     public int PaymentMethodId { get; set; }
@@ -40,30 +34,18 @@ public  class Order :AuditableEntity<Guid>
         _ => PaymentStatusCode.Unpaid
     };
 
-    // Shipping info
-    public string? ShippingCarrier { get; set; }
-    public string? ShippingServiceName { get; set; }
-    public string? TrackingNumber { get; set; }
-    public decimal ShippingFee { get; set; }
-    public decimal ShippingFeeDiscount { get; set; }
-    public decimal ShippingFeeByBuyer { get; set; }
-    // Price calculation
-    public decimal MerchandiseSubtotal { get; set; }
-    public decimal ShippingSubtotal { get; set; }
-    public decimal VoucherDiscount { get; set; }
-    public decimal PlatformVoucherDiscount { get; set; }
-    public decimal CreditCardPromotion { get; set; }
+    // Ghi chú
+    public string? BuyerNote { get; set; }
+    public string? SellerNote { get; set; }
+
+    //Tổng kết
     public decimal TotalAmount { get; set; }
-    // Seller revenue
-    public decimal? SellerRevenue { get; set; }
-    public decimal PlatformFee { get; set; }
-    public decimal TransactionFee { get; set; }
+
     // Important dates
     public DateTime OrderCreatedAt { get; set; }
     public DateTime? PaymentDeadline { get; set; }
     public DateTime? ShipByDate { get; set; }
     public DateTime? DeliveryDeadline { get; set; }
-    public DateTime? AutoCompleteDate { get; set; }
     // Actual dates
     public DateTime? PaidAt { get; set; }
     public DateTime? ShippedAt { get; set; }
@@ -71,17 +53,38 @@ public  class Order :AuditableEntity<Guid>
     public DateTime? CompletedAt { get; set; }
     public DateTime? CancelledAt { get; set; }
     // Notes
-    public string? SellerNote { get; set; }
     public string? CancelReason { get; set; }
     public string? ReturnReason { get; set; }
+
     // Navigation
+    [NotMapped]
     public List<OrderItem> OrderItems { get; set; }
+
+    [NotMapped]
+    public string ShopName { get; set; }
+    [NotMapped]
+    public string UserNameCustomer { get; set; }
+    [NotMapped]
+    public string DeliveryAddress { get; set; }
+
 
     [NotMapped]
     public string? OrderStatusName { get; set; }
 
     [NotMapped]
     public string? PaymentMethodName { get; set; }
+
+    [NotMapped]
+    public string? ShippingStatus { get; set; }
+    [NotMapped]
+    public string? CarrierName { get; set; }
+    [NotMapped]
+    public string? ShippingServiceName { get; set; }
+    [NotMapped]
+    public string? TrackingNumber { get; set; }
+
+    [NotMapped]
+    public int UnitCount { get; set; }
 
 }
 
@@ -98,5 +101,13 @@ public class OrderItem : Entity<Guid>
     public decimal TotalPrice { get; set; }
     public decimal DiscountAmount { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-}
 
+    [NotMapped]
+    public string ProductName { get; set; } = null!;
+
+    [NotMapped]
+    public string ProductImageUrl { get; set; } = null!;
+    [NotMapped]
+    public decimal FinalPrice => TotalPrice - DiscountAmount;
+
+}

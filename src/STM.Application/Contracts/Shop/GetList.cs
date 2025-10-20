@@ -11,11 +11,13 @@ namespace STM.Application.Contracts.Shop
 
     public sealed record ShopVm(
         Guid Id,
+        Guid UserId,
         string ShopName,
         string? LogoUrl,
         string? Description,
         string? TaxCode,
         string? OwnerFullName,
-        int StepCompleted
+        int StepCompleted,
+        bool IsActive
     );
 }

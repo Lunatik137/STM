@@ -13,7 +13,8 @@ namespace STM.Application.Contracts.Shop
         string ShopName,
         string? LogoUrl,
         string? Description,
-        Guid? AddressId
+        Guid? AddressId,
+        bool? IsActive
     );
 
     public sealed class UpdateShopBasicRequestValidator : AbstractValidator<UpdateShopBasicRequest>

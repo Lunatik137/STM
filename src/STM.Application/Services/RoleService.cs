@@ -313,10 +313,16 @@ public class RoleService : IRoleService
         return string.Empty;
     }
 
+
     public async Task<ErrorOr<List<UserRole>>> GetRolesByUserId(string v)
     {
         var result  = await  DBMA.GetListAsync<UserRole>("usp_UserRole_GetRolesByUserId", new { UserId = v });
         if (result.IsError) return result.Errors;
         return result.Value!;
+
+    public Task<bool> IsInRoleAsync(object value, string v)
+    {
+        throw new NotImplementedException();
+
     }
 }

@@ -25,9 +25,9 @@ namespace STM.Api.Controllers
 
         [HttpGet("getList")]
         [Authorize(Policy = Policies.EndpointAccess)]
-        public async Task<Result> GetListAsync(int pageNumber = 1, int pageSize = 10, string? searchText = null, int? level = null, Guid? parentId = null)
+        public async Task<Result> GetListAsync(string? searchText = null, int? level = null, Guid? parentId = null)
         {
-            return (await _service.GetAll(new GetAllProductCategoryRequest(pageNumber, pageSize, searchText, level, parentId))).ToResult();
+            return (await _service.GetAll(new GetAllProductCategoryRequest(searchText, level, parentId))).ToResult();
         }
 
         [HttpGet("getDetail")]
@@ -123,12 +123,12 @@ namespace STM.Api.Controllers
         /// <summary>
         /// Lấy danh sách danh mục sản phẩm theo cấu trúc cây
         /// </summary>
-        [HttpGet("getTree")]
-        [AllowAnonymous]
-        public async Task<Result> GetTreeAsync(int pageNumber = 1, int pageSize = 10)
-        {
-            return (await _service.GetTree(new GetTreeProductCategoryRequest(pageNumber, pageSize))).ToResult();
-        }
+        //[HttpGet("getTree")]
+        //[AllowAnonymous]
+        //public async Task<Result> GetTreeAsync(int pageNumber = 1, int pageSize = 10)
+        //{
+        //    return (await _service.GetTree(new GetTreeProductCategoryRequest(pageNumber, pageSize))).ToResult();
+        //}
 
     }
 }
