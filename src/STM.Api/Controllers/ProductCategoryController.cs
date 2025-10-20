@@ -119,16 +119,5 @@ namespace STM.Api.Controllers
                 _ => "Xoá nhiều danh mục thành công".ToResultOk(),
                 errors => errors.ToResultError());
         }
-
-        /// <summary>
-        /// Lấy danh sách danh mục sản phẩm theo cấu trúc cây
-        /// </summary>
-        //[HttpGet("getTree")]
-        //[AllowAnonymous]
-        //public async Task<Result> GetTreeAsync(int pageNumber = 1, int pageSize = 10)
-        //{
-        //    return (await _service.GetTree(new GetTreeProductCategoryRequest(pageNumber, pageSize))).ToResult();
-        //}
-
     }
 }

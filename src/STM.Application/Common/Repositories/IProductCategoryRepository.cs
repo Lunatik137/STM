@@ -12,7 +12,6 @@ public interface IProductCategoryRepository : IRepository<ProductCategory, Guid>
     Task<ErrorOr<List<ProductCategory>>> GetLeafCategories(Guid parentId);
     Task Create(ProductCategory category);
     Task Update(ProductCategory category);
-    Task DeleteMany(List<Guid> ids, string lastUpdatedBy);
     Task<ErrorOr<List<LookupVm>>> GetCombobox();
     Task<ErrorOr<List<ProductCategory>>> GetListParent(string? name);
     Task<ErrorOr<List<ProductCategory>>> GetTree(int pageNumber, int pageSize);

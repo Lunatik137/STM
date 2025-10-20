@@ -105,15 +105,6 @@ public class ProductCategoryRepository(DBMA dbm) :
         return DBMA.ExecStoreAsync("usp_ProductCategory_Update", category);
     }
 
-    public Task DeleteMany(List<Guid> ids, string lastUpdatedBy)
-    {
-        return DBMA.ExecStoreAsync("usp_ProductCategory_DeleteMany", new
-        {
-            Ids = string.Join(",", ids),
-            LastUpdatedBy = lastUpdatedBy
-        });
-    }
-
     public async Task<ErrorOr<List<LookupVm>>> GetCombobox()
     {
         var result = await DBMA.GetListAsync<ProductCategory>("usp_ProductCategory_GetCombobox");
@@ -127,7 +118,6 @@ public class ProductCategoryRepository(DBMA dbm) :
         return lookupList;
     }
 
-
     public Task<ErrorOr<List<ProductCategory>>> GetListParent(string? name)
     {
         return DBMA.GetListAsync<ProductCategory>(
@@ -135,6 +125,7 @@ public class ProductCategoryRepository(DBMA dbm) :
             new { Name = name }
         );
     }
+
     public Task<ErrorOr<List<ProductCategory>>> GetTree(int pageNumber, int pageSize)
     {
         return DBMA.GetListAsync<ProductCategory>(
