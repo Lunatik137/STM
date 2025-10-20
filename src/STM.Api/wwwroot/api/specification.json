@@ -3245,7 +3245,7 @@
         ]
       }
     },
-    "/api/ProductComment/{pId}/getAll": {
+    "/api/ProductComment/getAll": {
       "get": {
         "tags": [
           "ProductComment"
@@ -3255,8 +3255,7 @@
         "parameters": [
           {
             "name": "pId",
-            "in": "path",
-            "required": true,
+            "in": "query",
             "schema": {
               "type": "string",
               "format": "guid"
@@ -3314,7 +3313,7 @@
         ]
       }
     },
-    "/api/ProductComment/{pId}/insert": {
+    "/api/ProductComment/insert": {
       "post": {
         "tags": [
           "ProductComment"
@@ -3324,8 +3323,7 @@
         "parameters": [
           {
             "name": "pId",
-            "in": "path",
-            "required": true,
+            "in": "query",
             "schema": {
               "type": "string",
               "format": "guid"
@@ -3364,7 +3362,7 @@
         ]
       }
     },
-    "/api/ProductComment/{pId}/likeItemRating": {
+    "/api/ProductComment/likeItemRating": {
       "post": {
         "tags": [
           "ProductComment"
@@ -3374,8 +3372,7 @@
         "parameters": [
           {
             "name": "pId",
-            "in": "path",
-            "required": true,
+            "in": "query",
             "schema": {
               "type": "string",
               "format": "guid"
@@ -4010,7 +4007,7 @@
         ]
       }
     },
-    "/api/products/{id}/favorite": {
+    "/api/products/favorite": {
       "put": {
         "tags": [
           "Product"
@@ -4019,8 +4016,7 @@
         "parameters": [
           {
             "name": "id",
-            "in": "path",
-            "required": true,
+            "in": "query",
             "schema": {
               "type": "string",
               "format": "guid"
