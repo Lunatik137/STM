@@ -31,6 +31,13 @@ namespace STM.Infrastructure.Repositories
             if (result.IsError) return result.Errors;
             return result.Value!;
         }
+
+        public async Task<ErrorOr<string>> Delete(ProductComment[] comment)
+        {
+            var result = await DBMA.BulkMergeAsync(comment.ToDataTable(), "product_comments");
+            if (result.IsError) return result.Errors;
+            return "";
+        }
     }
 }
 

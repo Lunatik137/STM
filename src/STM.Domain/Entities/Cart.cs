@@ -34,6 +34,7 @@ namespace STM.Domain.Entities
         public int Quantity { get; set; } = 1;
         public decimal UnitPrice { get; set; }
     }
+
     public class CartItemRespone : AuditableEntity<Guid>
     {
         public CartItemRespone()

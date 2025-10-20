@@ -1,121 +1,54 @@
+using STM.Domain.Common;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
 namespace STM.Application.Contracts.Order
 {
+
     public record CreateOrderRequest(
+             // Liên Kết
     Guid ShopId,
-    Guid? CustomerId,
-
-    // Buyer info
-    string BuyerName,
-    string BuyerPhone,
-    string? BuyerEmail,
-    string? BuyerNote,
-
-    // Shipping info
-    string ShippingName,
-    string ShippingPhone,
-    string ShippingAddress,
-    string? ShippingWard,
-    string? ShippingDistrict,
-    string? ShippingProvince,
-
-    // Payment
+    Guid DeliveryAddressId,
+    //Guid CarrierId,
+    // Status
     int PaymentMethodId,
+    // Ghi chú
+    string? BuyerNote = null,
+    // Navigation
+    List<CreateOrderItemRequest> OrderItems = null,
+    // Add voucher_claim tables
+    List<Guid>? VoucherId = null
 
-    // Shipping
-    string? ShippingCarrier,
-    string? ShippingServiceName,
-    decimal ShippingFee,
+    // Add payment_transaction tables
 
-    // Items
-    List<CreateOrderItemRequest> Items,
-
-    // Discounts
-    decimal VoucherDiscount = 0,
-    decimal PlatformVoucherDiscount = 0
-);
-
+    );
+   
     public record CreateOrderItemRequest(
     Guid ProductId,
-    int Quantity,
-    decimal UnitPrice,
-    decimal DiscountAmount = 0
+    int Quantity
 );
 
+    public record OrderFinancialInfo
+    {
+        public decimal MerchandiseSubtotal { get; set; }
+        public decimal VoucherDiscount { get; set; }
+        public decimal PlatformVoucherDiscount { get; set; }
+        public decimal? ShippingFee { get; set; } = 0;
+        public decimal ShippingFeeDiscount { get; set; } = 0;
+        public decimal ShippingFeeByBuyer { get; set; } = 0;
+        public decimal InsuranceFee { get; set; } = 0;
+        public decimal PlatformFee { get; set; }
+        public decimal TaxAmount { get; set; }
+        public decimal TransactionFee { get; set; } = 0;
+        public decimal SellerRevenue { get; set; } = 0;
+        public decimal CodAmount { get; set; } = 0;
+        public decimal CodReleased { get; set; } = 0;
+    }
 
-    public record OrderVm(
-    Guid Id,
-    string OrderCode,
-    string BuyerName,
-    string BuyerPhone,
-    int OrderStatusId,
-    string OrderStatusName,
-    int PaymentMethodId,
-    string PaymentMethodName,
-    string PaymentStatus,
-    decimal TotalAmount,
-    DateTime OrderCreatedAt,
-    int ItemCount
-);
 
-    public record OrderDetailVm(
-        Guid Id,
-        string OrderCode,
-        Guid ShopId,
-
-        // Customer
-        Guid? CustomerId,
-        string? BuyerNote,
-
-        // Shipping
-        string ShippingName,
-        string ShippingPhone,
-        string ShippingAddress,
-        string? ShippingWard,
-        string? ShippingDistrict,
-        string? ShippingProvince,
-
-        // Status
-        int OrderStatusId,
-        string OrderStatusName,    
-        int PaymentMethodId,
-        string PaymentMethodName,
-        string PaymentStatus,
-
-        // Shipping info
-        string? ShippingCarrier,
-        string? TrackingNumber,
-        decimal ShippingFee,
-
-        // Pricing
-        decimal MerchandiseSubtotal,
-        decimal ShippingSubtotal,
-        decimal VoucherDiscount,
-        decimal TotalAmount,
-
-        // Dates
-        DateTime OrderCreatedAt,
-        DateTime? PaidAt,
-        DateTime? ShippedAt,
-        DateTime? DeliveredAt,
-
-        // Items
-        List<OrderItemVm> Items
-    );
-
-    public record OrderItemVm(
-        Guid Id,
-        Guid ProductId,
-        string ProductName,
-        decimal UnitPrice,
-        int Quantity,
-        decimal TotalPrice,
-        decimal DiscountAmount
-    );
 
 }

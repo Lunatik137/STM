@@ -2444,8 +2444,8 @@
         "tags": [
           "Order"
         ],
-        "summary": "Lấy danh sách đơn hàng",
-        "operationId": "Order_GetList",
+        "summary": "Lấy danh sách đơn hàng khách hàng",
+        "operationId": "Order_GetBuyerOrders",
         "parameters": [
           {
             "name": "PageNumber",
@@ -2505,33 +2505,24 @@
             "x-position": 6
           },
           {
-            "name": "PaymentStatus",
+            "name": "CarrierId",
             "in": "query",
             "schema": {
               "type": "string",
+              "format": "guid",
               "nullable": true
             },
             "x-position": 7
           },
           {
-            "name": "FromDate",
+            "name": "ServiceId",
             "in": "query",
             "schema": {
               "type": "string",
-              "format": "date-time",
+              "format": "guid",
               "nullable": true
             },
             "x-position": 8
-          },
-          {
-            "name": "ToDate",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "date-time",
-              "nullable": true
-            },
-            "x-position": 9
           }
         ],
         "responses": {
@@ -2553,13 +2544,223 @@
         ]
       }
     },
-    "/api/orders/getDetail": {
+    "/api/seller/orders": {
       "get": {
         "tags": [
           "Order"
         ],
-        "summary": "Lấy chi tiết đơn hàng",
-        "operationId": "Order_GetDetail",
+        "summary": "Lấy danh sách đơn hàng seller",
+        "operationId": "Order_GetSellerOrders",
+        "parameters": [
+          {
+            "name": "PageNumber",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "x-position": 1
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "x-position": 2
+          },
+          {
+            "name": "SearchText",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 3
+          },
+          {
+            "name": "CustomerId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 4
+          },
+          {
+            "name": "ShopId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 5
+          },
+          {
+            "name": "OrderStatusId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "nullable": true
+            },
+            "x-position": 6
+          },
+          {
+            "name": "CarrierId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 7
+          },
+          {
+            "name": "ServiceId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 8
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/admin/orders": {
+      "get": {
+        "tags": [
+          "Order"
+        ],
+        "summary": "Lấy danh sách đơn hàng admin",
+        "operationId": "Order_GetAdminOrders",
+        "parameters": [
+          {
+            "name": "PageNumber",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "x-position": 1
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "x-position": 2
+          },
+          {
+            "name": "SearchText",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
+            },
+            "x-position": 3
+          },
+          {
+            "name": "CustomerId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 4
+          },
+          {
+            "name": "ShopId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 5
+          },
+          {
+            "name": "OrderStatusId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "nullable": true
+            },
+            "x-position": 6
+          },
+          {
+            "name": "CarrierId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 7
+          },
+          {
+            "name": "ServiceId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 8
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/buyer/order/etail": {
+      "get": {
+        "tags": [
+          "Order"
+        ],
+        "summary": "Lấy chi tiết đơn hàng customer",
+        "operationId": "Order_GetBuyerOrderDetail",
         "parameters": [
           {
             "name": "id",
@@ -2590,7 +2791,81 @@
         ]
       }
     },
-    "/api/orders/create": {
+    "/api/seller/order/detail": {
+      "get": {
+        "tags": [
+          "Order"
+        ],
+        "summary": "Lấy chi tiết đơn hàng seller",
+        "operationId": "Order_GetSellerOrderDetail",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/admin/order/detail": {
+      "get": {
+        "tags": [
+          "Order"
+        ],
+        "summary": "Lấy chi tiết đơn hàng admin",
+        "operationId": "Order_GetAdminOrderDetail",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/create": {
       "post": {
         "tags": [
           "Order"
@@ -2628,133 +2903,19 @@
         ]
       }
     },
-    "/api/orders/updateStatus": {
-      "put": {
-        "tags": [
-          "Order"
-        ],
-        "summary": "Cập nhật trạng thái đơn hàng",
-        "operationId": "Order_UpdateStatus",
-        "requestBody": {
-          "x-name": "request",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateOrderStatusRequest"
-              }
-            }
-          },
-          "required": true,
-          "x-position": 1
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Result"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "Bearer": []
-          }
-        ]
-      }
-    },
-    "/api/orders/updatePaymentStatus": {
-      "put": {
-        "tags": [
-          "Order"
-        ],
-        "summary": "Cập nhật trạng thái thanh toán",
-        "operationId": "Order_UpdatePaymentStatus",
-        "requestBody": {
-          "x-name": "request",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdatePaymentStatusRequest"
-              }
-            }
-          },
-          "required": true,
-          "x-position": 1
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Result"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "Bearer": []
-          }
-        ]
-      }
-    },
-    "/api/orders/updateShipping": {
-      "put": {
-        "tags": [
-          "Order"
-        ],
-        "summary": "Cập nhật thông tin vận chuyển",
-        "operationId": "Order_UpdateShipping",
-        "requestBody": {
-          "x-name": "request",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateShippingInfoRequest"
-              }
-            }
-          },
-          "required": true,
-          "x-position": 1
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Result"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "Bearer": []
-          }
-        ]
-      }
-    },
-    "/api/orders/cancel": {
+    "/api/payment/zalopay/create": {
       "post": {
         "tags": [
-          "Order"
+          "Payment"
         ],
-        "summary": "Hủy đơn hàng",
-        "operationId": "Order_Cancel",
+        "summary": "Tạo đơn thanh toán ZaloPay (test)",
+        "operationId": "Payment_CreatePayment",
         "requestBody": {
           "x-name": "request",
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CancelOrderRequest"
+                "$ref": "#/components/schemas/CreatePaymentRequest"
               }
             }
           },
@@ -2765,19 +2926,47 @@
           "200": {
             "description": "",
             "content": {
-              "application/json": {
+              "application/octet-stream": {
                 "schema": {
-                  "$ref": "#/components/schemas/Result"
+                  "type": "string",
+                  "format": "binary"
                 }
               }
             }
           }
+        }
+      }
+    },
+    "/api/payment/zalopay/callback": {
+      "post": {
+        "tags": [
+          "Payment"
+        ],
+        "summary": "Callback từ ZaloPay (sau khi người dùng thanh toán xong)",
+        "operationId": "Payment_Callback",
+        "requestBody": {
+          "x-name": "body",
+          "content": {
+            "application/json": {
+              "schema": {}
+            }
+          },
+          "required": true,
+          "x-position": 1
         },
-        "security": [
-          {
-            "Bearer": []
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
           }
-        ]
+        }
       }
     },
     "/api/positions/getList": {
@@ -3326,6 +3515,246 @@
         }
       }
     },
+    "/api/ProductComment/{pId}/getAll": {
+      "get": {
+        "tags": [
+          "ProductComment"
+        ],
+        "summary": "lấy danh sách bình luận của sản phẩm cần có productId",
+        "operationId": "ProductComment_GetAllCommentOfProduct",
+        "parameters": [
+          {
+            "name": "pId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          },
+          {
+            "name": "p",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "x-position": 2
+          },
+          {
+            "name": "ratingstar",
+            "in": "query",
+            "description": "lọc theo số sao",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "nullable": true
+            },
+            "x-position": 3
+          },
+          {
+            "name": "commentType",
+            "in": "query",
+            "description": "1 là bl có hình ảnh 2 là bl có bình luận",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "nullable": true
+            },
+            "x-position": 4
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/ProductComment/{pId}/insert": {
+      "post": {
+        "tags": [
+          "ProductComment"
+        ],
+        "summary": "đăng comment cho sản phẩm cần có productId",
+        "operationId": "ProductComment_CreateCommentOfProduct",
+        "parameters": [
+          {
+            "name": "pId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          }
+        ],
+        "requestBody": {
+          "x-name": "request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCommentRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 2
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/ProductComment/{pId}/likeItemRating": {
+      "post": {
+        "tags": [
+          "ProductComment"
+        ],
+        "summary": "thích bình  luận",
+        "operationId": "ProductComment_LikeItemRating",
+        "parameters": [
+          {
+            "name": "pId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          },
+          {
+            "name": "Type",
+            "in": "query",
+            "description": "type = 1 thích type = 2 bỏ thích",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "x-position": 2
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/ProductComment/update": {
+      "put": {
+        "tags": [
+          "ProductComment"
+        ],
+        "operationId": "ProductComment_UpdateCommentOfProduct",
+        "requestBody": {
+          "x-name": "request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCommentRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/ProductComment/delete": {
+      "delete": {
+        "tags": [
+          "ProductComment"
+        ],
+        "operationId": "ProductComment_DeleteCommentOfProduct",
+        "parameters": [
+          {
+            "name": "commentId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
     "/api/products/getAll": {
       "get": {
         "tags": [
@@ -3822,171 +4251,6 @@
           {
             "name": "Type",
             "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            },
-            "x-position": 2
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Result"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "Bearer": []
-          }
-        ]
-      }
-    },
-    "/api/products/{id}/comments": {
-      "get": {
-        "tags": [
-          "Product"
-        ],
-        "summary": "lấy danh sách bình luận của sản phẩm",
-        "operationId": "Product_GetAllCommentOfProduct",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "guid"
-            },
-            "x-position": 1
-          },
-          {
-            "name": "p",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            },
-            "x-position": 2
-          },
-          {
-            "name": "ratingstar",
-            "in": "query",
-            "description": "lọc theo số sao",
-            "schema": {
-              "type": "integer",
-              "format": "int32",
-              "nullable": true
-            },
-            "x-position": 3
-          },
-          {
-            "name": "commentType",
-            "in": "query",
-            "description": "1 là bl có hình ảnh 2 là bl có bình luận",
-            "schema": {
-              "type": "integer",
-              "format": "int32",
-              "nullable": true
-            },
-            "x-position": 4
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Result"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "Bearer": []
-          }
-        ]
-      },
-      "post": {
-        "tags": [
-          "Product"
-        ],
-        "summary": "đăng comment cho sản phẩm",
-        "operationId": "Product_CreateCommentOfProduct",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "guid"
-            },
-            "x-position": 1
-          }
-        ],
-        "requestBody": {
-          "x-name": "request",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateCommentRequest"
-              }
-            }
-          },
-          "required": true,
-          "x-position": 2
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Result"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "Bearer": []
-          }
-        ]
-      }
-    },
-    "/api/products/comments/{id}/likeItemRating": {
-      "post": {
-        "tags": [
-          "Product"
-        ],
-        "summary": "thích bình  luận",
-        "operationId": "Product_LikeItemRating",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "guid"
-            },
-            "x-position": 1
-          },
-          {
-            "name": "Type",
-            "in": "query",
-            "description": "type = 1 thích type = 2 bỏ thích",
             "schema": {
               "type": "integer",
               "format": "int32"
@@ -5802,75 +6066,31 @@
             "type": "string",
             "format": "guid"
           },
-          "customerId": {
+          "deliveryAddressId": {
             "type": "string",
-            "format": "guid",
-            "nullable": true
-          },
-          "buyerName": {
-            "type": "string"
-          },
-          "buyerPhone": {
-            "type": "string"
-          },
-          "buyerEmail": {
-            "type": "string",
-            "nullable": true
-          },
-          "buyerNote": {
-            "type": "string",
-            "nullable": true
-          },
-          "shippingName": {
-            "type": "string"
-          },
-          "shippingPhone": {
-            "type": "string"
-          },
-          "shippingAddress": {
-            "type": "string"
-          },
-          "shippingWard": {
-            "type": "string",
-            "nullable": true
-          },
-          "shippingDistrict": {
-            "type": "string",
-            "nullable": true
-          },
-          "shippingProvince": {
-            "type": "string",
-            "nullable": true
+            "format": "guid"
           },
           "paymentMethodId": {
             "type": "integer",
             "format": "int32"
           },
-          "shippingCarrier": {
+          "buyerNote": {
             "type": "string",
             "nullable": true
           },
-          "shippingServiceName": {
-            "type": "string",
-            "nullable": true
-          },
-          "shippingFee": {
-            "type": "number",
-            "format": "decimal"
-          },
-          "items": {
+          "orderItems": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CreateOrderItemRequest"
             }
           },
-          "voucherDiscount": {
-            "type": "number",
-            "format": "decimal"
-          },
-          "platformVoucherDiscount": {
-            "type": "number",
-            "format": "decimal"
+          "voucherId": {
+            "type": "array",
+            "nullable": true,
+            "items": {
+              "type": "string",
+              "format": "guid"
+            }
           }
         }
       },
@@ -5885,79 +6105,18 @@
           "quantity": {
             "type": "integer",
             "format": "int32"
-          },
-          "unitPrice": {
-            "type": "number",
-            "format": "decimal"
-          },
-          "discountAmount": {
-            "type": "number",
-            "format": "decimal"
           }
         }
       },
-      "UpdateOrderStatusRequest": {
+      "CreatePaymentRequest": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "orderId": {
-            "type": "string",
-            "format": "guid"
-          },
-          "newStatusId": {
+          "amount": {
             "type": "integer",
-            "format": "int32"
+            "format": "int64"
           },
-          "note": {
-            "type": "string",
-            "nullable": true
-          }
-        }
-      },
-      "UpdatePaymentStatusRequest": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "orderId": {
-            "type": "string",
-            "format": "guid"
-          },
-          "newStatus": {
-            "type": "string"
-          }
-        }
-      },
-      "UpdateShippingInfoRequest": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "orderId": {
-            "type": "string",
-            "format": "guid"
-          },
-          "trackingNumber": {
-            "type": "string",
-            "nullable": true
-          },
-          "shippingCarrier": {
-            "type": "string",
-            "nullable": true
-          },
-          "shippingServiceName": {
-            "type": "string",
-            "nullable": true
-          }
-        }
-      },
-      "CancelOrderRequest": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "orderId": {
-            "type": "string",
-            "format": "guid"
-          },
-          "cancelReason": {
+          "description": {
             "type": "string"
           }
         }
@@ -6066,6 +6225,30 @@
           },
           "active": {
             "type": "boolean"
+          }
+        }
+      },
+      "CreateCommentRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "guid",
+            "nullable": true
+          },
+          "content": {
+            "type": "string"
+          },
+          "rating": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -6243,30 +6426,6 @@
           }
         }
       },
-      "CreateCommentRequest": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "guid",
-            "nullable": true
-          },
-          "content": {
-            "type": "string"
-          },
-          "rating": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "images": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        }
-      },
       "CreateRoleRequest": {
         "type": "object",
         "additionalProperties": false,
@@ -6391,6 +6550,10 @@
           "addressId": {
             "type": "string",
             "format": "guid",
+            "nullable": true
+          },
+          "isActive": {
+            "type": "boolean",
             "nullable": true
           }
         }

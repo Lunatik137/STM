@@ -278,57 +278,6 @@ public class ProductController : ControllerBase
            );
     }
 
-    /// <summary>
-    /// lấy danh sách bình luận của sản phẩm
-    /// </summary>
-    /// <param name="ratingstar">lọc theo số sao</param>
-    /// <param name="commentType">1 là bl có hình ảnh 2 là bl có bình luận</param>
-
-    [OptionalAuthorize]
-    [HttpGet("{id}/comments")]
     
-    public async Task<Result> GetAllCommentOfProductAsync(Guid id, int p, int? ratingstar, int? commentType)
-    {
-        if (p <= 0) p = 1;
-        int pageSize = 10;
-        var result = await _productService.GetAllCommentOfProduct(id, p, pageSize, ratingstar, commentType);
-        return result.Match(
-           value => value.ToResultOk(),
-           errors => errors.ToResultError()
-           );
-    }
-
-
-    /// <summary>
-    /// đăng comment cho sản phẩm
-    /// </summary>
-    
-    [HttpPost("{id}/comments")]
-    [Authorize]
-    public async Task<Result> CreateCommentOfProductAsync(Guid id, CreateCommentRequest request)
-    {
-        var msg = await _productService.CreateCommentOfProduct(id.ToString(), request);
-        return msg.Match(
-           value => value.ToResultOk(),
-           errors => errors.ToResultError()
-           );
-    }
-
-    /// <summary>
-    /// thích bình  luận
-    /// </summary>
-
-    /// <param name="Type">type = 1 thích type = 2 bỏ thích</param>
-    /// <returns></returns>
-    [HttpPost("comments/{id}/likeItemRating")]
-    [Authorize]
-    public async Task<Result> LikeItemRatingAsync(Guid id, int Type)
-    {
-        var msg = await _productService.LikeItemRatingAsync(id.ToString(), Type);
-        return msg.Match(
-           value => "Thành công".ToResultOk(),
-           errors => errors.ToResultError()
-           );
-    }
 
 }
