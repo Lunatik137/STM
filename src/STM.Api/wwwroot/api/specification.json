@@ -5417,19 +5417,57 @@
         }
       }
     },
-    "/api/vouchers/create": {
+    "/api/vouchers/create-admin": {
       "post": {
         "tags": [
           "Voucher"
         ],
-        "summary": "Tạo voucher",
-        "operationId": "Voucher_Create",
+        "summary": "Tạo voucher (cho admin)",
+        "operationId": "Voucher_AdminCreate",
         "requestBody": {
           "x-name": "request",
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreateVoucherRequest"
+                "$ref": "#/components/schemas/AdminCreateVoucherRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/vouchers/create-shop": {
+      "post": {
+        "tags": [
+          "Voucher"
+        ],
+        "summary": "Tạo voucher (cho shop)",
+        "operationId": "Voucher_ShopCreate",
+        "requestBody": {
+          "x-name": "request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShopCreateVoucherRequest"
               }
             }
           },
@@ -6811,7 +6849,7 @@
           }
         }
       },
-      "CreateVoucherRequest": {
+      "AdminCreateVoucherRequest": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
@@ -6819,6 +6857,55 @@
             "type": "string"
           },
           "voucherType": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "discountType": {
+            "type": "string"
+          },
+          "discountValue": {
+            "type": "number",
+            "format": "decimal"
+          },
+          "maxDiscount": {
+            "type": "number",
+            "format": "decimal",
+            "nullable": true
+          },
+          "minOrderAmount": {
+            "type": "number",
+            "format": "decimal"
+          },
+          "totalQuota": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "perUserQuota": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "visibility": {
+            "type": "string"
+          },
+          "startAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ShopCreateVoucherRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
             "type": "string"
           },
           "name": {

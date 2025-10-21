@@ -12,7 +12,8 @@ public interface IVoucherService
 {
     Task<ErrorOr<PaginatedListWithPermissions<VoucherVm>>> GetAll(GetAllVoucherRequest request);
     Task<ErrorOr<(VoucherDetailVm, Dictionary<string, bool> ButtonShow)>> GetDetail(GetVoucherDetailRequest request);
-    Task<ErrorOr<Success>> Create(CreateVoucherRequest r);
+    Task<ErrorOr<Success>> AdminCreate(AdminCreateVoucherRequest r);
+    Task<ErrorOr<Success>> ShopCreate(ShopCreateVoucherRequest r);
     Task<ErrorOr<Success>> Update(UpdateVoucherRequest r, CancellationToken ct = default);
     Task<ErrorOr<Success>> Delete(Guid id);
 
@@ -87,7 +88,7 @@ public class VoucherService : IVoucherService
         return (vm, buttonShow);
     }
 
-    public async Task<ErrorOr<Success>> Create(CreateVoucherRequest r)
+    public async Task<ErrorOr<Success>> AdminCreate(AdminCreateVoucherRequest r)
     {
         var entity = new Voucher
         {
@@ -95,7 +96,35 @@ public class VoucherService : IVoucherService
             Code = r.Code,
             VoucherType = r.VoucherType,
             Name = r.Name,
-            OwnerType = r.VoucherType == "SHOP" ? "SHOP" : "PLATFORM",
+            OwnerType = "PLATFORM",
+            DiscountType = r.DiscountType,
+            DiscountValue = r.DiscountValue,
+            MaxDiscount = r.MaxDiscount,
+            MinOrderAmount = r.MinOrderAmount,
+            TotalQuota = r.TotalQuota,
+            PerUserQuota = r.PerUserQuota,
+            Visibility = r.Visibility,
+            StartAt = r.StartAt,
+            EndAt = r.EndAt,
+            Status = null,
+            CreatedBy = _user.Id,
+            CreatedAt = DateTime.UtcNow,
+            LastUpdatedBy = _user.Id,
+            LastUpdatedAt = DateTime.UtcNow,
+            IsDeleted = false
+        };
+
+        await _repo.Create(entity);
+        return Result.Success;
+    }
+    public async Task<ErrorOr<Success>> ShopCreate(ShopCreateVoucherRequest r)
+    {
+        var entity = new Voucher
+        {
+            Id = Guid.CreateVersion7(),
+            Code = r.Code,
+            Name = r.Name,
+            OwnerType = "SHOP",
             ShopId = string.IsNullOrWhiteSpace(r.ShopId) ? null : Guid.Parse(r.ShopId),
             DiscountType = r.DiscountType,
             DiscountValue = r.DiscountValue,
