@@ -216,7 +216,7 @@ public class ProductController : ControllerBase
 
 
     [HttpGet("getList")]
-
+    [OptionalAuthorize]
     public async Task<Result> GetProductsAsync(
         int p,
 
