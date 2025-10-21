@@ -4102,6 +4102,56 @@
         ]
       }
     },
+    "/api/products/getFavoritedItems": {
+      "get": {
+        "tags": [
+          "Product"
+        ],
+        "operationId": "Product_GetFavoritedItems",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/products/getRecentItems": {
+      "get": {
+        "tags": [
+          "Product"
+        ],
+        "operationId": "Product_GetRecentItems",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
     "/api/recommend/relatedCategoryItem": {
       "get": {
         "tags": [

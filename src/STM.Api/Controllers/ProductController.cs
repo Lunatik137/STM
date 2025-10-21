@@ -292,6 +292,26 @@ public class ProductController : ControllerBase
            );
     }
 
-    
+    [Authorize]
+    [HttpGet("getFavoritedItems")]
+    public async Task<Result> GetFavoritedItems()
+    {
+        var msg = await _productService.GetFavoritedItems();
+        return msg.Match(
+           value => new { Data = value }.ToResultOk(),
+           errors => errors.ToResultError()
+           );
+    }
+
+    [Authorize]
+    [HttpGet("getRecentItems")]
+    public async Task<Result> GetRecentItems()
+    {
+        var msg = await _productService.GetRecentItems();
+        return msg.Match(
+           value => new { Data = value }.ToResultOk(),
+           errors => errors.ToResultError()
+           );
+    }
 
 }
