@@ -4188,6 +4188,51 @@
         ]
       }
     },
+    "/api/products/getRecommendedItems": {
+      "get": {
+        "tags": [
+          "Product"
+        ],
+        "operationId": "Product_RecommendItem",
+        "parameters": [
+          {
+            "name": "pageNumber",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "x-position": 1
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "x-position": 2
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
     "/api/products/favorite": {
       "put": {
         "tags": [
@@ -4351,51 +4396,6 @@
             }
           }
         }
-      }
-    },
-    "/api/recommend/recommendItem": {
-      "get": {
-        "tags": [
-          "Recommend"
-        ],
-        "operationId": "Recommend_RecommendItem",
-        "parameters": [
-          {
-            "name": "pageNumber",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            },
-            "x-position": 1
-          },
-          {
-            "name": "pageSize",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            },
-            "x-position": 2
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Result"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "Bearer": []
-          }
-        ]
       }
     },
     "/api/roles/create": {
@@ -5087,6 +5087,31 @@
             "x-position": 2
           }
         ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/shops/followed-shops": {
+      "get": {
+        "tags": [
+          "Shop"
+        ],
+        "operationId": "Shop_GetFollowedShops",
         "responses": {
           "200": {
             "description": "",

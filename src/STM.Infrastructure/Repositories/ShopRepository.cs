@@ -48,6 +48,14 @@ namespace STM.Infrastructure.Repositories
         );
         }
 
+        public Task<ErrorOr<List<Shop>>> GetFollowedShops(Guid userId)
+        {
+            return DBMA.GetListAsync<Shop>(
+            "usp_UserLike_GetFollowedShops",
+            new { UserId = userId}
+        );
+        }
+
         //Tạo Shop cơ bản (Step 1)
         public Task<ErrorOr<Success>> Create(Shop shop)
             => DBMA.ExecStoreAsync("usp_Shop_Create", new
@@ -118,12 +126,6 @@ namespace STM.Infrastructure.Repositories
             ApprovalStatus = shop.ApprovalStatus,
             ApprovalNote = shop.ApprovalNote
         });
-
-        //public Task<ErrorOr<Success>> Delete(List<Guid> ids, string lastUpdatedBy)
-        //    => DBMA.ExecStoreAsync("usp_Shop_Delete", new
-        //    {
-        //        Ids = string.Join(",", ids)
-        //    });
 
 
         public async Task<ErrorOr<string>> Upsert(List<Shop> shops)
