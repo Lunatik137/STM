@@ -33,11 +33,11 @@ namespace STM.Infrastructure.Repositories
         }
         
 
-        public Task<ErrorOr<Shop?>> GetById(Guid id)
+        public Task<ErrorOr<Shop?>> GetById(Guid id, Guid? userId)
         {
             return DBMA.GetOneAsync<Shop>(
             "usp_Shop_GetById",
-            new { Id = id }
+            new { Id = id, UserId = userId }
         );
         }
         public Task<ErrorOr<Shop?>> GetByUserId(Guid userId)

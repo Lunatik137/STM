@@ -3,6 +3,7 @@ using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using STM.Api.Extensions;
+using STM.Api.Infrastructure;
 using STM.Application.Common.Constant;
 using STM.Application.Contracts.ProductCategory;
 using STM.Application.Contracts.Shop;
@@ -35,7 +36,7 @@ namespace STM.Api.Controllers
         /// Lấy chi tiết shop theo Id
         /// </summary>
         [HttpGet("getDetail")]
-        public async Task<Result> GetDetail(Guid id)
+        public async Task<Result> GetDetailAsync(Guid id)
         {
             var result = await _service.GetDetail(new GetShopDetailRequest(id));
             return result.Match(
@@ -193,6 +194,42 @@ namespace STM.Api.Controllers
             return result.Match(
                 _ => "Xoá nhiều shop thành công".ToResultOk(),
                 errors => errors.ToResultError());
-        } 
+        }
+
+        /// <summary>
+        /// Lấy chi tiết shop (có hoặc không đăng nhập)
+        /// </summary>
+        [OptionalAuthorize]
+        [HttpGet("detail")]
+        public async Task<Result> GetDetail(Guid id)
+        {
+            var result = await _service.GetDetailForGuest(new GetShopDetailRequest(id));
+            return result.Match(
+                value =>
+                {
+                    var (data, buttonShow) = value;
+                    return new { Data = data, ButtonShow = buttonShow }.ToResultOk();
+                },
+                errors => errors.ToResultError()
+            );
+        }
+
+        /// <summary>
+        /// Theo dõi hoặc bỏ theo dõi shop
+        /// type = 1 (Follow), type = 2 (Unfollow)
+        /// </summary>
+        [Authorize]
+        [HttpPut("follow")]
+        public async Task<Result> FollowShop(Guid id, int type)
+        {
+            var result = await _service.FollowShopAsync(id, type);
+            return result.Match(
+                value => type == 1
+                    ? "Theo dõi shop thành công".ToResultOk()
+                    : "Bỏ theo dõi shop thành công".ToResultOk(),
+                errors => errors.ToResultError()
+            );
+        }
+
     }
 }

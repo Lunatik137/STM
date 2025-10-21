@@ -7,18 +7,20 @@ using System.Threading.Tasks;
 namespace STM.Application.Contracts.Shop
 {
     public sealed record GetShopDetailRequest(
-     Guid Id
+        Guid Id
     );
 
     public sealed record GetShopByUserIdRequest(
-     Guid UserId
+        Guid UserId
     );
 
     public sealed record ShopDetailVm(
-     Guid Id,
-     string ShopName,
-     string Description,
-     string? LogoUrl,
-     DateTime CreatedAt
+        Guid Id,
+        string ShopName,
+        string Description,
+        string? LogoUrl,
+        DateTime CreatedAt,
+        int FollowerCount,
+        bool IsFollow
     );
 }
