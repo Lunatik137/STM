@@ -266,6 +266,20 @@ public class ProductController : ControllerBase
 
     }
 
+    [HttpGet("getRecommendedItems")]
+    [OptionalAuthorize]
+    public async Task<Result> RecommendItem(int pageNumber, int pageSize)
+    {
+        if (pageNumber <= 0) pageNumber = 1;
+        if (pageSize <= 0) pageSize = 10;
+        var result = await _productService.GetRecommendedItems(pageNumber, pageSize);
+        return result.Match(
+            value => new { Data = value }.ToResultOk(),
+            errors => errors.ToResultError());
+    }
+    
+
+
 
     [Authorize]
     [HttpPut("favorite")]
