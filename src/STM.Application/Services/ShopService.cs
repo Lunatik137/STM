@@ -29,6 +29,8 @@ namespace STM.Application.Services
         Task<ErrorOr<Success>> UpdateStep(UpdateShopStepRequest request);
         Task<ErrorOr<Success>> UpdateApprovalAsync(UpdateShopApprovalRequest request);
         Task<ErrorOr<string>> Delete(List<Guid> ids);
+        Task<ErrorOr<string>> FollowShopAsync(Guid shopId, int type);
+        Task<ErrorOr<(ShopDetailVm, Dictionary<string, bool>)>> GetDetailForGuest(GetShopDetailRequest request);
     }
 
     public class ShopService : IShopService
@@ -82,7 +84,7 @@ namespace STM.Application.Services
         }
         public async Task<ErrorOr<ShopDetailVm>> GetDetail(GetShopDetailRequest request)
         {
-            var result = await _repository.GetById(request.Id);
+            var result = await _repository.GetById(request.Id, null);
             if (result.IsError) return result.Errors;
 
             if (result.Value == null)
@@ -93,7 +95,9 @@ namespace STM.Application.Services
                 result.Value.ShopName,
                 result.Value.Description,
                 result.Value.LogoUrl,
-                result.Value.CreatedAt
+                result.Value.CreatedAt,
+                result.Value.FollowerCount,
+                result.Value.IsFollow
             );
 
             return response;
@@ -111,7 +115,9 @@ namespace STM.Application.Services
                 result.Value.ShopName,
                 result.Value.Description,
                 result.Value.LogoUrl,
-                result.Value.CreatedAt
+                result.Value.CreatedAt,
+                result.Value.FollowerCount,
+                result.Value.IsFollow
             );
 
             return response;
@@ -216,7 +222,7 @@ namespace STM.Application.Services
         {
             foreach (var id in ids)
             {
-                var result = await _unitOfWork.Shops.GetById(id);
+                var result = await _unitOfWork.Shops.GetById(id, null);
                 if (result.IsError) return result.Errors;
                 Shop? shop = result.Value;
                 if (shop == null || shop.IsDeleted)
@@ -227,6 +233,122 @@ namespace STM.Application.Services
             }
             return "";
         }
+
+        public async Task<ErrorOr<string>> FollowShopAsync(Guid shopId, int type)
+        {
+            var msg = await _repository.GetById(shopId, null);
+            if (msg.IsError) return msg.Errors;
+
+            var shop = msg.Value!;
+            if (shop is null) return ErrorOr.Error.NotFound(description: "Shop không tồn tại".ToUserError());
+
+            if (type != 1 && type != 2)
+                return ErrorOr.Error.Failure(description: "Kiểu thao tác không hợp lệ".ToUserError());
+
+            ErrorOr<string> result = "";
+            if (type == 1)
+            {
+                // Follow
+                try
+                {
+                    await _unitOfWork.Begin();
+                    shop.FollowerCount += 1;
+
+                    result = await _unitOfWork.Shops.Upsert(shop);
+                    if (result.IsError) return result.Errors;
+
+                    result = await _unitOfWork.UserLike.Upsert(new UserLike
+                    {
+                        UserID = Guid.Parse(_user.Id!),
+                        LinkedEntityID = shop.Id
+                    });
+                    if (result.IsError) return result.Errors;
+
+                    await _unitOfWork.Commit();
+                }
+                finally
+                {
+                    if (result.IsError) await _unitOfWork.Rollback();
+                }
+            }
+
+            if (type == 2)
+            {
+                // Unfollow
+                try
+                {
+                    await _unitOfWork.Begin();
+                    if (shop.FollowerCount > 0) shop.FollowerCount -= 1;
+
+                    result = await _unitOfWork.Shops.Upsert(shop);
+                    if (result.IsError) return result.Errors;
+
+                    UserLike userLike = new UserLike
+                    {
+                        UserID = Guid.Parse(_user.Id!),
+                        LinkedEntityID = shop.Id
+                    };
+                    result = await _unitOfWork.UserLike.Delete(userLike);
+                    if (result.IsError) return result.Errors;
+
+                    await _unitOfWork.Commit();
+                }
+                finally
+                {
+                    if (result.IsError) await _unitOfWork.Rollback();
+                }
+            }
+
+            return string.Empty;
+        }
+
+        public async Task<ErrorOr<(ShopDetailVm, Dictionary<string, bool>)>> GetDetailForGuest(GetShopDetailRequest request)
+        {
+            var result = await _repository.GetById(request.Id, _user.Id != null ? Guid.Parse(_user.Id!) : null);
+            if (result.IsError) return result.Errors;
+
+            var shop = result.Value!;
+            if (shop == null || shop.IsDeleted)
+                return Error.NotFound(description: "Không tìm thấy shop".ToUserError());
+
+            // 🔹 Lấy trực tiếp từ procedure (không cần query phụ)
+            bool isFollow = shop.IsFollow;
+
+            var buttonShow = new Dictionary<string, bool>
+    {
+        {
+            ButtonShow.IsDetail,
+            _roleService.HasFunction(_user.Id!, Category.Shop, ButtonShow.IsDetail, out var isDetail)
+                .Length <= 0 && isDetail
+        },
+        {
+            ButtonShow.IsUpdate,
+            _roleService.HasFunction(_user.Id!, Category.Shop, ButtonShow.IsUpdate, out var isUpdate)
+                .Length <= 0 && isUpdate
+        },
+        {
+            ButtonShow.IsDelete,
+            _roleService.HasFunction(_user.Id!, Category.Shop, ButtonShow.IsDelete, out var isDelete)
+                .Length <= 0 && isDelete
+        }
+    };
+
+            var response = new ShopDetailVm(
+                shop.Id,
+                shop.ShopName,
+                shop.LogoUrl,
+                shop.Description,
+                shop.CreatedAt,
+                shop.FollowerCount,
+                isFollow
+            );
+
+            return (response, buttonShow);
+        }
+
+
+
+
 
     }
 }

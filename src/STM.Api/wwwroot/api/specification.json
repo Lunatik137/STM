@@ -5023,6 +5023,89 @@
         ]
       }
     },
+    "/api/shops/detail": {
+      "get": {
+        "tags": [
+          "Shop"
+        ],
+        "summary": "Lấy chi tiết shop (có hoặc không đăng nhập)",
+        "operationId": "Shop_GetDetail2",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/shops/follow": {
+      "put": {
+        "tags": [
+          "Shop"
+        ],
+        "summary": "Theo dõi hoặc bỏ theo dõi shop\ntype = 1 (Follow), type = 2 (Unfollow)",
+        "operationId": "Shop_FollowShop",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "x-position": 2
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
     "/api/systemKey/getAll": {
       "get": {
         "tags": [

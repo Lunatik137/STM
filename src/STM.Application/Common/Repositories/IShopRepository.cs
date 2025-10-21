@@ -20,7 +20,7 @@ namespace STM.Application.Common.Repositories
         Task<ErrorOr<Success>> UpdateStepCompleted(Shop shop);
         Task<ErrorOr<Success>> UpdateApprovalAsync(Shop shop);
         //Task<ErrorOr<Success>> Delete(Guid shopId);
-        Task<ErrorOr<Shop?>> GetById(Guid id);
+        Task<ErrorOr<Shop?>> GetById(Guid id, Guid? userId);
         Task<ErrorOr<Shop?>> GetByUserId(Guid userId);
         Task<ErrorOr<List<Shop>>> GetAll(int pageNumber, int pageSize, string? searchText);
         Task<ErrorOr<int>> CountAll(string? searchText);
