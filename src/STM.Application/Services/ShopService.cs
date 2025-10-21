@@ -31,6 +31,7 @@ namespace STM.Application.Services
         Task<ErrorOr<string>> Delete(List<Guid> ids);
         Task<ErrorOr<string>> FollowShopAsync(Guid shopId, int type);
         Task<ErrorOr<(ShopDetailVm, Dictionary<string, bool>)>> GetDetailForGuest(GetShopDetailRequest request);
+        Task<ErrorOr<List<ShopVM>>> GetFollowedShops();
     }
 
     public class ShopService : IShopService
@@ -346,9 +347,20 @@ namespace STM.Application.Services
             return (response, buttonShow);
         }
 
+        public async Task<ErrorOr<List<ShopVM>>> GetFollowedShops()
+        {
+            var result = await _unitOfWork.Shops.GetFollowedShops(Guid.Parse(_user.Id!));
+            if (result.IsError) return result.Errors;
 
-
-
+            return result.Value.Select(x => new ShopVM(
+                x.Id,
+                    x.ShopName,
+                    x.LogoUrl,
+                    x.Description,
+                    x.FollowerCount,
+                    x.CreatedAt
+            )).ToList();
+        }
 
     }
 }

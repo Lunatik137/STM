@@ -5111,6 +5111,31 @@
         ]
       }
     },
+    "/api/shops/followed-shops": {
+      "get": {
+        "tags": [
+          "Shop"
+        ],
+        "operationId": "Shop_GetFollowedShops",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
     "/api/systemKey/getAll": {
       "get": {
         "tags": [

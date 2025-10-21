@@ -43,7 +43,7 @@ namespace STM.Api.Controllers
                 value =>
                 {
                     var response = value;
-                    return new { Data = response}.ToResultOk();
+                    return new { Data = response }.ToResultOk();
                 },
                 errors => errors.ToResultError());
         }
@@ -59,7 +59,7 @@ namespace STM.Api.Controllers
                 value =>
                 {
                     var response = value;
-                    return new { Data = response}.ToResultOk();
+                    return new { Data = response }.ToResultOk();
                 },
                 errors => errors.ToResultError());
         }
@@ -231,5 +231,11 @@ namespace STM.Api.Controllers
             );
         }
 
+        [Authorize]
+        [HttpGet("followed-shops")]
+        public async Task<Result> GetFollowedShops()
+        {
+            return (await _service.GetFollowedShops()).ToResult();
+        }
     }
 }
