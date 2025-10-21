@@ -4,6 +4,7 @@ using Azure.Core;
 using BSS;
 using BSSA.Common.Data;
 using ErrorOr;
+using Microsoft.IdentityModel.Tokens;
 using Microsoft.VisualBasic;
 using MiniSqlParser;
 using MySqlConnector;
@@ -221,7 +222,21 @@ public class ProductService : IProductService
         var countResult = await _productRepository.CountAll(request.SearchText, (int)request.status!, request.categoryId, request.stockFilter, request.content_quantity, request.issue, request.isDeleted);
         if (countResult.IsError) return countResult.Errors;
 
-
+        if(_user.Id != null && request.SearchText != "")
+        {
+            var insert =  await DBMA.BulkMergeAsync(new[] { new UserActivityHistory
+                                                                {
+                                                                    Id = Guid.NewGuid(),
+                                                                    UserId = Guid.Parse(_user.Id),
+                                                                    LinkedEntityId = Guid.Empty,
+                                                                    ActivityType = ActivityType.Search,
+                                                                    SearchText = request.SearchText,
+                                                                    CreatedAt = DateTime.UtcNow
+                                                                }
+                                                            }.ToDataTable(), "user_activity_history");
+            if(insert.IsError) return insert.Errors;
+            
+        }
 
         var buttonShow = new Dictionary<string, bool>
         {
@@ -473,11 +488,11 @@ public class ProductService : IProductService
                 var insertUserActive = await DBMA.BulkMergeAsync(
                     new[]
                     {
-            new UserActiveHistory
+            new UserActivityHistory
             {
                 Id = Guid.NewGuid(),
                 UserId = Guid.Parse(_user.Id),
-                ProductId = id,
+                LinkedEntityId = id,
                 ActivityType = ActivityType.View,
                 CreatedAt = DateTime.UtcNow
             }
@@ -911,11 +926,11 @@ public class ProductService : IProductService
                 {
                     var insertUserActive = await DBMA.BulkMergeAsync(new[]
                     {
-                        new UserActiveHistory
+                        new UserActivityHistory
                         {
                             Id = Guid.NewGuid(),
                             UserId = Guid.Parse(_user.Id!),
-                            ProductId = product.Id,
+                            LinkedEntityId = product.Id,
                             ActivityType = ActivityType.Like,
                             CreatedAt = DateTime.UtcNow
                         }
@@ -945,8 +960,8 @@ public class ProductService : IProductService
 
                 await DBMA.BulkDeleteAsync(new[]
                 {
-                    new UserActiveHistory{
-                        ProductId = product.Id,
+                    new UserActivityHistory{
+                        LinkedEntityId = product.Id,
                         UserId = Guid.Parse(_user.Id!),
                         ActivityType = ActivityType.Like
                     }
@@ -1017,7 +1032,7 @@ public class ProductService : IProductService
     {
         ErrorOr<List<Product>> recommendedItems = new List<Product>();
 
-        if (_user.Id == null)
+         if (_user.Id == null)
         {
             recommendedItems = await _productRepository.GetAll(pageNumber, pageSize, null, null, "salecount", null, 1, null, null, null, 0);
         }
@@ -1133,7 +1148,7 @@ public class ProductService : IProductService
 
     public async Task<ErrorOr<bool>> hasActivited(Guid UserId, Guid ProductId, ActivityType activityType)
     {
-        var result = await DBMA.GetListAsync<UserActiveHistory>("usp_UserActivityHistory_GetByUserIdAndProductId", new
+        var result = await DBMA.GetListAsync<UserActivityHistory>("usp_UserActivityHistory_GetByUserIdAndProductId", new
         {
             UserId = UserId,
             ProductId = ProductId
