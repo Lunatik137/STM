@@ -41,5 +41,8 @@ namespace STM.Domain.Entities
         public string? ApprovalNote { get; set; }
         public bool IsDeleted { get; set; } = false;
         public bool IsActive { get; set; } = true;
+
+        public int FollowerCount { get; set; } = 0;
+        public bool IsFollow { get; set; } = false;
     }
 }

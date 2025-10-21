@@ -5,6 +5,7 @@ using BSS;
 using BSSA.Common.Data;
 using ErrorOr;
 using Microsoft.VisualBasic;
+using MiniSqlParser;
 using MySqlConnector;
 using STM.Application.Common.Contracts;
 using STM.Application.Common.Extensions;
@@ -16,6 +17,7 @@ using STM.Application.Contracts.ProductComment;
 using STM.Application.Contracts.Shop;
 using STM.Domain.Constant;
 using STM.Domain.Entities;
+using System.Globalization;
 using System.Linq;
 using System.Xml.Linq;
 using static System.Runtime.InteropServices.JavaScript.JSType;
@@ -48,6 +50,7 @@ public interface IProductService
     Task<ErrorOr<string>> UpdateCommentOfProduct(UpdateCommentRequest request);
     Task<ErrorOr<string>> DeleteCommentOfProduct(Guid commentId);
     Task<ErrorOr<string>> ReplyCommentOfProduct(Guid commentId, CreateCommentRequest request);
+    Task<ErrorOr<List<ProductGuestVM>>> GetRecommendedItems(int pageNumber, int pageSize);
 }
 
 public class ProductService : IProductService
@@ -464,6 +467,27 @@ public class ProductService : IProductService
         if (_user.Id != null)
         {
             result = await _productRepository.FindById(id.ToString(), Guid.Parse(_user.Id));
+            var hasViewed = await hasActivited(Guid.Parse(_user.Id), id, ActivityType.View);
+            if (!hasViewed.Value)
+            {
+                var insertUserActive = await DBMA.BulkMergeAsync(
+                    new[]
+                    {
+            new UserActiveHistory
+            {
+                Id = Guid.NewGuid(),
+                UserId = Guid.Parse(_user.Id),
+                ProductId = id,
+                ActivityType = ActivityType.View,
+                CreatedAt = DateTime.UtcNow
+            }
+                    }.ToDataTable(),
+                    "user_activity_history"
+                );
+
+                if (insertUserActive.IsError)
+                    return insertUserActive.Errors;
+            }
         }
 
         if (result.IsError) return result.Errors;
@@ -880,7 +904,24 @@ public class ProductService : IProductService
                     LinkedEntityID = product.Id,
                 });
                 if (result.IsError) return result.Errors;
+                var hasLiked = await hasActivited(Guid.Parse(_user.Id!), product.Id, ActivityType.Like);
+                if (hasLiked.IsError) return hasLiked.Errors;
 
+                if (hasLiked.Value)
+                {
+                    var insertUserActive = await DBMA.BulkMergeAsync(new[]
+                    {
+                        new UserActiveHistory
+                        {
+                            Id = Guid.NewGuid(),
+                            UserId = Guid.Parse(_user.Id!),
+                            ProductId = product.Id,
+                            ActivityType = ActivityType.Like,
+                            CreatedAt = DateTime.UtcNow
+                        }
+                    }.ToDataTable(), "user_activity_history");
+                    if (insertUserActive.IsError) return insertUserActive.Errors;
+                }
                 await _unitOfWork.Commit();
             }
             finally
@@ -902,6 +943,14 @@ public class ProductService : IProductService
                 result = await _unitOfWork.UserLike.Delete(userLike);
                 if (result.IsError) return result.Errors;
 
+                await DBMA.BulkDeleteAsync(new[]
+                {
+                    new UserActiveHistory{
+                        ProductId = product.Id,
+                        UserId = Guid.Parse(_user.Id!),
+                        ActivityType = ActivityType.Like
+                    }
+                }.ToDataTable(), "user_activity_history", new List<string> {"ProductId", "UserId", "ActivityType" });
                 await _unitOfWork.Commit();
             }
             finally
@@ -964,6 +1013,24 @@ public class ProductService : IProductService
         return response;
     }
 
+    public async Task<ErrorOr<List<ProductGuestVM>>> GetRecommendedItems(int pageNumber, int pageSize)
+    {
+        ErrorOr<List<Product>> recommendedItems = new List<Product>();
+
+        if (_user.Id == null)
+        {
+            recommendedItems = await _productRepository.GetAll(pageNumber, pageSize, null, null, "salecount", null, 1, null, null, null, 0);
+        }
+        else if (_user.Id != null)
+        {
+            recommendedItems = await DBMA.GetListAsync<Product>("usp_UserActivityHistory_GetRecommendedItems", new {UserId = Guid.Parse(_user.Id)});
+        }
+        if (recommendedItems.IsError) return recommendedItems.Errors;
+
+        var activeRecommendedItems = recommendedItems.Value.Where(p => p.Status == ProductStatus.Active && !p.IsDeleted).ToList();
+        var response = activeRecommendedItems.Select(p => new ProductGuestVM(p.Id, p.Name, p.Description, p.Price, p.Stock, p.Sku, p.Category_Id, p.Thumbnail, p.SalesCount, p.Status)).ToList();
+        return response;
+    }
     public async Task<ErrorOr<string>> UpdateCommentOfProduct(UpdateCommentRequest request)
     {
         DateTime date = DateTime.UtcNow;
@@ -1063,4 +1130,19 @@ public class ProductService : IProductService
         return "";
 
     }
+
+    public async Task<ErrorOr<bool>> hasActivited(Guid UserId, Guid ProductId, ActivityType activityType)
+    {
+        var result = await DBMA.GetListAsync<UserActiveHistory>("usp_UserActivityHistory_GetByUserIdAndProductId", new
+        {
+            UserId = UserId,
+            ProductId = ProductId
+        });
+        if( result.IsError) return result.Errors;
+
+        bool hasActivited = result.Value.Any(x => x.ActivityType == activityType);
+        return hasActivited;
+    }
+
+    
 }

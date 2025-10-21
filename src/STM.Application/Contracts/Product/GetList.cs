@@ -80,7 +80,7 @@ namespace STM.Application.Contracts.Product
         );
 
     public sealed record ProductGuestVM(
-            Guid Id,
+        Guid Id,
         string Name,
         string Description,
         long? Price,
