@@ -44,18 +44,34 @@ public class VoucherController : ControllerBase
     }
 
     /// <summary>
-    /// Tạo voucher
+    /// Tạo voucher (cho admin)
     /// </summary>
-    [HttpPost("create")]
+    [HttpPost("create-admin")]
     [Authorize(Policy = Policies.EndpointAccess)]
-    public async Task<Result> CreateAsync(
-        [FromBody] CreateVoucherRequest request,
-        [FromServices] IValidator<CreateVoucherRequest> validator,
+    public async Task<Result> AdminCreateAsync(
+        [FromBody] AdminCreateVoucherRequest request,
+        [FromServices] IValidator<AdminCreateVoucherRequest> validator,
         CancellationToken ct)
     {
         var vr = await validator.ValidateAsync(request, ct);
         if (!vr.IsValid) return vr.Errors.ToValidationErrorResult();
-        var res = await _svc.Create(request);
+        var res = await _svc.AdminCreate(request);
+        return res.Match(_ => "Tạo voucher thành công".ToResultOk(), e => e.ToResultError());
+    }
+
+    /// <summary>
+    /// Tạo voucher (cho shop)
+    /// </summary>
+    [HttpPost("create-shop")]
+    [Authorize(Policy = Policies.EndpointAccess)]
+    public async Task<Result> ShopCreateAsync(
+        [FromBody] ShopCreateVoucherRequest request,
+        [FromServices] IValidator<ShopCreateVoucherRequest> validator,
+        CancellationToken ct)
+    {
+        var vr = await validator.ValidateAsync(request, ct);
+        if (!vr.IsValid) return vr.Errors.ToValidationErrorResult();
+        var res = await _svc.ShopCreate(request);
         return res.Match(_ => "Tạo voucher thành công".ToResultOk(), e => e.ToResultError());
     }
 
