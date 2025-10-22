@@ -86,6 +86,8 @@ public class Order : AuditableEntity<Guid>
     [NotMapped]
     public int UnitCount { get; set; }
 
+    [NotMapped]
+    public string? PaymentTransactionName { get; set; }
 }
 
 public class OrderItem : Entity<Guid>

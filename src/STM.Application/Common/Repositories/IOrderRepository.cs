@@ -9,17 +9,6 @@ using System.Threading.Tasks;
 namespace STM.Application.Common.Repositories;
 public interface IOrderRepository
 {
-    //Task<ErrorOr<List<Order>>> GetAllOrderAsync(
-    //    int pageNumber,
-    //    int pageSize,
-    //    string? searchText = null,
-    //    Guid? customerId = null,
-    //    Guid? shopId = null,
-    //    int? orderStatusId = null,
-    //    Guid? carrierId = null,
-    //    Guid? serviceId = null
-    //);
-
     Task<ErrorOr<(List<Order>,List<OrderItem>)>> GetAllOrderWithItemsAsync(
     int pageNumber,
     int pageSize,
@@ -40,11 +29,12 @@ public interface IOrderRepository
     );
 
     Task<ErrorOr<(List<OrderDetailVm>, List<OrderItem>)>> GetByIdWithItemsAsync(Guid id);
+    Task<ErrorOr<Order>> GetOrderById(Guid _Id);
     //Task<ErrorOr<OrderDetailVm?>> GetByIdAsync(Guid id);
     //Task<ErrorOr<Order?>> GetByOrderCodeAsync(string orderCode);
     Task<ErrorOr<Success>> CreateAsync(object order);
     //Task<ErrorOr<Success>> UpdateAsync(Order order);
-    //Task<ErrorOr<Success>> UpdateStatusAsync(Guid orderId, int newStatusId);
+    Task<ErrorOr<Success>> UpdateStatusAsync(Guid orderId, int newStatusId, string? note);
     //Task<ErrorOr<Success>> UpdatePaymentStatusAsync(Guid orderId, string newStatus);
     //Task<ErrorOr<Success>> CancelAsync(Guid orderId, string cancelReason);
     public Task<ErrorOr<OrderCoreInfo?>> GetCoreInfoAsync(Guid orderId);

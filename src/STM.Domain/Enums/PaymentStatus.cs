@@ -10,3 +10,14 @@ public enum PaymentStatusCode
     Refunded = 3
 }
 
+public enum OrderStatusCode
+{
+    PENDING_PAYMENT = 1,
+    PROCESSING = 2,
+    READY_TO_SHIP = 3,
+    SHIPPED = 4,
+    DELIVERED = 5,
+    COMPLETED = 6,
+    CANCELLED = 7,
+    RETURN_REFUND = 8
+}

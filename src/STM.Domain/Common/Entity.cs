@@ -1,4 +1,4 @@
-﻿namespace STM.Domain.Common;
+namespace STM.Domain.Common;
 
 public abstract class Entity<TId>
 {
