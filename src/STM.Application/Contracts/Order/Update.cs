@@ -8,9 +8,9 @@ namespace STM.Application.Contracts.Order
 {
     public record UpdateOrderStatusRequest(
     Guid OrderId,
-    int NewStatusId,
+    OrderStatusCode OrderStatusCode,
     string? Note = null
-);
+    );
 
     public record UpdatePaymentStatusRequest(
         Guid OrderId,

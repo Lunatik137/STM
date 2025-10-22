@@ -106,17 +106,17 @@ public class OrderController : ControllerBase
             errors => errors.ToResultError());
     }
 
-    ///// <summary>
-    ///// Cập nhật trạng thái đơn hàng
-    ///// </summary>
-    //[HttpPut("updateStatus")]
-    //public async Task<Result> UpdateStatusAsync([FromBody] UpdateOrderStatusRequest request)
-    //{
-    //    var result = await _orderService.UpdateStatusAsync(request);
-    //    return result.Match(
-    //        value => "Cập nhật trạng thái thành công".ToResultOk(),
-    //        errors => errors.ToResultError());
-    //}
+    /// <summary>
+    /// Cập nhật trạng thái đơn hàng chỉ các trạng thái 2->3, ... ->7, 5->8, 6->8
+    /// </summary>
+    [HttpPut("updateStatus")]
+    public async Task<Result> UpdateStatusAsync([FromBody] UpdateOrderStatusRequest request)
+    {
+        var result = await _orderService.UpdateStatusAsync(request);
+        return result.Match(
+            value => "Cập nhật trạng thái thành công".ToResultOk(),
+            errors => errors.ToResultError());
+    }
 
     ///// <summary>
     ///// Cập nhật trạng thái thanh toán
