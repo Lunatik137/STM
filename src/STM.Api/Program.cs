@@ -71,6 +71,16 @@ try
     });
     app.MapNotificationWebSocket();
 
+    app.MapGet("/_ws-debug", (HttpContext ctx) =>
+    {
+        return Results.Json(new
+        {
+            isWebSocket = ctx.WebSockets.IsWebSocketRequest,
+            upgrade = ctx.Request.Headers["Upgrade"].ToString(),
+            connection = ctx.Request.Headers["Connection"].ToString(),
+            via = ctx.Request.Headers["Via"].ToString()
+        });
+    });
     app.Map("/", () => Results.Redirect("/api"));
     app.MapControllers();
 

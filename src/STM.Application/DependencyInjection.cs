@@ -34,6 +34,7 @@ public static class DependencyInjection
         services.AddScoped<IVoucherService, VoucherService>();
         services.AddScoped<IBrandService, BrandService>();
         services.AddScoped<IMomoService, MomoService>();
+        services.AddScoped<IFlashService, FlashService>();
         return services;
     }
 }
