@@ -22,8 +22,7 @@ public interface IOrderService
     Task<ErrorOr<(SellerOrderDetailVm, Dictionary<string, bool> ButtonShow)>> GetSellerOrderDetailAsync(GetOrderDetailRequest request);
     Task<ErrorOr<(OrderDetailVm, Dictionary<string, bool> ButtonShow)>> GetAdminOrderDetailAsync(GetOrderDetailRequest request);
     Task<ErrorOr<Guid>> CreateAsync(CreateOrderRequest request);
-    //Task<ErrorOr<Success>> UpdateStatusAsync(UpdateOrderStatusRequest request);
-    //Task<ErrorOr<Success>> UpdatePaymentStatusAsync(UpdatePaymentStatusRequest request);
+    Task<ErrorOr<Success>> UpdateStatusAsync(UpdateOrderStatusRequest request);
     //Task<ErrorOr<Success>> UpdateShippingInfoAsync(UpdateShippingInfoRequest request);
     //Task<ErrorOr<Success>> CancelAsync(CancelOrderRequest request);
 }
@@ -299,7 +298,8 @@ public class OrderService : IOrderService
         var financialInfo = await CalculateFeesAsync(voucherList, request.OrderItems);
         var totalAmount = financialInfo.MerchandiseSubtotal - financialInfo.VoucherDiscount - financialInfo.PlatformVoucherDiscount 
              + financialInfo.ShippingFeeByBuyer + financialInfo.InsuranceFee;
-                        
+        
+
         var order = new
         {
             Id = Guid.CreateVersion7(),
@@ -358,47 +358,18 @@ public class OrderService : IOrderService
         };
 
         var createResult = await _orderRepository.CreateAsync(order);
+        // Create payment_transation record via stored procedure if needed
+
         if (createResult.IsError)
             return createResult.Errors;
 
         return order.Id;
     }
 
-    //public async Task<ErrorOr<Success>> UpdateStatusAsync(UpdateOrderStatusRequest request)
-    //{
-    //    var orderResult = await _orderRepository.GetByIdAsync(request.OrderId);
-    //    if (orderResult.IsError)
-    //        return orderResult.Errors;
-
-    //    if (orderResult.Value is null)
-    //        return Error.NotFound(description: "Không tìm thấy đơn hàng".ToUserError());
-
-    //    var order = orderResult.Value;
-
-    //    // Validate status transition
-    //    if (!IsValidStatusTransition(order.OrderStatusId, request.NewStatusId))
-    //        return Error.Validation(description: "Không thể chuyển trạng thái đơn hàng".ToUserError());
-
-    //    // Update timestamps based on new status
-    //    switch (request.NewStatusId)
-    //    {
-    //        case 4: // SHIPPED
-    //            order.ShippedAt = DateTime.UtcNow;
-    //            break;
-    //        case 5: // DELIVERED
-    //            order.DeliveredAt = DateTime.UtcNow;
-    //            break;
-    //        case 6: // CANCELLED
-    //            order.CancelledAt = DateTime.UtcNow;
-    //            order.CancelReason = request.Note;
-    //            break;
-    //    }
-
-    //    order.OrderStatusId = request.NewStatusId;
-    //    order.LastUpdatedBy = _user.Id;
-
-    //    return await _orderRepository.UpdateAsync(order);
-    //}
+    public async Task<ErrorOr<Success>> UpdateStatusAsync(UpdateOrderStatusRequest request)
+    {
+        return await _orderRepository.UpdateStatusAsync(request.OrderId, (int)request.OrderStatusCode, _user.Id!);
+    }
 
     //public async Task<ErrorOr<Success>> UpdatePaymentStatusAsync(UpdatePaymentStatusRequest request)
     //{

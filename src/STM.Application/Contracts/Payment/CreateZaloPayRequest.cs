@@ -77,22 +77,14 @@ namespace STM.Application.Contracts.Payment
         }
     }
 
-    public class ConfigZaloPay
-    {
-        public static string ConfigName => "ZaloPay";
-        public string AppUser { get; set; } = string.Empty;
-        public string PaymentUrl { get; set; } = string.Empty;
-        public string RedirectUrl { get; set; } = string.Empty;
-        public string InpUrl { get; set; } = string.Empty;
-        public string AppId { get; set; } = string.Empty;
-        public string Key1 { get; set; } = string.Empty;
-        public string Key2 { get; set; } = string.Empty;
-    }
-
-
     public class CreatePaymentRequest
     {
-        public long Amount { get; set; }
-        public string Description { get; set; } = "Thanh toán đơn hàng";
+        public Guid OrderId { get; set; }
     }
+    public class RefundPaymentRequest
+    {
+        public Guid PaymentTransactionId { get; set; }
+        public string Description { get; set; } = string.Empty;
+    }
+
 }

@@ -23,5 +23,11 @@ namespace STM.Application.Contracts.Payment
 
         [JsonProperty("amount")]
         public long Amount { get; set; }
+
+        [JsonProperty("return_code")]
+        public int ReturnCode { get; set; }
+
+        [JsonProperty("return_message")]
+        public string ReturnMessage { get; set; } = string.Empty;
     }
 }

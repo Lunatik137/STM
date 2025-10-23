@@ -4,6 +4,7 @@ using Azure.Core;
 using BSS;
 using BSSA.Common.Data;
 using ErrorOr;
+using Microsoft.IdentityModel.Tokens;
 using Microsoft.VisualBasic;
 using MiniSqlParser;
 using MySqlConnector;
@@ -51,6 +52,8 @@ public interface IProductService
     Task<ErrorOr<string>> DeleteCommentOfProduct(Guid commentId);
     Task<ErrorOr<string>> ReplyCommentOfProduct(Guid commentId, CreateCommentRequest request);
     Task<ErrorOr<List<ProductGuestVM>>> GetRecommendedItems(int pageNumber, int pageSize);
+    Task<ErrorOr<List<ProductGuestVM>>> GetFavoritedItems();
+    Task<ErrorOr<List<ProductGuestVM>>> GetRecentItems();
 }
 
 public class ProductService : IProductService
@@ -221,7 +224,21 @@ public class ProductService : IProductService
         var countResult = await _productRepository.CountAll(request.SearchText, (int)request.status!, request.categoryId, request.stockFilter, request.content_quantity, request.issue, request.isDeleted);
         if (countResult.IsError) return countResult.Errors;
 
-
+        if(_user.Id != null && request.SearchText != "")
+        {
+            var insert =  await DBMA.BulkMergeAsync(new[] { new UserActivityHistory
+                                                                {
+                                                                    Id = Guid.NewGuid(),
+                                                                    UserId = Guid.Parse(_user.Id),
+                                                                    LinkedEntityId = Guid.Empty,
+                                                                    ActivityType = ActivityType.Search,
+                                                                    SearchText = request.SearchText,
+                                                                    CreatedAt = DateTime.UtcNow
+                                                                }
+                                                            }.ToDataTable(), "user_activity_history");
+            if(insert.IsError) return insert.Errors;
+            
+        }
 
         var buttonShow = new Dictionary<string, bool>
         {
@@ -473,11 +490,11 @@ public class ProductService : IProductService
                 var insertUserActive = await DBMA.BulkMergeAsync(
                     new[]
                     {
-            new UserActiveHistory
+            new UserActivityHistory
             {
                 Id = Guid.NewGuid(),
                 UserId = Guid.Parse(_user.Id),
-                ProductId = id,
+                LinkedEntityId = id,
                 ActivityType = ActivityType.View,
                 CreatedAt = DateTime.UtcNow
             }
@@ -911,11 +928,11 @@ public class ProductService : IProductService
                 {
                     var insertUserActive = await DBMA.BulkMergeAsync(new[]
                     {
-                        new UserActiveHistory
+                        new UserActivityHistory
                         {
                             Id = Guid.NewGuid(),
                             UserId = Guid.Parse(_user.Id!),
-                            ProductId = product.Id,
+                            LinkedEntityId = product.Id,
                             ActivityType = ActivityType.Like,
                             CreatedAt = DateTime.UtcNow
                         }
@@ -945,8 +962,8 @@ public class ProductService : IProductService
 
                 await DBMA.BulkDeleteAsync(new[]
                 {
-                    new UserActiveHistory{
-                        ProductId = product.Id,
+                    new UserActivityHistory{
+                        LinkedEntityId = product.Id,
                         UserId = Guid.Parse(_user.Id!),
                         ActivityType = ActivityType.Like
                     }
@@ -1017,19 +1034,23 @@ public class ProductService : IProductService
     {
         ErrorOr<List<Product>> recommendedItems = new List<Product>();
 
-        if (_user.Id == null)
-        {
-            recommendedItems = await _productRepository.GetAll(pageNumber, pageSize, null, null, "salecount", null, 1, null, null, null, 0);
-        }
-        else if (_user.Id != null)
+        if (_user.Id != null)
         {
             recommendedItems = await DBMA.GetListAsync<Product>("usp_UserActivityHistory_GetRecommendedItems", new {UserId = Guid.Parse(_user.Id)});
-        }
-        if (recommendedItems.IsError) return recommendedItems.Errors;
+            if (recommendedItems.IsError) return recommendedItems.Errors;
+            var activeRecommendedItems = recommendedItems.Value.Where(p => p.Status == ProductStatus.Active && !p.IsDeleted).ToList();
+            // phân trang bằng linq
+            activeRecommendedItems = activeRecommendedItems.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToList();
 
-        var activeRecommendedItems = recommendedItems.Value.Where(p => p.Status == ProductStatus.Active && !p.IsDeleted).ToList();
-        var response = activeRecommendedItems.Select(p => new ProductGuestVM(p.Id, p.Name, p.Description, p.Price, p.Stock, p.Sku, p.Category_Id, p.Thumbnail, p.SalesCount, p.Status)).ToList();
+            var response1 = activeRecommendedItems.Select(p => new ProductGuestVM(p.Id, p.Name, p.Description, p.Price, p.Stock, p.Sku, p.Category_Id, p.Thumbnail, p.SalesCount, p.Status)).ToList();
+            return response1;
+        }
+        recommendedItems = await _productRepository.GetAll(pageNumber, pageSize, null, null, "salecount", null, 1, null, null, null, 0);
+        var response = recommendedItems.Value.Select(p => new ProductGuestVM(p.Id, p.Name, p.Description, p.Price, p.Stock, p.Sku, p.Category_Id, p.Thumbnail, p.SalesCount, p.Status)).ToList();
+
+
         return response;
+
     }
     public async Task<ErrorOr<string>> UpdateCommentOfProduct(UpdateCommentRequest request)
     {
@@ -1133,7 +1154,7 @@ public class ProductService : IProductService
 
     public async Task<ErrorOr<bool>> hasActivited(Guid UserId, Guid ProductId, ActivityType activityType)
     {
-        var result = await DBMA.GetListAsync<UserActiveHistory>("usp_UserActivityHistory_GetByUserIdAndProductId", new
+        var result = await DBMA.GetListAsync<UserActivityHistory>("usp_UserActivityHistory_GetByUserIdAndProductId", new
         {
             UserId = UserId,
             ProductId = ProductId
@@ -1144,5 +1165,22 @@ public class ProductService : IProductService
         return hasActivited;
     }
 
-    
+    public async Task<ErrorOr<List<ProductGuestVM>>> GetFavoritedItems()
+    {
+        var favoritedItemsResult = await DBMA.GetListAsync<Product>("usp_UserLike_GetFavoritedItems", new { UserId = Guid.Parse(_user.Id!) });
+        if (favoritedItemsResult.IsError) return favoritedItemsResult.Errors;
+
+        var response = favoritedItemsResult.Value.Select(p => new ProductGuestVM(p.Id, p.Name, p.Description, p.Price, p.Stock, p.Sku, p.Category_Id, p.Thumbnail, p.SalesCount, p.Status)).ToList();
+        return response;
+    }
+
+    public async Task<ErrorOr<List<ProductGuestVM>>> GetRecentItems()
+    {
+        var recentItemsResult = await DBMA.GetListAsync<Product>("usp_UserActivityHistory_GetRecentItems", new { UserId = Guid.Parse(_user.Id!) });
+        if (recentItemsResult.IsError) return recentItemsResult.Errors;
+
+        //limit chỉ lấy ra 20 cái gần nhất
+        var response = recentItemsResult.Value.Take(20).Select(p => new ProductGuestVM(p.Id, p.Name, p.Description, p.Price, p.Stock, p.Sku, p.Category_Id, p.Thumbnail, p.SalesCount, p.Status)).ToList();
+        return response;
+    }
 }

@@ -20,4 +20,15 @@ namespace STM.Application.Contracts.Shop
         int StepCompleted,
         bool IsActive
     );
+
+    public sealed record ShopVM(
+        Guid Id,
+        string ShopName,
+        string? LogoUrl,
+        string? Description,
+        int FollowersCount,
+        DateTime CreatedAt
+    );
+
+
 }

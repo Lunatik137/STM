@@ -8,6 +8,7 @@ using STM.Application;
 using STM.Application.Common.Mappings;
 using STM.Application.Contracts.Payment;
 using STM.Application.Services;
+using STM.Application.Services.PaymentService;
 using STM.Infrastructure;
 Log.Logger = new LoggerConfiguration()
     .WriteTo.Console()
@@ -36,6 +37,7 @@ try
      typeof(OrderMappingProfile).Assembly
     );
 
+    builder.Services.AddHostedService<ZaloPaySyncService>();
 
     var app = builder.Build();
 
