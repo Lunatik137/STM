@@ -2980,6 +2980,39 @@
         }
       }
     },
+    "/api/payment/zalopay/createRefund": {
+      "post": {
+        "tags": [
+          "Payment"
+        ],
+        "summary": "Tạo đơn Refund ZaloPay (test)",
+        "operationId": "Payment_RefundPaymentWithZaloPay",
+        "requestBody": {
+          "x-name": "request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefundPaymentRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/positions/getList": {
       "get": {
         "tags": [
@@ -6395,6 +6428,19 @@
           "orderId": {
             "type": "string",
             "format": "guid"
+          }
+        }
+      },
+      "RefundPaymentRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "paymentTransactionId": {
+            "type": "string",
+            "format": "guid"
+          },
+          "description": {
+            "type": "string"
           }
         }
       },

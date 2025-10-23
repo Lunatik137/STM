@@ -52,6 +52,18 @@ public class PaymentController : ControllerBase
         );
     }
 
+    /// <summary>
+    /// Tạo đơn Refund ZaloPay (test)
+    /// </summary>
+    [HttpPost("zalopay/createRefund")]
+    public async Task<Result> RefundPaymentWithZaloPay([FromBody] RefundPaymentRequest request)
+    {
+        var result = await _zaloPayService.RefundAsync(request.PaymentTransactionId, request.Description);
+        return result.Match(
+           value => "Gửi refund thành công".ToResultOk(),
+           errors => errors.ToResultError());
+    }
+
     ///// <summary>
     ///// Tạo đơn thanh toán Momo (test)
     ///// </summary>

@@ -33,8 +33,8 @@ namespace STM.Application.Services.PaymentService
                     using var scope = _serviceProvider.CreateScope();
                     var paymentRepo = scope.ServiceProvider.GetRequiredService<IPaymentRepository>();
                     var zaloPayService = scope.ServiceProvider.GetRequiredService<IZaloPayService>();
-                    var pendingPayments = await paymentRepo.GetPendingTransactionsAsync(15); // >15 phút
 
+                    var pendingPayments = await paymentRepo.GetPendingTransactionsAsync(15); // >15 phút
                     foreach (var payment in pendingPayments.Value)
                     {
                         var result = await zaloPayService.QueryOrderAsync(payment.AppTransId);
@@ -43,7 +43,20 @@ namespace STM.Application.Services.PaymentService
                             continue;
                         }
                         var zaloRes = result.Value;
-                        _logger.LogInformation($"[{payment.AppTransId}] Query result: {zaloRes.ReturnCode} - {zaloRes.ReturnMessage}");
+                    }
+
+                    var pendingRefunds = await paymentRepo.GetPendingRefundsAsync(10);
+                    foreach (var refund in pendingRefunds.Value)
+                    {
+                        var queryRefundResult = await zaloPayService.QueryRefundAsync(refund.RefundTransactionId);
+                        if (queryRefundResult.IsError)
+                        {
+                            _logger.LogWarning($"Query Refund thất bại [{refund.RefundTransactionId}]: {queryRefundResult.FirstError.Description}");
+                            continue;
+                        }
+
+                        var zaloRefundRes = queryRefundResult.Value;
+                        _logger.LogInformation($"[REFUND] {refund.RefundTransactionId} → {zaloRefundRes.ReturnCode} - {zaloRefundRes.ReturnMessage}");
                     }
                 }
                 catch (Exception ex)
@@ -54,7 +67,6 @@ namespace STM.Application.Services.PaymentService
                 await Task.Delay(TimeSpan.FromMinutes(15), stoppingToken);
             }
 
-            _logger.LogInformation("ZaloPaySyncService stopped.");
         }
     }
 }

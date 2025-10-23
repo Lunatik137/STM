@@ -71,6 +71,40 @@ namespace STM.Application.Contracts.Payment
             ReturnCode == 3 ? "PROCESSING" :
             "PENDING";
     }
+    
+    public class ZaloPayRefundResponse
+    {
+        [JsonProperty("return_code")]
+        public int ReturnCode { get; set; }
+
+        [JsonProperty("return_message")]
+        public string? ReturnMessage { get; set; }
+
+        [JsonProperty("sub_return_code")]
+        public int? SubReturnCode { get; set; }
+
+        [JsonProperty("sub_return_message")]
+        public string? SubReturnMessage { get; set; }
+
+        [JsonProperty("refund_id")]
+        public long RefundId { get; set; }
+    }
+
+    public class ZaloPayRefundQueryResponse
+    {
+        [JsonProperty("return_code")]
+        public int ReturnCode { get; set; }
+
+        [JsonProperty("return_message")]
+        public string? ReturnMessage { get; set; }
+
+        [JsonProperty("sub_return_code")]
+        public int? SubReturnCode { get; set; }
+
+        [JsonProperty("sub_return_message")]
+        public string? SubReturnMessage { get; set; }
+
+    }
 
 }
 

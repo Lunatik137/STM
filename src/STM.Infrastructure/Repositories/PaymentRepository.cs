@@ -41,9 +41,38 @@ namespace STM.Infrastructure.Repositories
 
         public Task<ErrorOr<List<PaymentTransaction>>> GetPendingTransactionsAsync(int olderThanMinutes)
         {
-            return DBMA.GetListAsync<PaymentTransaction>("usp_PaymentTransaction_GetPending", new
+            return DBMA.GetListAsync<PaymentTransaction>("usp_PaymentTransaction_GetPending", new { _Minutes = olderThanMinutes });
+        }
+
+        public async Task<ErrorOr<List<RefundTransaction>>> GetPendingRefundsAsync(int maxAgeMinutes)
+        {
+            return await DBMA.GetListAsync<RefundTransaction>("usp_Refund_GetPending", new { _MaxAgeMinutes = maxAgeMinutes });
+        }
+
+        public Task<ErrorOr<PaymentTransaction?>> GetPaymentTransactionByIdAsync(Guid id)
+        {
+            return DBMA.GetOneAsync<PaymentTransaction>("usp_PaymenTransaction_GetById", new { _PaymentTransactionId = id.ToString() });
+        }
+
+        public Task<ErrorOr<Success>> CreateRefundAsync(Guid paymentTransactionId, string refundTransactionId, decimal amount, string reason, string requestPayload)
+        {
+            return DBMA.ExecStoreAsync("usp_PaymentRefund_Create", new
             {
-                _Minutes = olderThanMinutes
+                _PaymentTransactionId = paymentTransactionId.ToString(),
+                _RefundTransactionId = refundTransactionId,
+                _RefundAmount = amount,
+                _RefundReason = reason,
+                _RequestPayload = requestPayload
+            });
+        }
+        public Task<ErrorOr<Success>> UpdateRefundStatusAsync(string refundTransactionId, string newStatus, string responsePayload, string responseMessage)
+        {
+            return DBMA.ExecStoreAsync("usp_PaymentRefund_UpdateStatus", new
+            {
+                _RefundTransactionId = refundTransactionId,
+                _NewStatus = newStatus,
+                _ResponsePayload = responsePayload,
+                _ResponseMessage = responseMessage
             });
         }
     }

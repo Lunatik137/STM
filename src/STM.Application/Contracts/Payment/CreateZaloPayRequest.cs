@@ -81,6 +81,10 @@ namespace STM.Application.Contracts.Payment
     {
         public Guid OrderId { get; set; }
     }
+    public class RefundPaymentRequest
+    {
+        public Guid PaymentTransactionId { get; set; }
+        public string Description { get; set; } = string.Empty;
+    }
 
-   
 }
