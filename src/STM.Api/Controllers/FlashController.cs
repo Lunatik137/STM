@@ -17,16 +17,60 @@ public sealed class FlashController : ControllerBase
     private readonly IFlashService _svc;
     public FlashController(IFlashService svc) => _svc = svc;
 
-    [HttpGet("events")]
-    public async Task<Result> GetEvents(
-        [FromServices] IValidator<GetFlashEventsRequest> validator,
-        [FromQuery] GetFlashEventsRequest req,
-        CancellationToken ct)
+    [HttpGet("events/by-date-slot")]
+    public async Task<Result> GetByDateSlotWithItems(
+    [FromServices] IValidator<GetByDateSlotWithItemsRequest> validator,
+    [FromQuery] DateOnly? eventDate, [FromQuery] int? slotId, [FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10, [FromQuery] string? searchText = null, [FromQuery] string? ownerType = null, [FromQuery] string? shopId = null, [FromQuery] string status = "ALL",
+     CancellationToken ct = default)
     {
+        var req = new GetByDateSlotWithItemsRequest(eventDate, slotId, pageNumber, pageSize, searchText, ownerType, shopId, status);
         var vr = await validator.ValidateAsync(req, ct);
         if (!vr.IsValid) return vr.Errors.ToValidationErrorResult();
-        return (await _svc.GetEventsAsync(req)).ToResult();
+
+        var res = await _svc.GetByDateSlotWithItemsPagedAsync(req);
+
+        return res.Match(v =>
+        {
+            var itemsByEvent = v.Items.ToLookup(i => i.EventId);
+
+            var data = v.Events.Data.Select(ev => new
+            {
+                ev.Id,
+                ev.Name,
+                ev.OwnerType,
+                ev.ShopId,
+                ev.EventDate,
+                SlotId = (int)ev.SlotId, 
+                ev.Status,
+                items = itemsByEvent[ev.Id].Select(i => new
+                {
+                    i.Id,
+                    i.ProductId,
+                    i.ShopId,
+                    i.FlashPrice,
+                    i.StockCommitted,
+                    i.Reserved,
+                    i.Sold,
+                    i.PerUserLimit,
+                    i.SortWeight,
+                    i.Status
+                })
+            });
+
+            var payload = new
+            {
+                events = new
+                {
+                    total = v.Events.Total,
+                    data
+                }
+            };
+
+            return payload.ToResultOk();
+        },
+        errs => errs.ToResultError());
     }
+
 
     [HttpPost("events/create-admin")]
     [Authorize]
