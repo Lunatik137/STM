@@ -6,16 +6,14 @@ namespace STM.Application.Contracts.Flash.Event;
 public sealed record AdminCreateFlashEventRequest(
     string Name,
     DateOnly EventDate,
-    int SlotId,         
-    int? MaxItems
+    int SlotId
 );
 
 public sealed record ShopCreateFlashEventRequest(
     string Name,
     string ShopId,        
     DateOnly EventDate,
-    int SlotId,          
-    int? MaxItems
+    int SlotId
 );
 
 public sealed class AdminCreateFlashEventRequestValidator : AbstractValidator<AdminCreateFlashEventRequest>
@@ -27,8 +25,6 @@ public sealed class AdminCreateFlashEventRequestValidator : AbstractValidator<Ad
 
         RuleFor(x => x.Name).NotEmpty().MaximumLength(150);
         RuleFor(x => x.SlotId).InclusiveBetween(1, 8);
-        RuleFor(x => x.MaxItems).Must(v => v is null || v >= 1)
-            .WithMessage("MaxItems phải null hoặc >= 1");
 
     }
 }
@@ -41,7 +37,5 @@ public sealed class ShopCreateFlashEventRequestValidator : AbstractValidator<Sho
         RuleFor(x => x.ShopId).NotEmpty().Must(s => Guid.TryParse(s, out _))
             .WithMessage("ShopId không đúng định dạng GUID");
         RuleFor(x => x.SlotId).InclusiveBetween(1, 8);
-        RuleFor(x => x.MaxItems).Must(v => v is null || v >= 1)
-            .WithMessage("MaxItems phải null hoặc >= 1");
     }
 }

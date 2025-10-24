@@ -111,20 +111,6 @@ namespace STM.Application.Services.PaymentService
                             var zaloRes = result.Value;
                         }
                     }
-
-                    var pendingRefunds = await paymentRepo.GetPendingRefundsAsync(10);
-                    foreach (var refund in pendingRefunds.Value)
-                    {
-                        var queryRefundResult = await momoService.QueryRefundAsync(refund.RefundTransactionId);
-                        if (queryRefundResult.IsError)
-                        {
-                            _logger.LogWarning($"Query Refund thất bại [{refund.RefundTransactionId}]: {queryRefundResult.FirstError.Description}");
-                            continue;
-                        }
-
-                        var zaloRefundRes = queryRefundResult.Value;
-                        _logger.LogInformation($"[REFUND] {refund.RefundTransactionId} → {zaloRefundRes.ReturnCode} - {zaloRefundRes.ReturnMessage}");
-                    }
                 }
                 catch (Exception ex)
                 {

@@ -18,7 +18,8 @@ namespace STM.Application.Services;
 public interface IFlashService
 {
     // Event
-    Task<ErrorOr<PaginatedList<FlashEvent>>> GetEventsAsync(GetFlashEventsRequest r);
+    Task<ErrorOr<(PaginatedList<FlashEventRow> Events, List<FlashItem> Items)>>
+        GetByDateSlotWithItemsPagedAsync(GetByDateSlotWithItemsRequest r);
     Task<ErrorOr<Success>> AdminCreateEventAsync(AdminCreateFlashEventRequest r);
     Task<ErrorOr<Success>> ShopCreateEventAsync(ShopCreateFlashEventRequest r);
     Task<ErrorOr<Success>> UpdateEventAsync(UpdateFlashEventRequest r);
@@ -50,17 +51,13 @@ public sealed class FlashService : IFlashService
     }
 
     // Event 
-    public async Task<ErrorOr<PaginatedList<FlashEvent>>> GetEventsAsync(GetFlashEventsRequest r)
+    public Task<ErrorOr<(PaginatedList<FlashEventRow> Events, List<FlashItem> Items)>>
+        GetByDateSlotWithItemsPagedAsync(GetByDateSlotWithItemsRequest r)
     {
         Guid? shopId = string.IsNullOrWhiteSpace(r.ShopId) ? null : Guid.Parse(r.ShopId);
-        var list = await _repo.GetEvents(r.OwnerType, shopId, r.Status ?? "ALL",
-                                         r.SearchText, r.FromDate, r.ToDate,
-                                         r.PageNumber, r.PageSize);
-        if (list.IsError) return list.Errors;
-        var cnt = await _repo.CountEvents(r.OwnerType, shopId, r.Status ?? "ALL",
-                                           r.SearchText, r.FromDate, r.ToDate);
-        if (cnt.IsError) return cnt.Errors;
-        return new PaginatedList<FlashEvent>(cnt.Value, list.Value);
+        return _repo.GetByDateSlotWithItemsPaged(
+            r.EventDate, r.SlotId, r.OwnerType, shopId, r.Status ?? "ALL",
+            r.PageNumber, r.PageSize, r.SearchText);
     }
 
     public async Task<ErrorOr<Success>> AdminCreateEventAsync(AdminCreateFlashEventRequest r)
@@ -73,7 +70,6 @@ public sealed class FlashService : IFlashService
             ShopId = null,
             EventDate = r.EventDate,
             SlotId = r.SlotId,
-            MaxItems = r.MaxItems,
             Status = "DRAFT",
             CreatedAt = DateTime.UtcNow,
             CreatedBy = _user.Id,
@@ -94,7 +90,6 @@ public sealed class FlashService : IFlashService
             ShopId = Guid.Parse(r.ShopId),
             EventDate = r.EventDate,
             SlotId = r.SlotId,
-            MaxItems = r.MaxItems,
             Status = "DRAFT",
             CreatedAt = DateTime.UtcNow,
             CreatedBy = _user.Id,
@@ -113,7 +108,6 @@ public sealed class FlashService : IFlashService
             Name = r.Name ?? default!,
             EventDate = r.EventDate ?? default,
             SlotId = r.SlotId,
-            MaxItems = r.MaxItems,
             Status = r.Status ?? default!,
             LastUpdatedBy = _user.Id
         };

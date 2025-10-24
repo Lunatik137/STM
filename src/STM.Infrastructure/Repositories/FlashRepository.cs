@@ -1,5 +1,6 @@
 using BSSA.Common.Data;
 using ErrorOr;
+using STM.Application.Common.Contracts;
 using STM.Application.Common.Repositories;
 using STM.Domain.Entities;
 
@@ -10,34 +11,62 @@ public class FlashRepository : IFlashRepository
     private const string FlashItemTable = "flash_item";
 
     // Event 
-    public Task<ErrorOr<List<FlashEvent>>> GetEvents(
-        string? ownerType, Guid? shopId, string status,
-        string? text, DateTime? fromDate, DateTime? toDate,
-        int pageNumber, int pageSize)
-        => DBMA.GetListAsync<FlashEvent>("usp_FlashEvent_List", new
+    public async Task<ErrorOr<(PaginatedList<FlashEventRow> Events, List<FlashItem> Items)>>
+    GetByDateSlotWithItemsPaged(DateOnly? date, int? slotId,
+                                string? ownerType, Guid? shopId, string status,
+                                int pageNumber, int pageSize, string? searchText)
+    {
+        var evRows = await DBMA.GetListAsync<FlashEventRow>("usp_FlashEvent_ByDateSlot_Paged", new
         {
+            EventDate = date.HasValue ? date.Value.ToDateTime(TimeOnly.MinValue) : (DateTime?)null,
+            SlotId = slotId,               
             OwnerType = ownerType,
             ShopId = shopId,
             Status = string.IsNullOrWhiteSpace(status) ? "ALL" : status,
-            Text = text,
-            FromDate = fromDate?.Date,
-            ToDate = toDate?.Date,
+            Text = searchText,
             PageNumber = pageNumber,
             PageSize = pageSize
         });
+        if (evRows.IsError) return evRows.Errors;
 
-    public Task<ErrorOr<int>> CountEvents(
-        string? ownerType, Guid? shopId, string status,
-        string? text, DateTime? fromDate, DateTime? toDate)
-        => DBMA.ExecStoreScalarAsync<int>("usp_FlashEvent_CountAll", new
+        var count = await DBMA.ExecStoreScalarAsync<int>("usp_FlashEvent_ByDateSlot_Count", new
         {
+            EventDate = date.HasValue ? date.Value.ToDateTime(TimeOnly.MinValue) : (DateTime?)null,
+            SlotId = slotId,
             OwnerType = ownerType,
             ShopId = shopId,
             Status = string.IsNullOrWhiteSpace(status) ? "ALL" : status,
-            Text = text,
-            FromDate = fromDate?.Date,
-            ToDate = toDate?.Date
+            Text = searchText
         });
+        if (count.IsError) return count.Errors;
+
+        var events = evRows.Value.Select(r => new FlashEventRow
+        {
+            Id = r.Id,
+            Name = r.Name,
+            OwnerType = r.OwnerType,
+            ShopId = r.ShopId,
+            EventDate = r.EventDate,
+            SlotId = r.SlotId,
+            Status = r.Status
+        }).ToList();
+
+        var paged = new PaginatedList<FlashEventRow>(count.Value, events);
+
+        if (events.Count == 0)
+            return (paged, new List<FlashItem>());
+
+        var idsJson = System.Text.Json.JsonSerializer.Serialize(events.Select(e => e.Id).ToArray());
+        var items = await DBMA.GetListAsync<FlashItem>("usp_FlashItem_ByEventIds", new
+        {
+            EventIds = idsJson,
+            OnlyActive = 1
+        });
+        if (items.IsError) return items.Errors;
+
+        return (paged, items.Value);
+    }
+
 
     public Task CreateEvent(FlashEvent e)
         => DBMA.ExecStoreAsync("usp_FlashEvent_Create", new
@@ -48,7 +77,6 @@ public class FlashRepository : IFlashRepository
             ShopId = e.ShopId,
             EventDate = e.EventDate.ToDateTime(TimeOnly.MinValue),
             SlotId = e.SlotId,
-            MaxItems = e.MaxItems,
             CreatedBy = e.CreatedBy
         });
 
@@ -57,9 +85,8 @@ public class FlashRepository : IFlashRepository
         {
             Id = e.Id,
             Name = e.Name,                               
-            EventDate = e.EventDate,
+            EventDate = e.EventDate.ToDateTime(TimeOnly.MinValue),
             SlotId = e.SlotId,
-            MaxItems = e.MaxItems,
             Status = e.Status,
             LastUpdatedBy = e.LastUpdatedBy
         });

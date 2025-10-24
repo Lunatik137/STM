@@ -7,8 +7,7 @@ public sealed record UpdateFlashEventRequest(
     string Id,                 
     string? Name,
     DateOnly? EventDate,
-    int SlotId,            
-    int? MaxItems,
+    int SlotId,  
     string? Status             
 );
 
@@ -23,9 +22,6 @@ public sealed class UpdateFlashEventRequestValidator : AbstractValidator<UpdateF
             .WithMessage("Id không đúng định dạng GUID");
 
         RuleFor(x => x.SlotId).InclusiveBetween(1, 8);
-
-        RuleFor(x => x.MaxItems).Must(v => v is null || v >= 1)
-            .WithMessage("MaxItems phải null hoặc >= 1");
 
         RuleFor(x => x.Status)
             .Must(s => s is null || s!.ToUpper() is "DRAFT" or "ACTIVE" or "PAUSED" or "ENDED")

@@ -1665,51 +1665,55 @@
         }
       }
     },
-    "/api/flash/events": {
+    "/api/flash/events/by-date-slot": {
       "get": {
         "tags": [
           "Flash"
         ],
-        "operationId": "Flash_GetEvents",
+        "operationId": "Flash_GetByDateSlotWithItems",
         "parameters": [
           {
-            "name": "PageNumber",
+            "name": "eventDate",
             "in": "query",
             "schema": {
-              "type": "integer",
-              "format": "int32"
+              "type": "string",
+              "format": "date",
+              "nullable": true
             },
             "x-position": 1
           },
           {
-            "name": "PageSize",
+            "name": "slotId",
             "in": "query",
             "schema": {
               "type": "integer",
-              "format": "int32"
+              "format": "int32",
+              "nullable": true
             },
             "x-position": 2
           },
           {
-            "name": "OwnerType",
+            "name": "pageNumber",
             "in": "query",
             "schema": {
-              "type": "string",
-              "nullable": true
+              "type": "integer",
+              "format": "int32",
+              "default": 1
             },
             "x-position": 3
           },
           {
-            "name": "ShopId",
+            "name": "pageSize",
             "in": "query",
             "schema": {
-              "type": "string",
-              "nullable": true
+              "type": "integer",
+              "format": "int32",
+              "default": 10
             },
             "x-position": 4
           },
           {
-            "name": "Status",
+            "name": "searchText",
             "in": "query",
             "schema": {
               "type": "string",
@@ -1718,7 +1722,7 @@
             "x-position": 5
           },
           {
-            "name": "SearchText",
+            "name": "ownerType",
             "in": "query",
             "schema": {
               "type": "string",
@@ -1727,22 +1731,20 @@
             "x-position": 6
           },
           {
-            "name": "FromDate",
+            "name": "shopId",
             "in": "query",
             "schema": {
               "type": "string",
-              "format": "date-time",
               "nullable": true
             },
             "x-position": 7
           },
           {
-            "name": "ToDate",
+            "name": "status",
             "in": "query",
             "schema": {
               "type": "string",
-              "format": "date-time",
-              "nullable": true
+              "default": "ALL"
             },
             "x-position": 8
           }
@@ -6895,11 +6897,6 @@
           "slotId": {
             "type": "integer",
             "format": "int32"
-          },
-          "maxItems": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
           }
         }
       },
@@ -6920,11 +6917,6 @@
           "slotId": {
             "type": "integer",
             "format": "int32"
-          },
-          "maxItems": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
           }
         }
       },
@@ -6947,11 +6939,6 @@
           "slotId": {
             "type": "integer",
             "format": "int32"
-          },
-          "maxItems": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
           },
           "status": {
             "type": "string",
