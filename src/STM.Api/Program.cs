@@ -37,7 +37,8 @@ try
      typeof(OrderMappingProfile).Assembly
     );
 
-    builder.Services.AddHostedService<ZaloPaySyncService>();
+    //builder.Services.AddHostedService<ZaloPaySyncService>();
+    builder.Services.AddHostedService<MomoSyncService>();
 
     var app = builder.Build();
 
