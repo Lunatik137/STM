@@ -24,7 +24,7 @@ namespace STM.Application.Common.Repositories
             string responseMessage);
 
         public Task<ErrorOr<Order?>> GetByAppTransId(string appTransId);
-        public Task<ErrorOr<List<PaymentTransaction>>> GetPendingTransactionsAsync(int olderThanMinutes);
+        public Task<ErrorOr<List<PaymentTransaction>>> GetPendingTransactionsAsync(int olderThanMinutes, int methodId);
         public Task<ErrorOr<List<RefundTransaction>>> GetPendingRefundsAsync(int maxAgegMinutes);
 
         Task<ErrorOr<PaymentTransaction?>> GetPaymentTransactionByIdAsync(Guid id);
