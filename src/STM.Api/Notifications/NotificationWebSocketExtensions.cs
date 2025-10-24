@@ -17,7 +17,7 @@ public static class NotificationWebSocketExtensions
 
     public static IEndpointRouteBuilder MapNotificationWebSocket(this IEndpointRouteBuilder app)
     {
-        app.Map("/ws/notifications", async context =>
+        app.Map("/notifications", async context =>
         {
             var authResult = await context.AuthenticateAsync();
             if (!authResult.Succeeded || !(context.User?.Identity?.IsAuthenticated ?? false))
