@@ -70,17 +70,31 @@ try
         KeepAliveInterval = TimeSpan.FromSeconds(30)
     });
     app.MapNotificationWebSocket();
-
-    app.MapGet("/_ws-debug", (HttpContext ctx) =>
+    app.Map("/_ws-echo", async ctx =>
     {
-        return Results.Json(new
+        if (!ctx.WebSockets.IsWebSocketRequest)
         {
-            isWebSocket = ctx.WebSockets.IsWebSocketRequest,
-            upgrade = ctx.Request.Headers["Upgrade"].ToString(),
-            connection = ctx.Request.Headers["Connection"].ToString(),
-            via = ctx.Request.Headers["Via"].ToString()
-        });
+            ctx.Response.StatusCode = StatusCodes.Status400BadRequest;
+            await ctx.Response.WriteAsync("{\"error\":\"Expected a WebSocket request\"}");
+            return;
+        }
+
+        using var ws = await ctx.WebSockets.AcceptWebSocketAsync();
+        var buffer = new byte[4096];
+
+        while (true)
+        {
+            var result = await ws.ReceiveAsync(buffer, ctx.RequestAborted);
+            if (result.CloseStatus.HasValue)
+            {
+                await ws.CloseAsync(result.CloseStatus.Value, result.CloseStatusDescription, ctx.RequestAborted);
+                break;
+            }
+            await ws.SendAsync(new ArraySegment<byte>(buffer, 0, result.Count),
+                               result.MessageType, result.EndOfMessage, ctx.RequestAborted);
+        }
     });
+
     app.Map("/", () => Results.Redirect("/api"));
     app.MapControllers();
 

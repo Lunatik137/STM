@@ -6,16 +6,6 @@
     "version": "1.0.0"
   },
   "paths": {
-    "/_ws-debug": {
-      "get": {
-        "operationId": "GetWsDebug",
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        }
-      }
-    },
     "/api/addresses/mine": {
       "get": {
         "tags": [
