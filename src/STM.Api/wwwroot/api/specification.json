@@ -3488,6 +3488,179 @@
         }
       }
     },
+    "/api/payment/momo/create": {
+      "post": {
+        "tags": [
+          "Payment"
+        ],
+        "summary": "Tạo đơn thanh toán MOMO (test)",
+        "operationId": "Payment_Create",
+        "parameters": [
+          {
+            "name": "orderId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          },
+          {
+            "name": "desc",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "x-position": 2
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/payment/momo/ipn": {
+      "post": {
+        "tags": [
+          "Payment"
+        ],
+        "summary": "Xử lý IPN do MoMo gửi về (Server-to-Server)",
+        "operationId": "Payment_Ipn",
+        "requestBody": {
+          "x-name": "data",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MomoIpnRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/payment/momo/confirm": {
+      "post": {
+        "tags": [
+          "Payment"
+        ],
+        "summary": "confirm thanh toán từ client sau khi người dùng hoàn tất thanh toán trên MoMo App",
+        "operationId": "Payment_MomoConfirm",
+        "parameters": [
+          {
+            "name": "orderId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "x-position": 1
+          },
+          {
+            "name": "amount",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "x-position": 2
+          },
+          {
+            "name": "isSuccess",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            },
+            "x-position": 3
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/payment/momo/refund": {
+      "post": {
+        "tags": [
+          "Payment"
+        ],
+        "operationId": "Payment_Refund",
+        "parameters": [
+          {
+            "name": "paymentTransactionId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          },
+          {
+            "name": "amount",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "x-position": 2
+          },
+          {
+            "name": "reason",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "Hoàn tiền đơn hàng"
+            },
+            "x-position": 3
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/positions/getList": {
       "get": {
         "tags": [
@@ -7077,6 +7250,55 @@
             "format": "guid"
           },
           "description": {
+            "type": "string"
+          }
+        }
+      },
+      "MomoIpnRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "partnerCode": {
+            "type": "string"
+          },
+          "orderId": {
+            "type": "string"
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "orderInfo": {
+            "type": "string"
+          },
+          "orderType": {
+            "type": "string"
+          },
+          "transId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "resultCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "message": {
+            "type": "string"
+          },
+          "responseTime": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "extraData": {
+            "type": "string"
+          },
+          "payType": {
+            "type": "string"
+          },
+          "signature": {
             "type": "string"
           }
         }
