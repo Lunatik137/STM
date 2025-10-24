@@ -8,14 +8,14 @@ using System.Security.Claims;
 
 namespace STM.Api.Notifications;
 
-public static class NotificationWebSocketExtensions
+public static class WebSocketExtensions
 {
-    public static IServiceCollection AddNotificationWebSockets(this IServiceCollection services)
+    public static IServiceCollection AddWebSockets(this IServiceCollection services)
         => services
             .AddSingleton<IWebSocketConnectionRegistry, WebSocketConnectionRegistry>()
-            .AddSingleton<INotificationPusher, WebSocketNotificationPusher>();
+            .AddSingleton<IPusher, WebSocketPusher>();
 
-    public static IEndpointRouteBuilder MapNotificationWebSocket(this IEndpointRouteBuilder app)
+    public static IEndpointRouteBuilder MapWebSocket(this IEndpointRouteBuilder app)
     {
         app.Map("/notifications", async context =>
         {

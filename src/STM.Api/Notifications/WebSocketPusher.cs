@@ -3,14 +3,14 @@ using System.Threading.Tasks;
 
 namespace STM.Api.Notifications;
 
-public interface INotificationPusher
+public interface IPusher
 {
     Task PushAllAsync(object payload, CancellationToken ct = default);
     Task PushRoleAsync(string role, object payload, CancellationToken ct = default);
     Task PushUserAsync(string userId, object payload, CancellationToken ct = default);
 }
 
-public sealed class WebSocketNotificationPusher(IWebSocketConnectionRegistry registry) : INotificationPusher
+public sealed class WebSocketPusher(IWebSocketConnectionRegistry registry) : IPusher
 {
     public Task PushAllAsync(object payload, CancellationToken ct = default)
         => registry.BroadcastAllAsync(payload, ct);

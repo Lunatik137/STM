@@ -21,7 +21,7 @@ try
     builder.Services.AddInfrastructureServices(builder.Configuration);
     builder.Services.AddWebServices(builder.Configuration);
 
-    builder.Services.AddNotificationWebSockets();
+    builder.Services.AddWebSockets();
 
     builder.Services.AddDistributedMemoryCache();
     builder.Services.AddSession(options =>
@@ -69,7 +69,7 @@ try
     {
         KeepAliveInterval = TimeSpan.FromSeconds(30)
     });
-    app.MapNotificationWebSocket();
+    app.MapWebSocket();
 
     app.Map("/", () => Results.Redirect("/api"));
     app.MapControllers();

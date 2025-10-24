@@ -15,11 +15,11 @@ namespace STM.Api.Controllers;
 public class NotificationController : ControllerBase
 {
     private readonly INotificationService _svc;
-    private readonly INotificationPusher _pusher;
+    private readonly IPusher _pusher;
 
     public NotificationController(
         INotificationService svc,
-        INotificationPusher pusher)
+        IPusher pusher)
     {
         _svc = svc;
         _pusher = pusher;
