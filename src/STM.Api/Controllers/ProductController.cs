@@ -235,7 +235,7 @@ public class ProductController : ControllerBase
         if (p <= 0) p = 1;
 
         // nếu sortBy truyền khác giá trị ctime, pop, sales thì gán về ctime
-        if (sortBy != null && sortBy != "ctime" && sortBy != "price")
+        if (sortBy != null && sortBy != "ctime" && sortBy != "price" && sortBy != "sales" && sortBy != "pop")
         {
             sortBy = "ctime";
         }
