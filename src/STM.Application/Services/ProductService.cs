@@ -270,7 +270,7 @@ public class ProductService : IProductService
         };
         var response = new PaginatedListWithPermissions<ProductUserVM>(
             countResult.Value,
-            productsResult.Value.Select(p => new ProductUserVM(p.Id, p.Name, p.Description, p.Price, p.Stock, p.Sku, p.Category_Id, p.Thumbnail,p.SalesCount, p.Status, buttonShow)).ToList()
+            productsResult.Value.Select(p => new ProductUserVM(p.Id, p.Name, p.Description, p.Price, p.Stock, p.Sku, p.Category_Id, p.Thumbnail,p.SalesCount,p.NumberView, p.Status, buttonShow)).ToList()
             , buttonShow
             );
         return response;
@@ -461,6 +461,7 @@ public class ProductService : IProductService
             product.Number_comment,
             product.IsFavorite,
             product.NumberLike,
+            product.NumberView,
             product.Status,
             shop.Value,
             images.Select(p => p.Url),
@@ -507,11 +508,15 @@ public class ProductService : IProductService
             }
         }
 
+
         if (result.IsError) return result.Errors;
 
         Product product = result.Value!;
         if (product is null || product.IsDeleted) return ErrorOr.Error.NotFound(description: "Không tìm thấy sản phẩm".ToUserError());
 
+        product.NumberView += 1;
+        var result3 = await _productRepository.Upsert(product);
+        if (result3.IsError) return result3.Errors;
 
         var buttonShow = new Dictionary<string, bool>
         {
@@ -574,6 +579,7 @@ public class ProductService : IProductService
             product.Number_comment,
             product.IsFavorite,
             product.NumberLike,
+            product.NumberView,
             product.Status,
             shop.Value,
             images.Select(p => p.Url),
