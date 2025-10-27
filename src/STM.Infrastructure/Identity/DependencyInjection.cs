@@ -54,7 +54,7 @@ internal static class DependencyInjection
                     OnMessageReceived = ctx =>
                     {
                         var path = ctx.HttpContext.Request.Path;
-                        if (path.StartsWithSegments("/notifications") &&
+                        if ((path.StartsWithSegments("/notifications") || path.StartsWithSegments("/chat")) &&
                             string.IsNullOrEmpty(ctx.Token) &&
                             ctx.Request.Query.TryGetValue("access_token", out var t))
                         {
