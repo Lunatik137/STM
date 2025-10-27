@@ -1395,6 +1395,196 @@
         }
       }
     },
+    "/api/chat/start": {
+      "post": {
+        "tags": [
+          "Chat"
+        ],
+        "summary": "Tạo hoặc lấy phòng chat giữa các bên (Customer / Shop / CSKH)",
+        "operationId": "Chat_StartChat",
+        "requestBody": {
+          "x-name": "req",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartChatRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/chat/send": {
+      "post": {
+        "tags": [
+          "Chat"
+        ],
+        "summary": "Gửi tin nhắn (text hoặc file)",
+        "operationId": "Chat_Send",
+        "requestBody": {
+          "x-name": "req",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendMessageRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/chat/history": {
+      "post": {
+        "tags": [
+          "Chat"
+        ],
+        "summary": "Lấy lịch sử chat trong 1 phòng",
+        "operationId": "Chat_GetHistory",
+        "requestBody": {
+          "x-name": "req",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatHistoryRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/chat/my-rooms": {
+      "get": {
+        "tags": [
+          "Chat"
+        ],
+        "summary": "Lấy danh sách phòng chat mà người dùng hiện tại tham gia",
+        "operationId": "Chat_GetMyRooms",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/chat/upload": {
+      "post": {
+        "tags": [
+          "Chat"
+        ],
+        "summary": "Upload file đính kèm trong chat",
+        "operationId": "Chat_UploadFile",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "RoomId": {
+                    "type": "string",
+                    "format": "guid"
+                  },
+                  "ReceiverId": {
+                    "type": "string",
+                    "format": "guid"
+                  },
+                  "File": {
+                    "type": "string",
+                    "format": "binary",
+                    "nullable": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
     "/api/departments/getList": {
       "get": {
         "tags": [
@@ -6671,6 +6861,80 @@
             "format": "guid"
           },
           "quantity": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "StartChatRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "customerId": {
+            "type": "string",
+            "format": "guid",
+            "nullable": true
+          },
+          "shopId": {
+            "type": "string",
+            "format": "guid",
+            "nullable": true
+          },
+          "supportId": {
+            "type": "string",
+            "format": "guid",
+            "nullable": true
+          },
+          "orderId": {
+            "type": "string",
+            "format": "guid",
+            "nullable": true
+          },
+          "productId": {
+            "type": "string",
+            "format": "guid",
+            "nullable": true
+          }
+        }
+      },
+      "SendMessageRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "roomId": {
+            "type": "string",
+            "format": "guid"
+          },
+          "receiverId": {
+            "type": "string",
+            "format": "guid"
+          },
+          "content": {
+            "type": "string"
+          },
+          "fileUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "fileType": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "ChatHistoryRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "roomId": {
+            "type": "string",
+            "format": "guid"
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "size": {
             "type": "integer",
             "format": "int32"
           }
