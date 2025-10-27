@@ -1,4 +1,5 @@
 using ErrorOr;
+using STM.Application.Common.Contracts;
 using STM.Domain.Entities;
 using System;
 using System.Collections.Generic;
@@ -11,15 +12,10 @@ namespace STM.Application.Common.Repositories;
 public interface IFlashRepository
 {
     // Event
-    Task<ErrorOr<List<FlashEvent>>> GetEvents(
-        string? ownerType, Guid? shopId, string status,
-        string? text, DateTime? fromDate, DateTime? toDate,
-        int pageNumber, int pageSize);
-
-    Task<ErrorOr<int>> CountEvents(
-        string? ownerType, Guid? shopId, string status,
-        string? text, DateTime? fromDate, DateTime? toDate);
-
+    Task<ErrorOr<(PaginatedList<FlashEventRow> Events, List<FlashItem> Items)>>
+    GetByDateSlotWithItemsPaged(DateOnly? date, int? slotId,
+                                string? ownerType, Guid? shopId, string status,
+                                int pageNumber, int pageSize, string? searchText);
     Task CreateEvent(FlashEvent e);
     Task UpdateEvent(FlashEvent e);
     Task DeleteEvent(Guid id, string updatedBy);

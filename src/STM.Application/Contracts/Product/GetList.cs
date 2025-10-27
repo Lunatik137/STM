@@ -54,7 +54,9 @@ namespace STM.Application.Contracts.Product
         Guid? CategoryId,
         string Thumbnail,
         int SalesCount,
+        int NumberView,
         ProductStatus Status,
+
         Dictionary<string, bool> ButtonShow
         );
     public sealed record ProductDetailVM(
@@ -72,6 +74,7 @@ namespace STM.Application.Contracts.Product
         int NumberComment,
         bool IsFavorite,
         int NumberLike,
+        int NumberView,
         ProductStatus Status,
         ShopDetailVm Shop,
         IEnumerable<string> Images,

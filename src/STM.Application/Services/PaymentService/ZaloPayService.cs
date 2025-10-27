@@ -24,179 +24,158 @@ namespace STM.Application.Services.PaymentService
         Task<ErrorOr<ZaloPayRefundQueryResponse>> QueryRefundAsync(string mRefundId);
     }
 }
-    public class ZaloPayService : IZaloPayService
+public class ZaloPayService : IZaloPayService
+{
+    private readonly IConfiguration _config;
+    private readonly HttpClient _httpClient;
+    private readonly IOrderRepository _orderRepository;
+    private readonly IPaymentRepository _paymentRepository;
+    public ZaloPayService(IConfiguration config, IOrderRepository orderRepository, IPaymentRepository paymentRepository)
     {
-        private readonly IConfiguration _config;
-        private readonly HttpClient _httpClient;
-        private readonly IOrderRepository _orderRepository;
-        private readonly IPaymentRepository _paymentRepository;
-        public ZaloPayService(IConfiguration config, IOrderRepository orderRepository, IPaymentRepository paymentRepository)
+        _config = config;
+        _httpClient = new HttpClient();
+        _orderRepository = orderRepository;
+        _paymentRepository = paymentRepository;
+    }
+
+    public async Task<ErrorOr<string>> CreatePaymentAsync(Guid orderId)
+    {
+        try
         {
-            _config = config;
-            _httpClient = new HttpClient();
-            _orderRepository = orderRepository;
-            _paymentRepository = paymentRepository;
+            var appId = int.Parse(_config["ZaloPay:AppId"]);
+            string appIdStr = _config["ZaloPay:AppId"];
+            string appUser = _config["ZaloPay:AppUser"];
+            string key1 = _config["ZaloPay:Key1"];
+            string paymentUrl = _config["ZaloPay:PaymentUrl"];
+            string redirectUrl = _config["ZaloPay:RedirectUrl"];
+
+            // Tạo dữ liệu request
+            string appTransId = $"{DateTime.Now:yyMMdd}_{Guid.NewGuid().ToString("N").Substring(0, 6)}";
+            long appTime = DateTimeOffset.Now.ToUnixTimeMilliseconds();
+
+            var order = _orderRepository.GetOrderById(orderId);
+            if (order.Result.IsError || order.Result.Value == null) return order.Result.Errors;
+            var amountLong = (long)Math.Ceiling(order.Result.Value.TotalAmount);
+            var request = new CreateZaloPayRequest
+            {
+                AppId = appId,
+                AppUser = appUser,
+                AppTime = appTime,
+                Amount = amountLong,
+                AppTransId = appTransId,
+                Description = "Thanh toan don hang",
+                BankCode = "zalopayapp",
+                CallbackUrl = $"{redirectUrl}/api/payment/zalopay/callback",
+                EmbedData = "{}",
+                Item = "[]"
+            };
+
+            request.MakeSignature(key1);
+
+            // Gửi request đến API ZaloPay
+            var json = JsonConvert.SerializeObject(request.GetContent());
+            var content = new StringContent(json, Encoding.UTF8, "application/json");
+            var response = await _httpClient.PostAsync(paymentUrl, content);
+            var responseContent = await response.Content.ReadAsStringAsync();
+
+            if (!response.IsSuccessStatusCode) return Error.Failure(description: $"HTTP {response.StatusCode}: {responseContent}");
+
+            var zaloResponse = JsonConvert.DeserializeObject<CreateZaloPayResponse>(responseContent);
+            if (zaloResponse == null) return Error.Failure(description: "Không đọc được phản hồi từ ZaloPay");
+
+            if (zaloResponse.ReturnCode != 1) return Error.Failure(description: $"ZaloPay lỗi: {zaloResponse.ReturnMessage}");
+
+            var createResult = await _paymentRepository.CreatePaymentTransactionAsync(orderId, appTransId, zaloResponse.OrderUrl, JsonConvert.SerializeObject(request));
+
+            if (createResult.IsError) return createResult.Errors;
+
+            return zaloResponse.OrderUrl;
         }
-
-        public async Task<ErrorOr<string>> CreatePaymentAsync(Guid orderId)
+        catch (Exception ex)
         {
-            try
-            {
-
-                if (string.IsNullOrWhiteSpace(_config["ZaloPay:AppId"])) return Error.Validation(description: "AppId bị rỗng hoặc không được cấu hình");
-
-                var appId = int.Parse(_config["ZaloPay:AppId"]);
-                string appIdStr = _config["ZaloPay:AppId"];
-                string appUser = _config["ZaloPay:AppUser"];
-                string key1 = _config["ZaloPay:Key1"];
-                string paymentUrl = _config["ZaloPay:PaymentUrl"];
-                string redirectUrl = _config["ZaloPay:RedirectUrl"];
-
-                // Tạo dữ liệu request
-                string appTransId = $"{DateTime.Now:yyMMdd}_{Guid.NewGuid().ToString("N").Substring(0, 6)}";
-                long appTime = DateTimeOffset.Now.ToUnixTimeMilliseconds();
-
-                var order = _orderRepository.GetOrderById(orderId);
-                if (order.Result.IsError || order.Result.Value == null) return order.Result.Errors;
-                var amountLong = (long)Math.Ceiling(order.Result.Value.TotalAmount);
-                var request = new CreateZaloPayRequest
-                {
-                    AppId = appId,
-                    AppUser = appUser,
-                    AppTime = appTime,
-                    Amount = amountLong,
-                    AppTransId = appTransId,
-                    Description = "Thanh toán đơn hàng",
-                    BankCode = "zalopayapp",
-                    CallbackUrl = $"{redirectUrl}/api/payment/zalopay/callback",
-                    EmbedData = "{}",
-                    Item = "[]"
-                };
-
-                request.MakeSignature(key1);
-
-                // Gửi request đến API ZaloPay
-                var content = new FormUrlEncodedContent(request.GetContent());
-                var response = await _httpClient.PostAsync(paymentUrl, content);
-                var responseContent = await response.Content.ReadAsStringAsync();
-
-                if (!response.IsSuccessStatusCode) return Error.Failure(description: $"HTTP {response.StatusCode}: {responseContent}");
-
-                var zaloResponse = JsonConvert.DeserializeObject<CreateZaloPayResponse>(responseContent);
-                if (zaloResponse == null) return Error.Failure(description: "Không đọc được phản hồi từ ZaloPay");
-
-                if (zaloResponse.ReturnCode != 1) return Error.Failure(description: $"ZaloPay lỗi: {zaloResponse.ReturnMessage}");
-
-                var createResult = await _paymentRepository.CreatePaymentTransactionAsync(
-                 orderId,
-                 appTransId,
-                 zaloResponse.OrderUrl,
-                 JsonConvert.SerializeObject(request));
-
-                if (createResult.IsError) return createResult.Errors;
-
-                return zaloResponse.OrderUrl;
-            }
-            catch (Exception ex)
-            {
-                return Error.Failure(description: ex.Message);
-            }
+            return Error.Failure(description: ex.Message);
         }
+    }
 
-        public async Task<ErrorOr<Success>> CallbackPaymentAsync(string data, string mac)
+    public async Task<ErrorOr<Success>> CallbackPaymentAsync(string data, string mac)
+    {
+        try
         {
-            try
-            {
-                string key2 = _config["ZaloPay:Key2"];
-                using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(key2));
-                string calculatedMac = BitConverter
-                    .ToString(hmac.ComputeHash(Encoding.UTF8.GetBytes(data)))
-                    .Replace("-", "")
-                    .ToLower();
+            string key2 = _config["ZaloPay:Key2"];
 
-                var callbackData = JsonConvert.DeserializeObject<ZaloPayCallbackData>(data);
-                // Cập nhật payment_transaction thông qua stored procedure
-                await _paymentRepository.UpdatePaymentTransactionStatusOnCallbackAndQuery(
-                   callbackData.AppTransId,
-                   callbackData.ZpTransId.ToString(),
-                   "SUCCESS",
-                   data,
-                   callbackData.ReturnMessage
-                );
-
-                return Result.Success;
-            }
-            catch (Exception ex)
-            {
-                return Error.Failure(description: ex.Message);
-            }
-        }
-
-        public async Task<ErrorOr<ZaloPayQueryResponse>> QueryOrderAsync(string appTransId)
-        {
-            try
-            {
-                int appId = int.Parse(_config["ZaloPay:AppId"]);
-                string key1 = _config["ZaloPay:Key1"];
-                string queryUrl = _config["ZaloPay:QueryUrl"];
-
-                // 🔐 Tạo MAC theo chuẩn: HMAC_SHA256(key1, app_id|app_trans_id|key1)
-                string dataToSign = $"{appId}|{appTransId}|{key1}";
-                using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(key1));
-                string mac = BitConverter.ToString(hmac.ComputeHash(Encoding.UTF8.GetBytes(dataToSign)))
-                                            .Replace("-", "")
-                                            .ToLower();
-                var payload = new
-                {
-                    app_id = appId,
-                    app_trans_id = appTransId,
-                    mac
-                };
-
-                var json = JsonConvert.SerializeObject(payload);
-                var content = new StringContent(json, Encoding.UTF8, "application/json");
-                var response = await _httpClient.PostAsync(queryUrl, content);
-                var responseContent = await response.Content.ReadAsStringAsync();
-
-                var zaloResponse = JsonConvert.DeserializeObject<ZaloPayQueryResponse>(responseContent);            
-
-                // 🧠 Phân tích trạng thái dựa trên sub_return_code
-                string newStatus;
-                if (zaloResponse.ReturnCode == 1)
-                {
-                    newStatus = "SUCCESS";
-                }
-                else if (zaloResponse.ReturnCode == 3 || zaloResponse.IsProcessing)
-                {
-                    newStatus = "PENDING";
-                }
-                else
-                {
-                    switch (zaloResponse.SubReturnCode)
-                    {
-                        case -54:
-                            newStatus = "EXPIRED";
-                            break;
-
-                        default:
-                            newStatus = "FAILED";
-                            break;
-                    }
-                }
-                await _paymentRepository.UpdatePaymentTransactionStatusOnCallbackAndQuery(
-                    appTransId,
-                    zaloResponse.ZpTransId.ToString(),
-                    newStatus,
-                    responseContent,
-                    zaloResponse.ReturnMessage ?? zaloResponse.SubReturnMessage ?? "Thanh toán thành công"
+            string calculatedMac = HmacSHA256(data, key2);
+            var callbackData = JsonConvert.DeserializeObject<ZaloPayCallbackData>(data);
+            // Cập nhật payment_transaction thông qua stored procedure
+            await _paymentRepository.UpdatePaymentTransactionStatusOnCallbackAndQuery(
+               callbackData.AppTransId,
+               callbackData.ZpTransId.ToString(),
+               "SUCCESS",
+               data,
+               callbackData.ReturnMessage
             );
-                return zaloResponse;
-            }
-            catch (Exception ex)
-            {
-                return Error.Failure(description: ex.Message);
-            }
+
+            return Result.Success;
         }
+        catch (Exception ex)
+        {
+            return Error.Failure(description: ex.Message);
+        }
+    }
+
+    public async Task<ErrorOr<ZaloPayQueryResponse>> QueryOrderAsync(string appTransId)
+    {
+        try
+        {
+            int appId = int.Parse(_config["ZaloPay:AppId"]);
+            string key1 = _config["ZaloPay:Key1"];
+            string queryUrl = _config["ZaloPay:QueryUrl"];
+
+            // 🔐 Tạo MAC theo chuẩn: HMAC_SHA256(key1, app_id|app_trans_id|key1)
+            string dataToSign = $"{appId}|{appTransId}|{key1}";
+
+            string mac = HmacSHA256(dataToSign, key1);
+            var payload = new
+            {
+                app_id = appId,
+                app_trans_id = appTransId,
+                mac
+            };
+
+            var json = JsonConvert.SerializeObject(payload);
+            var content = new StringContent(json, Encoding.UTF8, "application/json");
+            var response = await _httpClient.PostAsync(queryUrl, content);
+            var responseContent = await response.Content.ReadAsStringAsync();
+
+            var zaloResponse = JsonConvert.DeserializeObject<ZaloPayQueryResponse>(responseContent);
+
+            // 🧠 Phân tích trạng thái dựa trên sub_return_code
+            string newStatus;
+            if (zaloResponse.ReturnCode == 1)
+            {
+                newStatus = "SUCCESS";
+            }
+            else if (zaloResponse.ReturnCode == 3 || zaloResponse.IsProcessing)
+            {
+                newStatus = "PENDING";
+            }
+            else
+            {
+                newStatus = "FAILED";
+            }
+            await _paymentRepository.UpdatePaymentTransactionStatusOnCallbackAndQuery(
+                appTransId,
+                zaloResponse.ZpTransId.ToString(),
+                newStatus,
+                responseContent,
+                zaloResponse.ReturnMessage ?? zaloResponse.SubReturnMessage ?? "Thanh toán thành công"
+        );
+            return zaloResponse;
+        }
+        catch (Exception ex)
+        {
+            return Error.Failure(description: ex.Message);
+        }
+    }
 
     public async Task<ErrorOr<Success>> RefundAsync(Guid paymentTransactionId, string description)
     {
@@ -220,10 +199,7 @@ namespace STM.Application.Services.PaymentService
 
             // Tạo MAC: HMAC_SHA256(key1, app_id|zp_trans_id|amount|description|timestamp)
             string dataToSign = $"{appId}|{payment.GatewayTransactionId}|{payment.Amount}|{description}|{timestamp}";
-            using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(key1));
-            string mac = BitConverter.ToString(hmac.ComputeHash(Encoding.UTF8.GetBytes(dataToSign)))
-                                    .Replace("-", "").ToLower();
-
+            string mac = HmacSHA256(dataToSign, key1);
             // Tạo payload request
             var request = new
             {
@@ -242,7 +218,7 @@ namespace STM.Application.Services.PaymentService
             var responseContent = await response.Content.ReadAsStringAsync();
 
             var zaloResponse = JsonConvert.DeserializeObject<ZaloPayRefundResponse>(responseContent);
-      
+
             // Lưu lịch sử refund vào DB
             var createRefund = await _paymentRepository.CreateRefundAsync(
                 paymentTransactionId,
@@ -265,7 +241,7 @@ namespace STM.Application.Services.PaymentService
                 );
             }
 
-                return Result.Success;
+            return Result.Success;
         }
         catch (Exception ex)
         {
@@ -285,10 +261,7 @@ namespace STM.Application.Services.PaymentService
 
             // 🔐 MAC = app_id|m_refund_id|timestamp
             string dataToSign = $"{appId}|{mRefundId}|{timestamp}";
-            using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(key1));
-            string mac = BitConverter.ToString(hmac.ComputeHash(Encoding.UTF8.GetBytes(dataToSign)))
-                                   .Replace("-", "")
-                                   .ToLower();
+            string mac = HmacSHA256(dataToSign, key1);
 
             var payload = new
             {
@@ -303,7 +276,7 @@ namespace STM.Application.Services.PaymentService
             var response = await _httpClient.PostAsync(queryRefundUrl, content);
             var responseContent = await response.Content.ReadAsStringAsync();
 
-            var zaloResponse = JsonConvert.DeserializeObject<ZaloPayRefundQueryResponse>(responseContent);           
+            var zaloResponse = JsonConvert.DeserializeObject<ZaloPayRefundQueryResponse>(responseContent);
 
             if (zaloResponse.ReturnCode == 1)
             {
@@ -321,6 +294,13 @@ namespace STM.Application.Services.PaymentService
         {
             return Error.Failure(description: ex.Message);
         }
+    }
+
+    private static string HmacSHA256(string message, string secret)
+    {
+        using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(secret));
+        var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(message));
+        return BitConverter.ToString(hash).Replace("-", "").ToLower();
     }
 
 }

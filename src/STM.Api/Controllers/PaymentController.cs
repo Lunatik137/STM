@@ -64,18 +64,56 @@ public class PaymentController : ControllerBase
            errors => errors.ToResultError());
     }
 
-    ///// <summary>
-    ///// Tạo đơn thanh toán Momo (test)
-    ///// </summary>
-    //[HttpPost("momo/create")]
-    //public async Task<Result> CreatePaymentWithMoMo([FromBody] CreatePaymentRequest request)
-    //{
-    //    var result = await _zaloPayService.CreatePaymentAsync(request.OrderId, request.Amount, request.Description);
-    //    return result.Match(
-    //        url => new { Success = true, PaymentUrl = url }.ToResultOk(),
-    //        errors => errors.ToResultError()
-    //    );
-    //}
+    /// <summary>
+    /// Tạo đơn thanh toán MOMO (test)
+    /// </summary>
+    [HttpPost("momo/create")]
+    public async Task<Result> Create([FromQuery] Guid orderId,[FromQuery] string desc)
+    {
+        var result = await _momoService.CreatePaymentAsync(orderId, desc);
+        return result.Match(
+           url => new { Success = true, PaymentUrl = url }.ToResultOk(),
+           errors => errors.ToResultError()
+       );
+    }
+
+
+    /// <summary>
+    /// Xử lý IPN do MoMo gửi về (Server-to-Server)
+    /// </summary>
+    [HttpPost("momo/ipn")]
+    public async Task<IActionResult> Ipn([FromBody] MomoIpnRequest data)
+    {
+        var result = await _momoService.HandleIpnAsync(data);
+        return result.Match(
+            _ => Ok(new { returnCode = 0, message = "IPN received" }),
+            errors => Ok(new { returnCode = -1, message = errors.FirstOrDefault().Description ?? "IPN processing failed" })
+        );
+    }
+
+    /// <summary>
+    /// confirm thanh toán từ client sau khi người dùng hoàn tất thanh toán trên MoMo App
+    /// </summary>
+    [HttpPost("momo/confirm")]
+    public async Task<IActionResult> MomoConfirm([FromQuery] string orderId, [FromQuery] long amount, [FromQuery] bool isSuccess)
+    {
+        var result = await _momoService.ConfirmPaymentAsync(orderId, amount, isSuccess);
+        return result.Match(
+            _ => Ok(new { }),
+            errors => Ok(new { message = errors.FirstOrDefault().Description ?? "No confirm" })
+        );
+    }
+
+    [HttpPost("momo/refund")]
+    public async Task<IActionResult> Refund([FromQuery] Guid paymentTransactionId, [FromQuery] long amount, [FromQuery] string reason = "Hoàn tiền đơn hàng")
+    {
+        var result = await _momoService.RefundPaymentAsync(paymentTransactionId, amount, reason);
+        return result.Match<IActionResult>(
+            _ => Ok(new { success = true, message = "Refund request sent" }),
+            errors => BadRequest(new { success = false, message = errors.FirstOrDefault().Description })
+        );
+    }
+
 
 }
 

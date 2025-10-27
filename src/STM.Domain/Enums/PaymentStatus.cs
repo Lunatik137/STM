@@ -21,3 +21,10 @@ public enum OrderStatusCode
     CANCELLED = 7,
     RETURN_REFUND = 8
 }
+
+public enum PaymentMethodCode
+{
+    ZALOPAY = 2,
+    MOMO = 3,
+
+}

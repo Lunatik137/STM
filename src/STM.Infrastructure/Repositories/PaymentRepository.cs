@@ -39,9 +39,9 @@ namespace STM.Infrastructure.Repositories
             return DBMA.GetOneAsync<Order>("usp_Order_GetByAppTransId", new { _AppTransId = appTransId });
         }
 
-        public Task<ErrorOr<List<PaymentTransaction>>> GetPendingTransactionsAsync(int olderThanMinutes)
+        public Task<ErrorOr<List<PaymentTransaction>>> GetPendingTransactionsAsync(int olderThanMinutes, int paymentMethodId)
         {
-            return DBMA.GetListAsync<PaymentTransaction>("usp_PaymentTransaction_GetPending", new { _Minutes = olderThanMinutes });
+            return DBMA.GetListAsync<PaymentTransaction>("usp_PaymentTransaction_GetPending", new { _Minutes = olderThanMinutes, _PaymentMethodId = paymentMethodId });
         }
 
         public async Task<ErrorOr<List<RefundTransaction>>> GetPendingRefundsAsync(int maxAgeMinutes)
@@ -75,5 +75,7 @@ namespace STM.Infrastructure.Repositories
                 _ResponseMessage = responseMessage
             });
         }
+
+
     }
 }

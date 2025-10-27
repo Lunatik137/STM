@@ -27,7 +27,10 @@ public static class ResultExtensions
 
     public static Result ToResultError(this List<Error> errors)
     {
-        var errMsgs = errors.Select(e => $"{e.Description}");
+        //var errMsgs = errors.Select(e => $"{e.Description}");
+        var errMsgs = errors.Where(e => !string.IsNullOrWhiteSpace(e.Description))
+                     .Select(e => e.Description).DefaultIfEmpty("Unknown error occurred.")
+                     .ToList();
         foreach (var error in errMsgs)
         {
             Serilog.Log.Logger.Error(error);
