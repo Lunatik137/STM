@@ -47,18 +47,6 @@ namespace STM.Infrastructure.Repositories
             string? fileUrl,
             string? fileType)
         {
-            // Ép Guid -> string để khớp CHAR(36) trong MySQL
-            var prms = new
-            {
-                Id = id,
-                RoomId = roomId,
-                SenderId = senderId,
-                ReceiverId = receiverId,
-                Content = content,
-                FileUrl = fileUrl,
-                FileType = fileType
-            };
-
             var exec = await DBMA.BulkMergeAsync(new[] { new ChatMessage { Id = id, RoomId = roomId, SenderId = senderId, ReceiverId = receiverId, Content = content, FileUrl = fileUrl, FileType = fileType, SentAt = DateTime.UtcNow } }.ToDataTable(), "chat_message");
             if (exec.IsError) return exec.Errors;
 
