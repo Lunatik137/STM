@@ -688,6 +688,21 @@ public class ProductService : IProductService
             .Concat(repliesInPage.Select(r => r.User_Id))
             .Distinct().ToList();
 
+        string userIds = string.Join(",", userIdsForIo);
+        var commentsUser = await DBMA.GetListAsync<User>("usp_User_GetByIds", new { UserIds = userIds});
+
+        var userCache = new Dictionary<Guid, UserCommentVM>();
+        if (!commentsUser.IsError && commentsUser.Value != null)
+        {
+            foreach (var uid2 in userIdsForIo)
+            {
+                var user = commentsUser.Value.FirstOrDefault(u => u.Id == uid2);
+                if (user != null)
+                    userCache[uid2] = new UserCommentVM(user.Id, user.FullName!, user.Avatar);
+            }
+        }
+
+
         string msgFiles = _fileManager.FindFiles(allIdsForIo, out var files);
         if (!string.IsNullOrEmpty(msgFiles))
             return ErrorOr.Error.Failure(description: msgFiles).ToErrorOr<ProductCommentVM>();
@@ -695,14 +710,7 @@ public class ProductService : IProductService
         var imageMap = files.GroupBy(f => f.LinkedEntityId)
                             .ToDictionary(g => g.Key, g => g.Select(x => x.Url).ToList());
 
-        var userCache = new Dictionary<Guid, UserCommentVM>();
-        foreach (var uid2 in userIdsForIo)
-        {
-            string mu = _userService.GetDetail(uid2, out var u);
-            if (string.IsNullOrEmpty(mu) && u != null)
-                userCache[uid2] = new UserCommentVM(u.Id, u.FullName!, u.Avatar);
-        }
-
+        
         var response = new List<ProductCommentDetailVm>();
         foreach (var parent in pagedParents)
         {
