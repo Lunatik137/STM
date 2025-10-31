@@ -50,7 +50,7 @@ public class ZaloPayService : IZaloPayService
             string redirectUrl = _config["ZaloPay:RedirectUrl"];
 
             // Tạo dữ liệu request
-            string appTransId = $"ZALO_{DateTime.Now:yyMMdd}_{Guid.NewGuid().ToString("N").Substring(0, 6)}";
+            string appTransId = $"{DateTime.Now:yyMMdd}_{Guid.NewGuid().ToString("N").Substring(0, 6)}";
             long appTime = DateTimeOffset.Now.ToUnixTimeMilliseconds();
 
             var order = _orderRepository.GetOrderById(orderId);
@@ -63,7 +63,7 @@ public class ZaloPayService : IZaloPayService
                 AppTime = appTime,
                 Amount = amountLong,
                 AppTransId = appTransId,
-                Description = "Thanh toán đơn hàng",
+                Description = "Thanh toan don hang",
                 BankCode = "zalopayapp",
                 CallbackUrl = $"{redirectUrl}/api/payment/zalopay/callback",
                 EmbedData = "{}",
@@ -73,7 +73,8 @@ public class ZaloPayService : IZaloPayService
             request.MakeSignature(key1);
 
             // Gửi request đến API ZaloPay
-            var content = new FormUrlEncodedContent(request.GetContent());
+            var json = JsonConvert.SerializeObject(request.GetContent());
+            var content = new StringContent(json, Encoding.UTF8, "application/json");
             var response = await _httpClient.PostAsync(paymentUrl, content);
             var responseContent = await response.Content.ReadAsStringAsync();
 

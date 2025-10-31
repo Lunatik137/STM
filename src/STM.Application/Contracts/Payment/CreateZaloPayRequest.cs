@@ -25,55 +25,52 @@ namespace STM.Application.Contracts.Payment
 
         public void MakeSignature(string key1)
         {
-            var data = $"{AppId}|{AppTransId}|{AppUser}|{Amount}|{AppTime}|{EmbedData}|[]";
+            string embed = string.IsNullOrEmpty(EmbedData) ? "{}" : EmbedData;
+            string item = string.IsNullOrEmpty(Item) ? "[]" : Item;
+
+            var data = $"{AppId}|{AppTransId}|{AppUser}|{Amount}|{AppTime}|{EmbedData}|{Item}";
             using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(key1));
             var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(data));
             Mac = BitConverter.ToString(hash).Replace("-", "").ToLower();
         }
 
-        public Dictionary<string, string> GetContent()
+    //    public Dictionary<string, string> GetContent()
+    //    {
+    //        var dict = new Dictionary<string, string>
+    //{
+    //    { "app_id", AppId.ToString() },
+    //    { "app_user", AppUser },
+    //    { "app_trans_id", AppTransId },
+    //    { "app_time", AppTime.ToString() },
+    //    { "expire_duration_seconds", ExpireDurationSeconds.ToString() },
+    //    { "amount", Amount.ToString() },
+    //    { "description", Description },
+    //    { "callback_url", CallbackUrl },
+    //    { "sub_app_id", SubAppId },
+    //    { "item", string.IsNullOrEmpty(Item) ? "[]" : Item },
+    //    { "embed_data", string.IsNullOrEmpty(EmbedData) ? "{}" : EmbedData },
+    //    { "mac", Mac },
+    //    { "bank_code", BankCode }
+    //};
+    //        return dict;
+    //    }
+
+        public object GetContent()
         {
-            var dict = new Dictionary<string, string>
-    {
-        { "app_id", AppId.ToString() },
-        { "app_user", AppUser },
-        { "app_trans_id", AppTransId },
-        { "app_time", AppTime.ToString() },
-        { "expire_duration_seconds", ExpireDurationSeconds.ToString() },
-        { "amount", Amount.ToString() },
-        { "description", Description },
-        { "callback_url", CallbackUrl },
-        { "sub_app_id", SubAppId },
-        { "item", string.IsNullOrEmpty(Item) ? "[]" : Item },
-        { "embed_data", string.IsNullOrEmpty(EmbedData) ? "{}" : EmbedData },
-        { "mac", Mac },
-        { "bank_code", BankCode }
-    };
-            return dict;
-        }
-
-
-        public (bool, string) GetLink(string paymentUrl)
-        {
-            using var client = new System.Net.Http.HttpClient();
-            var content = new System.Net.Http.FormUrlEncodedContent(GetContent());
-            var response = client.PostAsync(paymentUrl, content).Result;
-
-            if (response.IsSuccessStatusCode)
+            return new
             {
-                var responseContent = response.Content.ReadAsStringAsync().Result;
-                var responeData = JsonConvert
-                    .DeserializeObject<CreateZaloPayResponse>(responseContent);
-                if (responeData.ReturnCode == 1)
-                {
-                    return(true, responeData.OrderUrl);
-                }
-                else { return(false, responeData.ReturnMessage); }
-            }
-            else
-            {
-                return(false, "Error: " + response.StatusCode);
-            }
+                app_id = AppId,
+                app_user = AppUser,
+                app_trans_id = AppTransId,
+                app_time = AppTime,
+                amount = Amount,
+                description = Description,
+                bank_code = BankCode,
+                callback_url = CallbackUrl,
+                embed_data = EmbedData,
+                item = Item,
+                mac = Mac
+            };
         }
     }
 

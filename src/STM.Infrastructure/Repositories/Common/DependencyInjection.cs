@@ -58,6 +58,7 @@ internal static class DependencyInjection
         services.AddScoped<IBrandRepository, BrandRepository>();
         services.AddScoped<IPaymentRepository, PaymentRepository>();
         services.AddScoped<IFlashRepository, FlashRepository>();
+        services.AddScoped<IChatRepository, ChatRepository>();
         return services;
     }
 }
