@@ -90,7 +90,6 @@ public static class WebSocketExtensions
 
         app.Map("/chat", async context =>
         {
-            // ✅ 1. Xác thực người dùng
             var authResult = await context.AuthenticateAsync();
             if (!authResult.Succeeded || !(context.User?.Identity?.IsAuthenticated ?? false))
             {
@@ -99,7 +98,6 @@ public static class WebSocketExtensions
                 return;
             }
 
-            // ✅ 2. Lấy userId từ claim
             var userIdStr = context.User.FindFirst("nameid")?.Value ??
                             context.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
             if (string.IsNullOrWhiteSpace(userIdStr) || !Guid.TryParse(userIdStr, out Guid userId))
@@ -109,7 +107,6 @@ public static class WebSocketExtensions
                 return;
             }
 
-            // ✅ 3. Chuẩn bị WebSocket và registry
             var socket = await context.WebSockets.AcceptWebSocketAsync();
             var registry = context.RequestServices.GetRequiredService<IWebSocketConnectionRegistry>();
             var chatService = context.RequestServices.GetRequiredService<IChatService>();
@@ -144,7 +141,6 @@ public static class WebSocketExtensions
                     if (msg == null || msg.RoomId == Guid.Empty || msg.ReceiverId == Guid.Empty)
                         continue;
 
-                    // ✅ 4. Lưu tin nhắn
                     var saveResult = await chatService.SaveMessageAsync(
                         msg.RoomId,
                         msg.ReceiverId,
@@ -159,7 +155,6 @@ public static class WebSocketExtensions
                         continue;
                     }
 
-                    // ✅ 5. Push tin nhắn đến người nhận
                     var payload = new
                     {
                         type = "NewChatMessage",

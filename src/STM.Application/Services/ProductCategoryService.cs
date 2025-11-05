@@ -23,7 +23,6 @@ namespace STM.Application.Services
         Task<ErrorOr<string>> DeleteMany(List<Guid> ids);
         Task<ErrorOr<List<LookupVm>>> GetCombobox();
         Task<ErrorOr<List<ProductCategoryVm>>> GetListParent(string? name);
-        Task<ErrorOr<List<ProductCategoryTreeVm>>> GetTree(GetTreeProductCategoryRequest request);
     }
 
     public class ProductCategoryService : IProductCategoryService
@@ -64,7 +63,7 @@ namespace STM.Application.Services
 
                 // Lọc theo Level (nếu có)
                 if (request.Level.HasValue)
-                {
+                { 
                     categories = categories
                         .Where(c => c.Level == request.Level.Value)
                         .ToList();
@@ -88,13 +87,13 @@ namespace STM.Application.Services
 
             
             var buttonShow = new Dictionary<string, bool>
-    {
-        { ButtonShow.IsVisitTab, _roleService.HasFunction(_user.Id!, Category.ProductCategory, ButtonShow.IsVisitTab, out var isVisitTab).Length <= 0 && isVisitTab },
-        { ButtonShow.IsCreate, _roleService.HasFunction(_user.Id!, Category.ProductCategory, ButtonShow.IsCreate, out var isCreate).Length <= 0 && isCreate },
-        { ButtonShow.IsUpdate, _roleService.HasFunction(_user.Id!, Category.ProductCategory, ButtonShow.IsUpdate, out var isUpdate).Length <= 0 && isUpdate },
-        { ButtonShow.IsDelete, _roleService.HasFunction(_user.Id!, Category.ProductCategory, ButtonShow.IsDelete, out var isDelete).Length <= 0 && isDelete },
-        { ButtonShow.IsDetail, _roleService.HasFunction(_user.Id!, Category.ProductCategory, ButtonShow.IsDetail, out var isDetail).Length <= 0 && isDetail }
-    };
+            {
+                    { ButtonShow.IsVisitTab, _roleService.HasFunction(_user.Id!, Category.ProductCategory, ButtonShow.IsVisitTab, out var isVisitTab).Length <= 0 && isVisitTab },
+                    { ButtonShow.IsCreate, _roleService.HasFunction(_user.Id!, Category.ProductCategory, ButtonShow.IsCreate, out var isCreate).Length <= 0 && isCreate },
+                    { ButtonShow.IsUpdate, _roleService.HasFunction(_user.Id!, Category.ProductCategory, ButtonShow.IsUpdate, out var isUpdate).Length <= 0 && isUpdate },
+                    { ButtonShow.IsDelete, _roleService.HasFunction(_user.Id!, Category.ProductCategory, ButtonShow.IsDelete, out var isDelete).Length <= 0 && isDelete },
+                    { ButtonShow.IsDetail, _roleService.HasFunction(_user.Id!, Category.ProductCategory, ButtonShow.IsDetail, out var isDetail).Length <= 0 && isDetail }
+            };
 
             var response = new PaginatedListWithPermissions<ProductCategoryVm>(
                 total,
@@ -236,47 +235,6 @@ namespace STM.Application.Services
         public Task<ErrorOr<List<LookupVm>>> GetCombobox()
         {
             return _repository.GetCombobox();
-        }
-
-        public async Task<ErrorOr<List<ProductCategoryTreeVm>>> GetTree(GetTreeProductCategoryRequest request)
-        {
-            var result = await _repository.GetTree(request.PageNumber, request.PageSize);
-            if (result.IsError)
-                return result.Errors;
-
-            // Map từ entity sang VM
-            var list = result.Value
-                .Select(x => new ProductCategoryTreeVm(
-                    x.Id,
-                    x.ParentId,
-                    x.Name,
-                    x.Description,
-                    x.Image,
-                    x.Level,
-                    x.HasChild,
-                    x.Active,
-                    new List<ProductCategoryTreeVm>()
-                ))
-                .ToList();
-
-            // Build tree từ list
-            var lookup = list.ToDictionary(c => c.Id, c => c);
-            var tree = new List<ProductCategoryTreeVm>();
-
-
-            foreach (var category in list)
-            {
-                if (category.ParentId == null)
-                {
-                    tree.Add(category);
-                }
-                else if (lookup.TryGetValue(category.ParentId.Value, out var parent))
-                {
-                    parent.Children.Add(category);
-                }
-            }
-
-            return tree;
         }
 
     }
