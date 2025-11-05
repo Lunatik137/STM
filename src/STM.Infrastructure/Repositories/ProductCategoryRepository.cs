@@ -77,7 +77,7 @@ public class ProductCategoryRepository(DBMA dbm) :
             if (children.IsError)
                 return children.Errors;
 
-            // Nếu có con → thêm toàn bộ con vào danh sách & đưa vào hàng đợi để tìm cháu
+            // Nếu có con -> thêm toàn bộ con vào danh sách & đưa vào hàng đợi để tìm cháu
             if (children.Value != null && children.Value.Count > 0)
             {
                 foreach (var child in children.Value)
@@ -125,16 +125,4 @@ public class ProductCategoryRepository(DBMA dbm) :
             new { Name = name }
         );
     }
-
-    public Task<ErrorOr<List<ProductCategory>>> GetTree(int pageNumber, int pageSize)
-    {
-        return DBMA.GetListAsync<ProductCategory>(
-            "usp_ProductCategory_GetTree", new
-            {
-                PageNumber = pageNumber,
-                PageSize = pageSize
-            }
-        );
-    }
-
 }
